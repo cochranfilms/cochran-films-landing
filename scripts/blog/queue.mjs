@@ -1,31 +1,5 @@
 export const queue = [
   {
-    "slug": "the-follow-up-is-the-next-job",
-    "title": "The Follow-Up Is the Next Job",
-    "description": "The note after delivery is how the next date gets booked. A short thank-you with one clear next step beats a new reel and a cold pitch to a stranger.",
-    "excerpt": "The note you send after delivery is how the next date gets booked. A clear next step beats a cold pitch to a stranger.",
-    "category": "Creator Business",
-    "tags": [
-      "clients",
-      "follow-up",
-      "rebooking",
-      "sales"
-    ],
-    "coverAlt": "Handwritten thank-you note beside a laptop showing a delivered film",
-    "related": [
-      "keep-the-clients-you-already-earned",
-      "the-offer-is-the-product",
-      "slow-season-is-a-test"
-    ],
-    "ctaTitle": "Keep the client you already earned",
-    "ctaText": "The journal piece on keeping good clients is the longer version of this note. The follow-up is the practice.",
-    "ctaHref": "/blog/posts/keep-the-clients-you-already-earned.html",
-    "ctaLabel": "Read the client essay",
-    "studioTitle": "Ask Cochran Films while the work is still warm",
-    "studioText": "If the last film did its job, the next conversation should be about the next date, not a reintroduction.",
-    "body": "<p>The note you send after delivery is how the next date gets booked. A clear next step beats a cold pitch to a stranger who has never seen you work. The client who just opened the film already trusts you. That trust has a shelf life of days, not a quarter.</p>\n<p>Most creators go quiet after the link. They wait to be asked. The client is busy, the film did its job, and the next event gets booked with whoever writes first. Silence is not professionalism. Silence is how a good job becomes a one-time job.</p>\n<h2>What the note should say</h2>\n<p>Thank them for the specific room, not \"thanks for the opportunity.\" Name one thing that worked. Ask about the next date you already know is on their calendar, or offer one concrete next piece: a recap cut, a portrait, a podcast from the same talk. One ask. A menu of six services reads like a brochure. A single next step reads like you were paying attention.</p>\n<p>Send it when you send the link, or the morning after, while they can still picture the room. The essay on <a href=\"/blog/posts/keep-the-clients-you-already-earned.html\">keeping the clients you already earned</a> is the argument. This is the sentence you actually send.</p>\n<h2>Do not make them restart the relationship</h2>\n<p>A new lead costs the introduction, the trust, and the scope conversation. This client already did those. The follow-up is cheaper than a reel, an ad, or a month of hoping. Put it on the same checklist as the invoice. If the invoice goes out and the note does not, the checklist is unfinished.</p>\n<h2>A direct next step</h2>\n<p>Write the follow-up for the last delivery before you write a pitch for a stranger. One specific next date. Send it today if the film went out this week. The next job is usually already in the room you just left.</p>"
-  },
-  {
     "slug": "price-the-finished-job",
     "title": "Price the Finished Job",
     "description": "Hours on set are not the product. Price the finished result, the date, the revisions, and the delivery, or the fee will describe a day instead of a job.",

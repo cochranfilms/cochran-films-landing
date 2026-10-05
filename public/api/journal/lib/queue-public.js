@@ -1,13 +1,5 @@
 export const queue = [
   {
-    "slug": "the-follow-up-is-the-next-job",
-    "title": "The Follow-Up Is the Next Job",
-    "description": "The note after delivery is how the next date gets booked. A short thank-you with one clear next step beats a new reel and a cold pitch to a stranger.",
-    "excerpt": "The note you send after delivery is how the next date gets booked. A clear next step beats a cold pitch to a stranger.",
-    "category": "Creator Business",
-    "coverAlt": "Handwritten thank-you note beside a laptop showing a delivered film"
-  },
-  {
     "slug": "price-the-finished-job",
     "title": "Price the Finished Job",
     "description": "Hours on set are not the product. Price the finished result, the date, the revisions, and the delivery, or the fee will describe a day instead of a job.",
