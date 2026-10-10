@@ -46,6 +46,7 @@
     expanded: null,
     busyId: null,
     toast: '',
+    toastError: false,
     email: 'info@cochranfilms.com',
     journal: null,
     journalFilter: 'active',
@@ -289,7 +290,7 @@
   function render() {
     panel.innerHTML = '';
     if (state.toast) {
-      var toast = el('div', 'admin-toast', state.toast);
+      var toast = el('div', state.toastError ? 'admin-banner admin-banner--warn' : 'admin-toast', state.toast);
       panel.appendChild(toast);
     }
     if (state.loading && !state.board) {
@@ -728,13 +729,7 @@
     detail.appendChild(grid);
     var actions = document.createElement('div');
     actions.className = 'admin-actions';
-    if (row.email) {
-      var mail = document.createElement('a');
-      mail.className = 'admin-btn admin-btn--primary';
-      mail.href = 'mailto:' + row.email;
-      mail.textContent = 'Email';
-      actions.appendChild(mail);
-    }
+    if (row.email) actions.appendChild(inquiryEmailLink(row));
     ['reviewed', 'closed', 'spam', 'new'].forEach(function (status) {
       if (row.status === status) return;
       var button = document.createElement('button');
@@ -962,6 +957,27 @@
     return anchor;
   }
 
+  function inquiryEmailLink(row) {
+    var address = String(row.email || '').trim();
+    var name = String(row.name || '').trim();
+    var first = name.split(/\s+/)[0] || 'there';
+    var topic = row.service || labelFor(row.source || 'contact');
+    var subject = 'Re: ' + topic + ' — Cochran Films';
+    var quote = String(row.message || '').trim();
+    if (quote.length > 700) quote = quote.slice(0, 700) + '…';
+    var body = 'Hi ' + first + ',\n\n';
+    if (quote) body += '\n---\n' + quote + '\n';
+    var anchor = document.createElement('a');
+    anchor.className = 'admin-btn admin-btn--primary';
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    anchor.href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(address)
+      + '&su=' + encodeURIComponent(subject)
+      + '&body=' + encodeURIComponent(body);
+    anchor.textContent = 'Email';
+    return anchor;
+  }
+
   function mailButton(email) {
     var anchor = document.createElement('a');
     anchor.className = 'admin-btn';
@@ -1051,9 +1067,11 @@
         return row.id === id ? result.data.item : row;
       });
       state.toast = 'Inquiry marked ' + labelFor(status).toLowerCase() + '.';
+      state.toastError = false;
       saveBoard();
     }).catch(function (err) {
       state.toast = err.message;
+      state.toastError = true;
     }).then(function () {
       state.busyId = null;
       paintChrome();
@@ -1174,9 +1192,8 @@
       }
     });
 
-    var sessionReq = fetch('/api/admin/session', { headers: { Accept: 'application/json' } });
-    var boardReq = fetch('/api/admin/board', { headers: { Accept: 'application/json' } });
-    sessionReq.then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
+    fetch('/api/admin/session', { headers: { Accept: 'application/json' } })
+      .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
       .then(function (session) {
         if (!session.ok) {
           showLogin();
@@ -1190,7 +1207,7 @@
           state.loading = false;
         }
         showApp();
-        return boardReq;
+        return fetch('/api/admin/board', { headers: { Accept: 'application/json' } });
       })
       .then(function (boardRes) {
         if (!boardRes) return null;

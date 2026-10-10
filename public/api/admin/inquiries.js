@@ -10,6 +10,7 @@ async function handler(req, res) {
     const result = await updateInquiryStatus(String(req.body?.id || ''), String(req.body?.status || ''));
     return res.status(200).json(result);
   } catch (err) {
+    console.error('Inquiry update failed:', err);
     const status = err.code === 'STORE_UNCONFIGURED' ? 503 : (err.status || 500);
     return res.status(status).json({ error: err.message || 'Could not update the inquiry.' });
   }

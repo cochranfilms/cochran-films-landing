@@ -1,4 +1,4 @@
-const { get, put, BlobPreconditionFailedError } = require('@vercel/blob');
+const { get, put, head, BlobNotFoundError, BlobPreconditionFailedError } = require('@vercel/blob');
 
 const PATH = 'admin/inquiries.json';
 const MAX_ITEMS = 500;
@@ -19,13 +19,28 @@ async function readStream(stream) {
   return Buffer.concat(chunks).toString('utf8');
 }
 
-async function readState() {
-  if (!configured()) {
-    return { configured: false, etag: null, doc: emptyDoc() };
+function missingBlob(err) {
+  return err instanceof BlobNotFoundError || err?.name === 'BlobNotFoundError';
+}
+
+function preconditionFailed(err) {
+  return err instanceof BlobPreconditionFailedError || err?.name === 'BlobPreconditionFailedError';
+}
+
+async function readBody() {
+  let result;
+  try {
+    result = await get(PATH, { access: 'private', useCache: false });
+  } catch (err) {
+    if (missingBlob(err)) return null;
+    throw err;
   }
-  const result = await get(PATH, { access: 'private', useCache: false });
-  if (!result || result.statusCode === 304 || !result.stream) {
-    return { configured: true, etag: null, doc: emptyDoc() };
+  if (!result) return null;
+  // A 304 has no body. Treating it as an empty inbox would wipe the file on the next save.
+  if (result.statusCode === 304 || !result.stream) {
+    const err = new Error('Could not read inquiries. Try again.');
+    err.code = 'STORE_RETRY';
+    throw err;
   }
   const text = await readStream(result.stream);
   let doc = emptyDoc();
@@ -35,7 +50,34 @@ async function readState() {
   } catch (_) {
     doc = emptyDoc();
   }
-  return { configured: true, etag: result.blob?.etag || null, doc };
+  return doc;
+}
+
+async function readEtag() {
+  try {
+    const meta = await head(PATH);
+    return meta?.etag || null;
+  } catch (err) {
+    if (missingBlob(err)) return null;
+    throw err;
+  }
+}
+
+async function readState(withEtag) {
+  if (!configured()) {
+    return { configured: false, etag: null, doc: emptyDoc() };
+  }
+  const doc = await readBody();
+  if (!doc) return { configured: true, etag: null, doc: emptyDoc() };
+  let etag = null;
+  if (withEtag) {
+    try {
+      etag = await readEtag();
+    } catch (err) {
+      console.error('Inquiry etag lookup failed:', err);
+    }
+  }
+  return { configured: true, etag, doc };
 }
 
 async function writeDoc(doc, etag) {
@@ -56,29 +98,40 @@ async function mutate(mutator) {
     err.code = 'STORE_UNCONFIGURED';
     throw err;
   }
+  let lastError = null;
   for (let attempt = 0; attempt < 4; attempt += 1) {
-    const state = await readState();
+    let state;
+    try {
+      state = await readState(true);
+    } catch (err) {
+      lastError = err;
+      if (err.code === 'STORE_RETRY') continue;
+      throw err;
+    }
     const next = mutator({
       revision: state.doc.revision || 0,
       items: Array.isArray(state.doc.items) ? state.doc.items.slice() : [],
     });
     next.revision = (state.doc.revision || 0) + 1;
     if (next.items.length > MAX_ITEMS) next.items = next.items.slice(0, MAX_ITEMS);
+    // The download ETag does not match the store ETag, so a conditional write
+    // can fail on every retry. The last attempt overwrites with the fresh copy.
+    const etag = attempt < 3 ? state.etag : null;
     try {
-      await writeDoc(next, state.etag);
+      await writeDoc(next, etag);
       return next;
     } catch (err) {
-      if (err instanceof BlobPreconditionFailedError || err?.name === 'BlobPreconditionFailedError') {
-        continue;
-      }
+      lastError = err;
+      if (preconditionFailed(err)) continue;
       throw err;
     }
   }
+  console.error('Inquiry save failed:', lastError);
   throw new Error('Could not save inquiries. Try again.');
 }
 
 async function listInquiries() {
-  const state = await readState();
+  const state = await readState(false);
   return {
     configured: state.configured,
     items: state.doc.items || [],
@@ -104,6 +157,7 @@ async function updateInquiryStatus(id, status) {
   }
   let updated = null;
   const doc = await mutate((current) => {
+    updated = null;
     const items = current.items.map((row) => {
       if (row.id !== id) return row;
       updated = { ...row, status, updatedAt: new Date().toISOString() };
