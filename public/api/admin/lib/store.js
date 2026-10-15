@@ -1,4 +1,5 @@
 const { get, put, head, BlobNotFoundError, BlobPreconditionFailedError } = require('@vercel/blob');
+const { mergeRosterRecords, trimItems } = require('./roster');
 
 const PATH = 'admin/inquiries.json';
 const MAX_ITEMS = 500;
@@ -113,7 +114,7 @@ async function mutate(mutator) {
       items: Array.isArray(state.doc.items) ? state.doc.items.slice() : [],
     });
     next.revision = (state.doc.revision || 0) + 1;
-    if (next.items.length > MAX_ITEMS) next.items = next.items.slice(0, MAX_ITEMS);
+    next.items = trimItems(next.items, MAX_ITEMS);
     // The download ETag does not match the store ETag, so a conditional write
     // can fail on every retry. The last attempt overwrites with the fresh copy.
     const etag = attempt < 3 ? state.etag : null;
@@ -141,11 +142,26 @@ async function listInquiries() {
 async function appendInquiry(item) {
   if (!configured()) return { stored: false };
   const doc = await mutate((current) => {
+    if (item && item.source === 'roster' && item.email) {
+      return { revision: current.revision, items: mergeRosterRecords(current.items, [item]).items };
+    }
     const items = current.items.filter((row) => row.id !== item.id);
     items.unshift(item);
     return { revision: current.revision, items };
   });
   return { stored: true, items: doc.items };
+}
+
+async function mergeRosterImports(people) {
+  const stats = { added: 0, updated: 0, unchanged: 0 };
+  const doc = await mutate((current) => {
+    const merged = mergeRosterRecords(current.items, people);
+    stats.added = merged.added;
+    stats.updated = merged.updated;
+    stats.unchanged = merged.unchanged;
+    return { revision: current.revision, items: merged.items };
+  });
+  return { ...stats, items: doc.items };
 }
 
 async function updateInquiryStatus(id, status) {
@@ -177,4 +193,5 @@ module.exports = {
   listInquiries,
   appendInquiry,
   updateInquiryStatus,
+  mergeRosterImports,
 };

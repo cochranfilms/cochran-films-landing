@@ -8,7 +8,10 @@
     {
       id: 'inbox',
       label: 'Inbox',
-      tools: [{ id: 'inquiries', label: 'Inquiries', description: 'Booking pages, contact, roster, and journal' }]
+      tools: [
+        { id: 'inquiries', label: 'Inquiries', description: 'Booking pages, contact, and journal' },
+        { id: 'roster', label: 'Roster', description: 'Everyone who asked to join from the careers page' }
+      ]
     },
     {
       id: 'commerce',
@@ -41,8 +44,10 @@
     tool: 'overview',
     theme: 'dark',
     openSection: null,
-    filters: { inquiries: 'all', purchases: 'attention', subscriptions: 'attention' },
-    recordQuery: { inquiries: '', purchases: '', subscriptions: '' },
+    filters: { inquiries: 'all', roster: 'all', rosterRole: 'all', purchases: 'attention', subscriptions: 'attention' },
+    recordQuery: { inquiries: '', roster: '', purchases: '', subscriptions: '' },
+    rosterPaste: '',
+    importing: false,
     expanded: null,
     busyId: null,
     toast: '',
@@ -305,6 +310,7 @@
     }
     if (state.tool === 'overview') renderOverview();
     else if (state.tool === 'inquiries') renderInquiries();
+    else if (state.tool === 'roster') renderRoster();
     else if (state.tool === 'purchases') renderPurchases();
     else if (state.tool === 'journal') renderJournal();
     else renderSubscriptions();
@@ -564,6 +570,7 @@
     grid.className = 'admin-metrics';
     [
       [String(metrics.newInquiries), 'New inquiries', 'inquiries', 'all'],
+      [String(metrics.rosterApplicants || 0), 'Roster applicants', 'roster', 'all'],
       [String(metrics.bookingInquiries || 0), 'Booking inquiries', 'inquiries', 'booking'],
       [String(metrics.unpaidInvoices), 'Unpaid invoices', 'purchases'],
       [metrics.paidThisMonthLabel, 'Paid this month', 'purchases'],
@@ -576,6 +583,7 @@
       button.appendChild(el('span', 'admin-metric__label', item[1]));
       button.addEventListener('click', function () {
         if (item[2] === 'inquiries' && item[3]) state.filters.inquiries = item[3];
+        if (item[2] === 'roster' && item[3]) state.filters.roster = item[3];
         selectTool(item[2]);
       });
       grid.appendChild(button);
@@ -742,6 +750,277 @@
     });
     detail.appendChild(actions);
     return detail;
+  }
+
+  function rosterPeople() {
+    return (state.board.inquiries || []).filter(function (row) { return row.source === 'roster'; });
+  }
+
+  function renderRoster() {
+    if (!state.board.storageConfigured) {
+      panel.appendChild(el('p', 'admin-banner admin-banner--warn', 'Inquiry storage is not connected. New roster emails still send. Add BLOB_READ_WRITE_TOKEN before this board can keep them.'));
+    }
+    var rows = rosterPeople().slice().sort(function (a, b) {
+      var aTime = a.latestSubmittedAt || a.submittedAt || '';
+      var bTime = b.latestSubmittedAt || b.submittedAt || '';
+      return String(bTime).localeCompare(String(aTime));
+    });
+    panel.appendChild(rosterStats(rows));
+    panel.appendChild(rosterImportPanel());
+    var statusChips = [
+      { id: 'all', label: 'All', count: rows.length },
+      { id: 'new', label: 'New', count: rows.filter(function (row) { return row.status === 'new'; }).length },
+      { id: 'reviewed', label: 'Reviewed', count: rows.filter(function (row) { return row.status === 'reviewed'; }).length },
+      { id: 'closed', label: 'Closed', count: rows.filter(function (row) { return row.status === 'closed'; }).length },
+      { id: 'spam', label: 'Spam', count: rows.filter(function (row) { return row.status === 'spam'; }).length }
+    ];
+    panel.appendChild(toolbar('roster', statusChips));
+    panel.appendChild(rosterRoleBar(rows));
+    var filtered = rows.filter(function (row) {
+      var status = state.filters.roster;
+      var role = state.filters.rosterRole;
+      if (status !== 'all' && row.status !== status) return false;
+      if (role !== 'all' && row.role !== role) return false;
+      return matchesQuery([row.name, row.email, row.city, row.role, row.portfolio, row.availability]);
+    });
+    if (!filtered.length) {
+      panel.appendChild(el('div', 'admin-empty', rows.length ? 'No one matches this view.' : 'No roster applicants yet. New careers submissions land here. Earlier ones can be brought in from email history.'));
+      return;
+    }
+    var grid = document.createElement('div');
+    grid.className = 'admin-roster-grid';
+    filtered.forEach(function (row) { grid.appendChild(rosterCard(row)); });
+    panel.appendChild(grid);
+  }
+
+  function rosterStats(rows) {
+    var bar = document.createElement('div');
+    bar.className = 'admin-roster-stats';
+    var roles = ['Videographer', 'Editor', 'Photographer', 'Developer'];
+    var items = [
+      [String(rows.length), 'People'],
+      [String(rows.filter(function (row) { return row.status === 'new'; }).length), 'New']
+    ];
+    roles.forEach(function (role) {
+      items.push([String(rows.filter(function (row) { return row.role === role; }).length), role]);
+    });
+    items.forEach(function (item) {
+      var cell = document.createElement('div');
+      cell.className = 'admin-roster-stat';
+      cell.appendChild(el('strong', '', item[0]));
+      cell.appendChild(el('span', '', item[1]));
+      bar.appendChild(cell);
+    });
+    return bar;
+  }
+
+  function rosterRoleBar(rows) {
+    var bar = document.createElement('div');
+    bar.className = 'admin-toolbar admin-toolbar--roles';
+    [{ id: 'all', label: 'All roles' }].concat(['Videographer', 'Editor', 'Photographer', 'Developer'].map(function (role) {
+      return { id: role, label: role };
+    })).forEach(function (chip) {
+      var count = chip.id === 'all' ? rows.length : rows.filter(function (row) { return row.role === chip.id; }).length;
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'admin-chip' + (state.filters.rosterRole === chip.id ? ' is-active' : '');
+      button.textContent = chip.label + ' ';
+      button.appendChild(el('span', '', String(count)));
+      button.addEventListener('click', function () {
+        state.filters.rosterRole = chip.id;
+        render();
+      });
+      bar.appendChild(button);
+    });
+    return bar;
+  }
+
+  function rosterImportPanel() {
+    var box = document.createElement('section');
+    box.className = 'admin-roster-import';
+    box.appendChild(el('h2', 'admin-roster-import__title', 'Earlier applicants'));
+    box.appendChild(el('p', 'admin-roster-import__copy', 'Bring in people who joined from the careers page before this board was keeping the list. This reads email history and does not send anyone a new message.'));
+    var actions = document.createElement('div');
+    actions.className = 'admin-actions';
+    var pull = document.createElement('button');
+    pull.type = 'button';
+    pull.className = 'admin-btn admin-btn--primary';
+    pull.textContent = state.importing ? 'Reading email history...' : 'Bring in earlier applicants';
+    pull.disabled = state.importing;
+    pull.addEventListener('click', importRosterHistory);
+    actions.appendChild(pull);
+    box.appendChild(actions);
+    var pasteLabel = el('label', 'admin-roster-import__label', 'Or paste the studio roster emails');
+    var area = document.createElement('textarea');
+    area.className = 'admin-roster-paste';
+    area.rows = 5;
+    area.placeholder = 'Paste one or more roster notice emails.';
+    area.value = state.rosterPaste;
+    area.addEventListener('input', function () { state.rosterPaste = area.value; });
+    pasteLabel.appendChild(area);
+    box.appendChild(pasteLabel);
+    var pasteBtn = document.createElement('button');
+    pasteBtn.type = 'button';
+    pasteBtn.className = 'admin-btn';
+    pasteBtn.textContent = 'Add pasted applicants';
+    pasteBtn.disabled = state.importing;
+    pasteBtn.addEventListener('click', importRosterPaste);
+    box.appendChild(pasteBtn);
+    return box;
+  }
+
+  function rosterCard(row) {
+    var card = document.createElement('article');
+    card.className = 'admin-roster-card';
+    var head = document.createElement('div');
+    head.className = 'admin-roster-card__head';
+    var titles = document.createElement('div');
+    titles.appendChild(el('h2', 'admin-roster-card__name', row.name || 'Applicant'));
+    var whenFirst = when(row.firstSubmittedAt || row.submittedAt);
+    var whenLatest = when(row.latestSubmittedAt);
+    var meta = whenFirst ? 'First applied ' + whenFirst : 'Date not in the original email';
+    if (whenLatest && whenLatest !== whenFirst) meta += ' · Latest ' + whenLatest;
+    var count = Number(row.submissionCount) || (row.applicationIds ? row.applicationIds.length : 1);
+    if (count > 1) meta += ' · Applied ' + count + ' times';
+    titles.appendChild(el('p', 'admin-roster-card__meta', meta));
+    head.appendChild(titles);
+    head.appendChild(pill(row.status || 'new'));
+    card.appendChild(head);
+    var fields = document.createElement('div');
+    fields.className = 'admin-roster-fields';
+    fields.appendChild(rosterField('Email', row.email || 'Not provided', false));
+    fields.appendChild(rosterField('City', row.city || 'Not provided', false));
+    fields.appendChild(rosterField('Role', row.role || 'Not provided', false));
+    fields.appendChild(rosterField('Portfolio', row.portfolio || 'Not provided', true));
+    fields.appendChild(rosterField('Availability', row.availability || 'Not provided', true));
+    card.appendChild(fields);
+    var actions = document.createElement('div');
+    actions.className = 'admin-actions';
+    if (row.email) actions.appendChild(inquiryEmailLink(row));
+    ['reviewed', 'closed', 'new'].forEach(function (status) {
+      if (row.status === status) return;
+      actions.appendChild(actionButton(labelFor(status), row.id, function () { updateInquiry(row.id, status); }, false));
+    });
+    if (row.status !== 'spam') {
+      actions.appendChild(dangerButton('Spam', row.id, function () { updateInquiry(row.id, 'spam'); }));
+    }
+    card.appendChild(actions);
+    return card;
+  }
+
+  function rosterField(label, value, wide) {
+    var field = document.createElement('div');
+    field.className = 'admin-roster-field' + (wide ? ' admin-roster-field--wide' : '');
+    field.appendChild(el('div', 'admin-roster-field__label', label));
+    if (label === 'Portfolio') {
+      var href = safeHttpUrl(value);
+      if (href) {
+        var link = document.createElement('a');
+        link.className = 'admin-roster-field__value';
+        link.href = href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = value;
+        field.appendChild(link);
+        return field;
+      }
+    }
+    if (label === 'Email' && value && value.indexOf('@') !== -1) {
+      var mail = document.createElement('a');
+      mail.className = 'admin-roster-field__value';
+      mail.href = 'mailto:' + value;
+      mail.textContent = value;
+      field.appendChild(mail);
+      return field;
+    }
+    field.appendChild(el('div', 'admin-roster-field__value', value));
+    return field;
+  }
+
+  function safeHttpUrl(value) {
+    try {
+      var url = new URL(String(value || '').trim());
+      if (url.protocol === 'http:' || url.protocol === 'https:') return url.href;
+    } catch (e) {}
+    return '';
+  }
+
+  function importRosterHistory() {
+    state.importing = true;
+    state.toastError = false;
+    state.toast = 'Reading email history...';
+    render();
+    var page = 1;
+    var totals = { added: 0, updated: 0, unchanged: 0 };
+    function step() {
+      return fetch('/api/admin/roster-import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ page: page })
+      }).then(readJson).then(function (result) {
+        if (!result.ok) throw new Error((result.data && result.data.error) || 'Could not import roster applicants.');
+        totals.added += result.data.added || 0;
+        totals.updated += result.data.updated || 0;
+        totals.unchanged += result.data.unchanged || 0;
+        if (result.data.done || !result.data.nextPage || page >= 40) return totals;
+        page = result.data.nextPage;
+        state.toast = 'Reading email history, page ' + page + '...';
+        render();
+        return new Promise(function (resolve) { setTimeout(resolve, 1100); }).then(step);
+      });
+    }
+    step().then(function () {
+      state.toast = 'Roster import finished. ' + totals.added + ' added, ' + totals.updated + ' updated, ' + totals.unchanged + ' already on file.';
+      state.toastError = false;
+      return reloadBoard();
+    }).catch(function (err) {
+      state.toast = err.message;
+      state.toastError = true;
+      state.importing = false;
+      render();
+    });
+  }
+
+  function importRosterPaste() {
+    var paste = state.rosterPaste || '';
+    if (!paste.trim()) {
+      state.toast = 'Paste the roster emails first.';
+      state.toastError = true;
+      render();
+      return;
+    }
+    state.importing = true;
+    state.toast = '';
+    render();
+    fetch('/api/admin/roster-import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ paste: paste })
+    }).then(readJson).then(function (result) {
+      if (!result.ok) throw new Error((result.data && result.data.error) || 'Could not import those emails.');
+      state.rosterPaste = '';
+      state.toast = 'Pasted applicants saved. ' + result.data.added + ' added, ' + result.data.updated + ' updated, ' + result.data.unchanged + ' already on file.';
+      state.toastError = false;
+      return reloadBoard();
+    }).catch(function (err) {
+      state.toast = err.message;
+      state.toastError = true;
+      state.importing = false;
+      render();
+    });
+  }
+
+  function reloadBoard() {
+    return fetch('/api/admin/board', { headers: { Accept: 'application/json' } })
+      .then(readJson)
+      .then(function (result) {
+        if (!result.ok) throw new Error((result.data && result.data.error) || 'Could not refresh the roster.');
+        state.board = result.data;
+        state.importing = false;
+        saveBoard();
+        paintChrome();
+        render();
+      });
   }
 
   function renderPurchases() {
@@ -962,7 +1241,7 @@
     var name = String(row.name || '').trim();
     var first = name.split(/\s+/)[0] || 'there';
     var topic = row.service || labelFor(row.source || 'contact');
-    var subject = 'Re: ' + topic + ' — Cochran Films';
+    var subject = 'Re: ' + topic + ', Cochran Films';
     var quote = String(row.message || '').trim();
     if (quote.length > 700) quote = quote.slice(0, 700) + '…';
     var body = 'Hi ' + first + ',\n\n';
@@ -1035,6 +1314,8 @@
     board.metrics = {
       newInquiries: (board.inquiries || []).filter(function (row) { return row.status === 'new'; }).length,
       bookingInquiries: (board.inquiries || []).filter(function (row) { return row.status === 'new' && isBookingSource(row.source); }).length,
+      rosterApplicants: (board.inquiries || []).filter(function (row) { return row.source === 'roster'; }).length,
+      rosterNew: (board.inquiries || []).filter(function (row) { return row.source === 'roster' && row.status === 'new'; }).length,
       unpaidInvoices: (board.invoices || []).filter(needsInvoice).length,
       paidThisMonthCents: cents,
       paidThisMonthLabel: money(cents),
@@ -1042,7 +1323,7 @@
     };
     board.attention = [];
     (board.inquiries || []).filter(function (row) { return row.status === 'new'; }).forEach(function (row) {
-      board.attention.push({ kind: 'inquiry', id: row.id, tool: 'inquiries', title: row.name || 'New inquiry', detail: labelFor(row.source || 'contact'), at: row.submittedAt });
+      board.attention.push({ kind: 'inquiry', id: row.id, tool: row.source === 'roster' ? 'roster' : 'inquiries', title: row.name || 'New inquiry', detail: labelFor(row.source || 'contact'), at: row.submittedAt });
     });
     (board.invoices || []).filter(needsInvoice).forEach(function (row) {
       board.attention.push({ kind: 'invoice', id: row.id, tool: 'purchases', title: row.customerName, detail: row.amountLabel + ' · ' + row.status, at: row.dueAt || row.createdAt });

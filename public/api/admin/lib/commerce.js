@@ -196,7 +196,7 @@ function buildBoard({ inquiries, invoices, subscriptions, storageConfigured, str
     attention.push({
       kind: 'inquiry',
       id: row.id,
-      tool: 'inquiries',
+      tool: row.source === 'roster' ? 'roster' : 'inquiries',
       title: row.name || 'New inquiry',
       detail: sourceLabel(row.source || 'contact'),
       at: row.submittedAt,
@@ -233,6 +233,8 @@ function buildBoard({ inquiries, invoices, subscriptions, storageConfigured, str
     metrics: {
       newInquiries: inquiries.filter((row) => row.status === 'new').length,
       bookingInquiries: inquiries.filter((row) => row.status === 'new' && isBookingSource(row.source)).length,
+      rosterApplicants: inquiries.filter((row) => row.source === 'roster').length,
+      rosterNew: inquiries.filter((row) => row.source === 'roster' && row.status === 'new').length,
       unpaidInvoices: invoices.filter((row) => ['open', 'overdue', 'uncollectible'].includes(row.status)).length,
       paidThisMonthCents: paidCents,
       paidThisMonthLabel: formatUsdFromCents(paidCents),

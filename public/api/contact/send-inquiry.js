@@ -1,4 +1,5 @@
 import { appendInquiry } from '../admin/lib/store.js';
+import { greetingName, mixerBlockHtml, rosterDetailsHtml } from '../admin/lib/roster.js';
 import { latestIssue, sendJournalIssue } from '../journal/lib/issue.js';
 import { markSent, upsertSubscriber, wasSent } from '../journal/lib/subscribers.js';
 
@@ -371,7 +372,7 @@ export default async function handler(req, res) {
 
     const baseParams = {
       customer_name: customerName,
-      customer_first_name: customerFirst,
+      customer_first_name: greetingName(customerName, customerFirst),
       customer_last_name: customerLast,
       customer_email: email.trim(),
       service_interest: serviceLabel,
@@ -389,6 +390,16 @@ export default async function handler(req, res) {
           roster_city: rosterCity,
           roster_portfolio: rosterPortfolio,
           roster_availability: rosterAvailability,
+          roster_details_html: rosterDetailsHtml({
+            name: customerName,
+            email: email.trim(),
+            city: rosterCity,
+            role: rosterRole,
+            portfolio: rosterPortfolio,
+            availability: rosterAvailability,
+            inquiryId,
+          }),
+          mixer_html: mixerBlockHtml(new Date()),
         }
       : {};
 

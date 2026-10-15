@@ -38,6 +38,9 @@
     },
     "api/admin/subscriptions.js": {
       "maxDuration": 30
+    },
+    "api/admin/roster-import.js": {
+      "maxDuration": 60
     }
   },
   "redirects": [
