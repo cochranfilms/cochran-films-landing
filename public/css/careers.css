@@ -543,8 +543,8 @@ html:has(body.careers-page) {
   box-sizing: border-box;
 }
 
-.tool-card .tool-mark > img[alt="Creator Collective"] { filter: brightness(0); height: 132px; }
-.tool-card .tool-mark > img[alt="Bizzi Cloud"] { height: 148px; }
+.tool-card .tool-mark > img[alt="Creator Collective"],
+.tool-card .tool-mark > img[alt="CC-Transfer"] { filter: brightness(0); height: 132px; }
 .tool-mark-cover {
   padding: 1.1rem 1rem 0;
   background: #fffaf4;

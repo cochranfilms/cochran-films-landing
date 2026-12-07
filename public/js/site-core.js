@@ -459,7 +459,6 @@
       const ORIGINS = [
         'https://www.creatorcollective.media',
         'https://coursecreatoracademy.org',
-        'https://www.bizzicloud.io',
         'https://djsneedluv2.com',
         'https://www.shawntahooks.com',
         'https://www.binblastco.com',

@@ -14,7 +14,7 @@
     creatorcollective: "https://www.creatorcollective.media/",
     creatorcollectiveSignup: "https://www.creatorcollective.media/signup",
     creatorcollectiveBoard: "https://www.creatorcollective.media/opportunities",
-    bizzi: "https://www.bizzicloud.io/",
+    cctransfer: "https://www.creatorcollective.media/cc-transfer",
     blueprint: BLUEPRINT_BASE
   };
   var STORAGE_KEY = "cfCareersPath";
