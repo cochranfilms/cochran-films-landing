@@ -3,65 +3,143 @@
   Env: EMAILJS_ROSTER_ADMIN_TEMPLATE_ID
   Settings: To {{to_email}} · From Cochran Films · Reply To {{reply_to}}
   Subject: Cochran Films — {{email_heading}}
---><!DOCTYPE html>
-<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+
+  Light and dark mode use the same lock as the Creator Collective free-account email.
+  color-scheme is light only. Light type on the dark header and footer sits inside the Gmail blend.
+  The logo and the reply button stay outside that blend.
+-->
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="x-apple-disable-message-reformatting">
+  <meta name="format-detection" content="telephone=no,address=no,email=no,date=no,url=no">
+  <meta name="color-scheme" content="light only">
+  <meta name="supported-color-schemes" content="light only">
   <title>{{email_heading}}</title>
+  <!--[if mso]>
+  <noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
+  <style>td, th, p, a, span, h1, div { font-family: Arial, Helvetica, sans-serif !important; }</style>
+  <![endif]-->
+  <style>
+    :root { color-scheme: light only; supported-color-schemes: light only; }
+    body, table, td, p, a { -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
+    body, table, td, p, a, span, h1, div { font-family:Arial,Helvetica,sans-serif; }
+    table, td { border-collapse:collapse; }
+    img { -ms-interpolation-mode:bicubic; border:0; outline:none; text-decoration:none; }
+    a { text-decoration:none; }
+    .cta-link { min-width:180px; box-sizing:border-box; text-align:center; }
+    u + .body .gmail-blend-screen,
+    u + .body .gmail-blend-difference {
+      background-color:#000000 !important;
+      background-image:linear-gradient(#000000,#000000) !important;
+    }
+    u + .body .gmail-blend-screen { mix-blend-mode:screen !important; }
+    u + .body .gmail-blend-difference { mix-blend-mode:difference !important; }
+    u + .body .blue-lock {
+      background-color:#1B00FF !important;
+      background-image:linear-gradient(#1B00FF,#1B00FF) !important;
+    }
+    u + .body .footer-lock,
+    u + .body .footer-lock td {
+      background:#070b18 !important;
+      background-color:#070b18 !important;
+      background-image:linear-gradient(#070b18,#070b18) !important;
+    }
+    .on-dark, .on-dark font { color:#ffffff !important; -webkit-text-fill-color:#ffffff !important; }
+    @media only screen and (max-width:620px) {
+      .email-shell { padding:12px 8px 28px 8px !important; }
+      .email-card { width:100% !important; max-width:100% !important; border-radius:20px !important; }
+      .hero-cell { padding:24px 18px 22px 18px !important; }
+      .content-cell { padding:24px 18px 8px 18px !important; }
+      .hero-title { font-size:28px !important; line-height:32px !important; }
+      .cta-link { display:block !important; width:100% !important; text-align:center !important; }
+    }
+  </style>
 </head>
-<body style="margin:0;padding:0;width:100%;background-color:#ffffff;">
-<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;color:transparent;">Crew roster request from {{customer_name}}</div>
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#ffffff" style="background-color:#ffffff;">
+<body class="body" style="margin:0;padding:0;width:100%;background-color:#eef1f7;color:#101828;font-family:Arial,Helvetica,sans-serif;">
+  <div style="display:none;font-size:1px;color:#eef1f7;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">
+    Crew roster request from {{customer_name}}
+    &zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#eef1f7" style="width:100%;background-color:#eef1f7;">
     <tr>
-      <td align="center" style="padding:32px 16px;">
-        <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" bgcolor="#ffffff" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid rgba(0,0,0,0.14);">
+      <td align="center" class="email-shell" style="padding:32px 14px 48px 14px;background-color:#eef1f7;">
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="email-card" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid #dde3ee;border-radius:26px;border-collapse:separate;border-spacing:0;overflow:hidden;">
+
           <tr>
-            <td style="padding:32px 28px 24px;border-bottom:1px solid rgba(0,0,0,0.14);">
-              <img src="https://www.cochranfilms.com/CF_Logo_Black2025.png" alt="Cochran Films" width="200" style="width:100%;max-width:200px;height:auto;margin:0 0 22px;" />
-              <p style="margin:0 0 10px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#424245;">Crew roster</p>
-              <h1 style="margin:0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:26px;line-height:1.2;font-weight:600;color:#1d1d1f;">{{email_heading}}</h1>
+            <td class="hero-cell" align="left" bgcolor="#070b18" style="padding:28px 28px 26px 28px;background-color:#070b18;background-image:radial-gradient(120% 80% at 100% 100%,#2a17ff 0%,rgba(27,0,255,0.35) 35%,rgba(7,11,24,0) 70%),linear-gradient(170deg,#070b18 0%,#0d1330 60%,#10124a 100%);">
+              <img src="https://www.cochranfilms.com/CF_Logo_White2025.png" alt="Cochran Films" width="148" height="40" style="display:block;width:148px;max-width:148px;height:auto;border:0;margin:0 0 22px 0;">
+              <div class="gmail-blend-screen" style="background:#000;mix-blend-mode:screen;">
+                <div class="gmail-blend-difference" style="background:#000;mix-blend-mode:difference;">
+                  <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:16px;color:#8ea2ff !important;-webkit-text-fill-color:#8ea2ff;font-weight:900;text-transform:uppercase;letter-spacing:0.16em;"><font color="#8ea2ff" style="color:#8ea2ff !important;-webkit-text-fill-color:#8ea2ff;">Crew roster</font></p>
+                  <h1 class="hero-title on-dark" style="margin:8px 0 0 0;font-family:Arial,Helvetica,sans-serif;color:#ffffff !important;-webkit-text-fill-color:#ffffff;font-size:28px;line-height:34px;font-weight:900;letter-spacing:-0.03em;"><font color="#ffffff" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff;">{{email_heading}}</font></h1>
+                </div>
+              </div>
             </td>
           </tr>
+
           <tr>
-            <td style="padding:28px 28px 8px;">
-              <p style="margin:0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:15px;line-height:1.7;color:#333336;">{{email_intro}}</p>
+            <td class="content-cell" bgcolor="#ffffff" style="padding:28px 28px 8px 28px;background-color:#ffffff;">
+              <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:24px;color:#344054;">{{email_intro}}</p>
             </td>
           </tr>
+
           <tr>
-            <td style="padding:16px 28px 8px;">
-              <p style="margin:0 0 8px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#424245;">From</p>
-              <p style="margin:0 0 8px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:22px;font-weight:600;color:#1d1d1f;">{{customer_name}}</p>
-              <p style="margin:0 0 20px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:15px;"><a href="mailto:{{customer_email}}" style="color:#1d1d1f;text-decoration:underline;font-weight:600;">{{customer_email}}</a></p>
-              <p style="margin:0 0 8px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#424245;">Role</p>
-              <p style="margin:0 0 16px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:17px;font-weight:600;color:#1d1d1f;">{{roster_role}}</p>
-              <p style="margin:0 0 8px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#424245;">City</p>
-              <p style="margin:0 0 16px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:17px;font-weight:600;color:#1d1d1f;">{{roster_city}}</p>
-              <p style="margin:0 0 8px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#424245;">Portfolio</p>
-              <p style="margin:0 0 16px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:15px;"><a href="{{roster_portfolio}}" style="color:#1d1d1f;text-decoration:underline;font-weight:600;">{{roster_portfolio}}</a></p>
-              <p style="margin:0 0 8px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#424245;">Availability</p>
-              <p style="margin:0 0 20px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:15px;line-height:1.6;color:#333336;">{{roster_availability}}</p>
-              <p style="margin:0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:13px;color:#424245;">{{inquiry_id}} · {{submitted_date}}</p>
+            <td class="content-cell" bgcolor="#ffffff" style="padding:8px 28px 8px 28px;background-color:#ffffff;">
+              <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:16px;color:#1B00FF;font-weight:900;text-transform:uppercase;letter-spacing:0.14em;">From</p>
+              <p style="margin:4px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:22px;line-height:28px;color:#101828;font-weight:900;">{{customer_name}}</p>
+              <p style="margin:6px 0 18px 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:22px;"><a href="mailto:{{customer_email}}" style="color:#1B00FF;font-weight:700;text-decoration:underline;">{{customer_email}}</a></p>
+
+              <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:16px;color:#1B00FF;font-weight:900;text-transform:uppercase;letter-spacing:0.14em;">Role</p>
+              <p style="margin:4px 0 16px 0;font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:24px;color:#101828;font-weight:700;">{{roster_role}}</p>
+
+              <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:16px;color:#1B00FF;font-weight:900;text-transform:uppercase;letter-spacing:0.14em;">City</p>
+              <p style="margin:4px 0 16px 0;font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:24px;color:#101828;font-weight:700;">{{roster_city}}</p>
+
+              <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:16px;color:#1B00FF;font-weight:900;text-transform:uppercase;letter-spacing:0.14em;">Portfolio</p>
+              <p style="margin:4px 0 16px 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:22px;"><a href="{{roster_portfolio}}" style="color:#1B00FF;font-weight:700;text-decoration:underline;word-break:break-all;">{{roster_portfolio}}</a></p>
+
+              <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:16px;color:#1B00FF;font-weight:900;text-transform:uppercase;letter-spacing:0.14em;">Availability</p>
+              <p style="margin:4px 0 16px 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:24px;color:#344054;">{{roster_availability}}</p>
+
+              <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;color:#667085;">{{inquiry_id}} &middot; {{submitted_date}}</p>
             </td>
           </tr>
+
           <tr>
-            <td align="center" style="padding:8px 28px 28px;">
-              <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center">
+            <td align="center" bgcolor="#ffffff" style="padding:8px 28px 28px 28px;background-color:#ffffff;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
                 <tr>
-                  <td align="center" style="background-color:#1d1d1f;">
-                    <a href="{{cta_url}}" style="display:inline-block;padding:14px 28px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:13px;font-weight:600;color:#ffffff;text-decoration:none;">{{cta_label}}</a>
+                  <td align="center" bgcolor="#1B00FF" class="blue-lock" style="background-color:#1B00FF;background-image:linear-gradient(#1B00FF,#1B00FF);border-radius:12px;">
+                    <a href="{{cta_url}}" class="cta-link" style="display:inline-block;text-align:center;padding:14px 28px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:18px;font-weight:900;color:#ffffff !important;-webkit-text-fill-color:#ffffff;text-decoration:none;background-color:#1B00FF;background-image:linear-gradient(#1B00FF,#1B00FF);border-radius:12px;"><font color="#ffffff" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff;">{{cta_label}}</font></a>
                   </td>
                 </tr>
               </table>
-              <p style="margin:14px 0 0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:12px;color:#424245;">{{cta_subtext}}</p>
+              <p style="margin:14px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;color:#667085;">{{cta_subtext}}</p>
             </td>
           </tr>
+
           <tr>
-            <td align="center" style="padding:24px 28px 28px;border-top:1px solid rgba(0,0,0,0.14);">
-              <p style="margin:0 0 6px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:14px;font-weight:600;color:#1d1d1f;">Cochran Films</p>
-              <p style="margin:0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:12px;color:#424245;">(470) 420-2169 · info@cochranfilms.com</p>
+            <td class="footer-lock" align="center" bgcolor="#070b18" style="padding:0;background-color:#070b18;background-image:linear-gradient(#070b18,#070b18);">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="footer-lock" bgcolor="#070b18" style="width:100%;background-color:#070b18;background-image:linear-gradient(#070b18,#070b18);">
+                <tr>
+                  <td class="footer-lock" align="center" bgcolor="#070b18" style="padding:22px 20px;background-color:#070b18;background-image:linear-gradient(#070b18,#070b18);">
+                    <div class="gmail-blend-screen" style="background:#000;mix-blend-mode:screen;">
+                      <div class="gmail-blend-difference" style="background:#000;mix-blend-mode:difference;">
+                        <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#ffffff !important;-webkit-text-fill-color:#ffffff;font-weight:700;text-align:center;"><font color="#ffffff" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff;">Cochran Films</font></p>
+                        <p style="margin:4px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;color:#8e98b8 !important;-webkit-text-fill-color:#8e98b8;text-align:center;"><font color="#8e98b8" style="color:#8e98b8 !important;-webkit-text-fill-color:#8e98b8;">(470) 420-2169 &middot; info@cochranfilms.com</font></p>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </table>
             </td>
           </tr>
+
         </table>
       </td>
     </tr>

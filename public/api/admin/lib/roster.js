@@ -51,18 +51,18 @@ function rosterMessage(person) {
 }
 
 function detailRow(label, valueHtml) {
-  return `<p style="margin:0 0 6px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:11px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#6b3e00;">${label}</p><p style="margin:0 0 16px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:16px;line-height:1.5;color:#14110e;">${valueHtml}</p>`;
+  return `<p style="margin:0 0 6px;font-family:Arial, Helvetica, sans-serif;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#1B00FF;">${label}</p><p style="margin:0 0 16px;font-family:Arial, Helvetica, sans-serif;font-size:16px;line-height:1.5;color:#101828;">${valueHtml}</p>`;
 }
 
 function rosterDetailsHtml(person) {
   const portfolio = String(person.portfolio || '').trim();
   const href = safeHttpUrl(portfolio);
   const portfolioHtml = href
-    ? `<a href="${escapeHtml(href)}" style="color:#14110e;font-weight:600;text-decoration:underline;word-break:break-all;">${escapeHtml(portfolio)}</a>`
+    ? `<a href="${escapeHtml(href)}" style="color:#1B00FF;font-weight:700;text-decoration:underline;word-break:break-all;">${escapeHtml(portfolio)}</a>`
     : escapeHtml(portfolio || 'Not provided');
   return [
     detailRow('Name', escapeHtml(person.name || '')),
-    detailRow('Email', `<a href="mailto:${escapeHtml(person.email || '')}" style="color:#14110e;font-weight:600;text-decoration:underline;">${escapeHtml(person.email || '')}</a>`),
+    detailRow('Email', `<a href="mailto:${escapeHtml(person.email || '')}" style="color:#1B00FF;font-weight:700;text-decoration:underline;">${escapeHtml(person.email || '')}</a>`),
     detailRow('City', escapeHtml(person.city || 'Not provided')),
     detailRow('Role', escapeHtml(person.role || 'Not provided')),
     detailRow('Portfolio', portfolioHtml),

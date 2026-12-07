@@ -2,101 +2,318 @@
   Cochran Films: Crew roster client (EmailJS)
   Env: EMAILJS_ROSTER_CLIENT_TEMPLATE_ID
   Settings: To {{to_email}} · From Cochran Films · Reply To {{reply_to}}
-  Subject: You are on the Cochran Films roster
+  Subject: You are on the Cochran Films roster. Creator Collective is free.
 
   Paste this whole file into the existing EmailJS roster client template.
   Unescaped HTML: {{{roster_details_html}}} and {{{mixer_html}}}
   The mixer block is empty after October 22, 2026.
---><!DOCTYPE html>
-<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+
+  Light and dark mode use the same lock as the Creator Collective free-account email.
+  color-scheme is light only. Light type on dark surfaces sits inside the Gmail blend.
+  Logos and button fills stay outside that blend.
+-->
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <meta name="x-apple-disable-message-reformatting" />
-  <meta name="color-scheme" content="light" />
-  <meta name="supported-color-schemes" content="light" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="x-apple-disable-message-reformatting">
+  <meta name="format-detection" content="telephone=no,address=no,email=no,date=no,url=no">
+  <meta name="color-scheme" content="light only">
+  <meta name="supported-color-schemes" content="light only">
   <title>You are on the Cochran Films roster</title>
-  <style type="text/css">
-    body, table, td, p, a, li { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
-    table, td { border-collapse: collapse; mso-table-lspace: 0; mso-table-rspace: 0; }
-    img { border: 0; outline: none; text-decoration: none; display: block; }
-    a { color: #6b3e00; }
-    @media only screen and (max-width: 620px) {
-      .shell { width: 100% !important; }
-      .pad { padding-left: 20px !important; padding-right: 20px !important; }
-      .pad-hero { padding: 28px 20px 22px !important; }
-      .h1 { font-size: 28px !important; line-height: 1.15 !important; }
-      .h2 { font-size: 24px !important; line-height: 1.2 !important; }
-      .btn a { display: block !important; }
+  <!--[if mso]>
+  <noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
+  <style>td, th, p, a, span, h1, div { font-family: Arial, Helvetica, sans-serif !important; }</style>
+  <![endif]-->
+  <style>
+    :root { color-scheme: light only; supported-color-schemes: light only; }
+    body, table, td, p, a { -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
+    body, table, td, p, a, span, h1, div { font-family:Arial,Helvetica,sans-serif; }
+    table, td { border-collapse:collapse; }
+    img { -ms-interpolation-mode:bicubic; border:0; outline:none; text-decoration:none; }
+    a { text-decoration:none; }
+    .cta-link { min-width:180px; box-sizing:border-box; text-align:center; }
+    u + .body .gmail-blend-screen,
+    u + .body .gmail-blend-difference {
+      background-color:#000000 !important;
+      background-image:linear-gradient(#000000,#000000) !important;
+    }
+    u + .body .gmail-blend-screen { mix-blend-mode:screen !important; }
+    u + .body .gmail-blend-difference { mix-blend-mode:difference !important; }
+    u + .body .blue-lock {
+      background-color:#1B00FF !important;
+      background-image:linear-gradient(#1B00FF,#1B00FF) !important;
+    }
+    u + .body .ink-lock {
+      background-color:#13131A !important;
+      background-image:linear-gradient(#13131A,#13131A) !important;
+    }
+    u + .body .footer-lock,
+    u + .body .footer-lock td {
+      background:#070b18 !important;
+      background-color:#070b18 !important;
+      background-image:linear-gradient(#070b18,#070b18) !important;
+    }
+    .on-dark, .on-dark font { color:#ffffff !important; -webkit-text-fill-color:#ffffff !important; }
+    @media only screen and (max-width:620px) {
+      .email-shell { padding:12px 8px 28px 8px !important; }
+      .email-card { width:100% !important; max-width:100% !important; border-radius:20px !important; }
+      .hero-cell { padding:24px 18px 24px 18px !important; }
+      .content-cell { padding:26px 18px 4px 18px !important; }
+      .hero-title { font-size:32px !important; line-height:36px !important; letter-spacing:-0.035em !important; }
+      .hero-copy { font-size:15px !important; line-height:24px !important; }
+      .section-title { font-size:24px !important; line-height:29px !important; }
+      .gutter { display:block !important; width:100% !important; height:10px !important; }
+      .row-gap { display:block !important; width:100% !important; height:10px !important; }
+      .grid { table-layout:auto !important; }
+      .stack-cell { display:block !important; width:100% !important; box-sizing:border-box !important; text-align:left !important; }
+      .fixed-desc { height:auto !important; }
+      .cta-link { display:block !important; width:100% !important; text-align:center !important; }
+      .cta-pair { width:100% !important; }
+      .cta-pair td { display:block !important; width:100% !important; padding:0 0 10px 0 !important; }
+      .mobile-hide { display:none !important; max-height:0 !important; overflow:hidden !important; }
     }
   </style>
 </head>
-<body style="margin:0;padding:0;width:100%;background-color:#efe8dc;">
-  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#efe8dc;">You are on the Cochran Films roster. Your details are below, along with Creator Collective, the October mixer while it is still ahead, and the tools we use.</div>
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#efe8dc" style="background-color:#efe8dc;">
+<body class="body" style="margin:0;padding:0;width:100%;background-color:#eef1f7;color:#101828;font-family:Arial,Helvetica,sans-serif;">
+  <div style="display:none;font-size:1px;color:#eef1f7;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">
+    Creator Collective is now free. The job board, crews you can join, your website, and 25 GB of CC-Transfer. No card.
+    &zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#eef1f7" style="width:100%;background-color:#eef1f7;">
     <tr>
-      <td align="center" style="padding:28px 12px;">
-        <table role="presentation" class="shell" width="600" cellspacing="0" cellpadding="0" border="0" bgcolor="#fffaf4" style="width:100%;max-width:600px;background-color:#fffaf4;">
+      <td align="center" class="email-shell" style="padding:32px 14px 48px 14px;background-color:#eef1f7;">
+        <table role="presentation" width="640" cellpadding="0" cellspacing="0" border="0" class="email-card" style="width:100%;max-width:640px;background-color:#ffffff;border:1px solid #dde3ee;border-radius:26px;border-collapse:separate;border-spacing:0;overflow:hidden;">
+
+          <!-- HERO -->
           <tr>
-            <td class="pad-hero" style="padding:36px 36px 8px;">
-              <img src="https://www.cochranfilms.com/CF_Logo_Black2025.png" alt="Cochran Films" width="168" style="width:168px;max-width:100%;height:auto;margin:0 0 28px;" />
-              <p style="margin:0 0 10px;font-family:Georgia, 'Times New Roman', Times, serif;font-size:13px;letter-spacing:0.16em;text-transform:uppercase;color:#6b3e00;">Crew roster</p>
-              <h1 class="h1" style="margin:0 0 16px;font-family:Georgia, 'Times New Roman', Times, serif;font-size:34px;line-height:1.12;font-weight:500;color:#14110e;">You are on the roster.</h1>
-              <p style="margin:0 0 14px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:16px;line-height:1.65;color:#241c16;">Hi {{customer_first_name}},</p>
-              <p style="margin:0 0 14px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:16px;line-height:1.65;color:#241c16;">Thanks for reaching out and for your interest in joining the roster. You are on the Cochran Films network. This network connects creators to opportunities and resources.</p>
-              <p style="margin:0 0 14px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:16px;line-height:1.65;color:#241c16;">When you are booked for a project, Creator Collective handles payment and compensation. The same private network is the tool our in-house team uses to run the company, meet other creators, and reach the resources below.</p>
-              <p style="margin:0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:16px;line-height:1.65;color:#241c16;">We will keep your portfolio on file for upcoming Atlanta shoots and write to you when a job fits. Every open role, and the pay for that role, lives on Creator Collective.</p>
+            <td class="hero-cell" align="left" bgcolor="#070b18" style="padding:30px 34px 36px 34px;background-color:#070b18;background-image:radial-gradient(120% 80% at 100% 100%,#2a17ff 0%,rgba(27,0,255,0.35) 35%,rgba(7,11,24,0) 70%),linear-gradient(170deg,#070b18 0%,#0d1330 60%,#10124a 100%);">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+                <td valign="middle" style="padding:0;"><img src="https://www.cochranfilms.com/CF_Logo_White2025.png" alt="Cochran Films" width="148" height="40" style="display:block;width:148px;max-width:148px;height:auto;border:0;"></td>
+                <td valign="middle" align="right" style="padding:0;">
+                  <div class="gmail-blend-screen" style="background:#000;mix-blend-mode:screen;display:inline-block;">
+                    <div class="gmail-blend-difference" style="background:#000;mix-blend-mode:difference;">
+                      <span style="display:inline-block;padding:7px 12px;border:1px solid rgba(255,255,255,0.24);border-radius:999px;font-family:Arial,Helvetica,sans-serif;color:#c7d2fe !important;-webkit-text-fill-color:#c7d2fe;font-size:11px;line-height:14px;font-weight:900;text-transform:uppercase;letter-spacing:0.16em;"><font color="#c7d2fe" style="color:#c7d2fe !important;-webkit-text-fill-color:#c7d2fe;">Free &middot; No card</font></span>
+                    </div>
+                  </div>
+                </td>
+              </tr></table>
+
+              <div class="gmail-blend-screen" style="background:#000;mix-blend-mode:screen;">
+                <div class="gmail-blend-difference" style="background:#000;mix-blend-mode:difference;">
+                  <p style="margin:36px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:16px;color:#8ea2ff !important;-webkit-text-fill-color:#8ea2ff;font-weight:900;text-transform:uppercase;letter-spacing:0.16em;"><font color="#8ea2ff" style="color:#8ea2ff !important;-webkit-text-fill-color:#8ea2ff;">Crew roster</font></p>
+                  <h1 class="hero-title on-dark" style="margin:12px 0 0 0;font-family:Arial,Helvetica,sans-serif;color:#ffffff !important;-webkit-text-fill-color:#ffffff;font-size:42px;line-height:46px;font-weight:900;letter-spacing:-0.045em;"><font color="#ffffff" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff;">You are on the roster.</font></h1>
+                  <p class="hero-copy" style="margin:16px 0 0 0;font-family:Arial,Helvetica,sans-serif;color:#dbe4ff !important;-webkit-text-fill-color:#dbe4ff;font-size:16px;line-height:26px;font-weight:500;"><font color="#dbe4ff" style="color:#dbe4ff !important;-webkit-text-fill-color:#dbe4ff;">Hi {{customer_first_name}}, thanks for being part of the Cochran Films roster. Creator Collective is now completely free to join. That is where our roster gets its jobs. When we have a shoot, an edit, or event coverage to staff, we post it on the job board. A free account puts you in position for that work.</font></p>
+                </div>
+              </div>
+
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;"><tr>
+                <td align="left" bgcolor="#ffffff" style="background-color:#ffffff;background-image:linear-gradient(#ffffff,#ffffff);border-radius:12px;">
+                  <a href="https://www.creatorcollective.media/signup?utm_source=cochranfilms&amp;utm_medium=email&amp;utm_campaign=roster-client" class="cta-link" style="display:inline-block;text-align:center;font-family:Arial,Helvetica,sans-serif;background-color:#ffffff;background-image:linear-gradient(#ffffff,#ffffff);color:#1B00FF !important;-webkit-text-fill-color:#1B00FF;text-decoration:none;font-weight:900;font-size:15px;line-height:18px;border-radius:12px;padding:15px 28px;border:1px solid #ffffff;"><font color="#1B00FF" style="color:#1B00FF !important;-webkit-text-fill-color:#1B00FF;">Create your free account</font></a>
+                </td>
+              </tr></table>
             </td>
           </tr>
 
+          <!-- CREW STILL -->
           <tr>
-            <td style="padding:22px 36px 0;" class="pad">
-              <img src="https://www.cochranfilms.com/assets/careers/roster-crew.jpg" alt="A film crew with a cinema camera, a boom, and one warm light" width="528" style="width:100%;max-width:528px;height:auto;" />
+            <td style="padding:0;background-color:#070b18;font-size:0;line-height:0;">
+              <img src="https://www.cochranfilms.com/assets/careers/roster-crew.jpg" alt="A film crew with a cinema camera, a boom, and one warm light" width="640" style="display:block;width:100%;max-width:640px;height:auto;border:0;">
             </td>
           </tr>
 
+          <!-- WHAT YOU SENT -->
           <tr>
-            <td class="pad" style="padding:28px 36px 8px;">
-              <p style="margin:0 0 14px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:12px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#6b3e00;">What you sent</p>
+            <td class="content-cell" bgcolor="#ffffff" style="padding:28px 34px 8px 34px;background-color:#ffffff;">
+              <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:16px;color:#1B00FF;font-weight:900;text-transform:uppercase;letter-spacing:0.16em;">What you sent</p>
+              <div style="height:14px;line-height:14px;font-size:0;">&nbsp;</div>
               {{{roster_details_html}}}
-              <p style="margin:0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:13px;line-height:1.5;color:#5e534a;">Sent {{submitted_date}}</p>
+              <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:19px;color:#667085;">Sent {{submitted_date}}</p>
             </td>
           </tr>
 
+          <!-- PROOF -->
           <tr>
-            <td style="padding:22px 20px 8px;">
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#14110e" style="background-color:#14110e;">
+            <td class="content-cell" bgcolor="#ffffff" style="padding:18px 34px 0 34px;background-color:#ffffff;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="grid" style="width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;">
                 <tr>
-                  <td class="pad" style="padding:32px 28px 28px;">
-                    <img src="https://www.cochranfilms.com/cca%20white%20new%20logo.png" alt="Creator Collective" width="64" style="width:64px;height:auto;margin:0 0 18px;" />
-                    <p style="margin:0 0 10px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:12px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#e7c98a;">Where the work is posted</p>
-                    <h2 class="h2" style="margin:0 0 14px;font-family:Georgia, 'Times New Roman', Times, serif;font-size:28px;line-height:1.18;font-weight:500;color:#fffaf4;">Creator Collective</h2>
-                    <p style="margin:0 0 14px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:16px;line-height:1.65;color:#f6f1e8;">Education, paid opportunities, community, and the business tools around a booked month. Create your account so the job board can notify you when a role is available, including work with Cochran Films.</p>
-                    <p style="margin:0 0 22px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:16px;line-height:1.65;color:#f6f1e8;">The careers page does not keep a second job list. You apply on the board. When you are booked, that is also where you are paid.</p>
-                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="btn">
+                  <td class="stack-cell" valign="top" bgcolor="#ffffff" style="background-color:#ffffff;border:1px solid #dde3ee;border-radius:16px;padding:18px;">
+                    <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:28px;line-height:32px;color:#16a34a;font-weight:900;letter-spacing:-0.03em;">Free</p>
+                    <p style="margin:4px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:19px;color:#475467;">No card to create the account</p>
+                  </td>
+                  <td class="gutter" width="10" style="width:10px;font-size:0;line-height:0;">&nbsp;</td>
+                  <td class="stack-cell" valign="top" bgcolor="#ffffff" style="background-color:#ffffff;border:1px solid #dde3ee;border-radius:16px;padding:18px;">
+                    <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:28px;line-height:32px;color:#1B00FF;font-weight:900;letter-spacing:-0.03em;">25 GB</p>
+                    <p style="margin:4px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:19px;color:#475467;">of CC-Transfer file delivery</p>
+                  </td>
+                  <td class="gutter" width="10" style="width:10px;font-size:0;line-height:0;">&nbsp;</td>
+                  <td class="stack-cell" valign="top" bgcolor="#ffffff" style="background-color:#ffffff;border:1px solid #dde3ee;border-radius:16px;padding:18px;">
+                    <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:28px;line-height:32px;color:#101828;font-weight:900;letter-spacing:-0.03em;">3 + 3</p>
+                    <p style="margin:4px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:19px;color:#475467;">invoices and estimates</p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- FREE VS PAID -->
+          <tr>
+            <td class="content-cell" bgcolor="#ffffff" style="padding:34px 34px 6px 34px;background-color:#ffffff;">
+              <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:16px;color:#1B00FF;font-weight:900;text-transform:uppercase;letter-spacing:0.16em;">Your free CC-Member account</p>
+              <p class="section-title" style="margin:6px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:28px;line-height:33px;color:#101828;font-weight:900;letter-spacing:-0.03em;">Free gets you booked. Paid plans run the business.</p>
+              <div style="height:18px;line-height:18px;font-size:0;">&nbsp;</div>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="grid" style="width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;">
+                <tr>
+                  <td class="stack-cell" valign="top" bgcolor="#f6f7f9" style="background-color:#f6f7f9;border:1px solid #e4e7ec;border-radius:16px;padding:20px;">
+                    <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:16px;color:#667085;font-weight:900;text-transform:uppercase;letter-spacing:0.16em;">Included today</p>
+                    <p style="margin:9px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#101828;font-weight:700;">&#10003;&#65038;&nbsp;&nbsp;Every video, plus future lessons</p>
+                    <p style="margin:9px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#101828;font-weight:700;">&#10003;&#65038;&nbsp;&nbsp;Job board and marketplace</p>
+                    <p style="margin:9px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#101828;font-weight:700;">&#10003;&#65038;&nbsp;&nbsp;A schedule for jobs and blocked time</p>
+                    <p style="margin:9px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#101828;font-weight:700;">&#10003;&#65038;&nbsp;&nbsp;A website clients can hire you from</p>
+                    <p style="margin:9px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#101828;font-weight:700;">&#10003;&#65038;&nbsp;&nbsp;The full creator community</p>
+                    <p style="margin:9px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#101828;font-weight:700;">&#10003;&#65038;&nbsp;&nbsp;Join crews and get booked on their jobs</p>
+                    <p style="margin:9px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#101828;font-weight:700;">&#10003;&#65038;&nbsp;&nbsp;CC-Transfer, 25 GB, plus optional extra storage</p>
+                    <p style="margin:9px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#101828;font-weight:700;">&#10003;&#65038;&nbsp;&nbsp;Up to 3 invoices and 3 estimates</p>
+                  </td>
+                  <td class="gutter" width="12" style="width:12px;font-size:0;line-height:0;">&nbsp;</td>
+                  <td class="stack-cell blue-lock" valign="top" bgcolor="#1B00FF" style="background-color:#1B00FF;background-image:linear-gradient(#1B00FF,#1B00FF);border:1px solid #1B00FF;border-radius:16px;padding:20px;">
+                    <div class="gmail-blend-screen" style="background:#000;mix-blend-mode:screen;">
+                      <div class="gmail-blend-difference" style="background:#000;mix-blend-mode:difference;">
+                        <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:16px;color:#c7d2fe !important;-webkit-text-fill-color:#c7d2fe;font-weight:900;text-transform:uppercase;letter-spacing:0.16em;"><font color="#c7d2fe" style="color:#c7d2fe !important;-webkit-text-fill-color:#c7d2fe;">When you upgrade</font></p>
+                        <p class="on-dark" style="margin:9px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#ffffff !important;-webkit-text-fill-color:#ffffff;font-weight:700;"><font color="#ffffff" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff;">&#10003;&#65038;&nbsp;&nbsp;Galleries and 1 TB on CC-Pro</font></p>
+                        <p class="on-dark" style="margin:9px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#ffffff !important;-webkit-text-fill-color:#ffffff;font-weight:700;"><font color="#ffffff" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff;">&#10003;&#65038;&nbsp;&nbsp;Unlimited invoices and a lower fee</font></p>
+                        <p class="on-dark" style="margin:9px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#ffffff !important;-webkit-text-fill-color:#ffffff;font-weight:700;"><font color="#ffffff" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff;">&#10003;&#65038;&nbsp;&nbsp;A custom domain and client booking</font></p>
+                        <p class="on-dark" style="margin:9px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#ffffff !important;-webkit-text-fill-color:#ffffff;font-weight:700;"><font color="#ffffff" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff;">&#10003;&#65038;&nbsp;&nbsp;A creator crew you can manage</font></p>
+                        <p class="on-dark" style="margin:9px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#ffffff !important;-webkit-text-fill-color:#ffffff;font-weight:700;"><font color="#ffffff" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff;">&#10003;&#65038;&nbsp;&nbsp;Clients and review links on CC-Max</font></p>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:14px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;color:#667085;">Pro asset downloads are not on the free plan. They start on the $37 plan, at 10 files or 2 packs a day. CC-Pro includes unlimited downloads.</p>
+            </td>
+          </tr>
+
+          <!-- CREW -->
+          <tr>
+            <td class="content-cell" bgcolor="#ffffff" style="padding:22px 34px 6px 34px;background-color:#ffffff;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#eef1ff" style="width:100%;background-color:#eef1ff;border:1px solid #c9d2ff;border-radius:22px;border-collapse:separate;">
+                <tr>
+                  <td style="padding:26px 24px;">
+                    <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:16px;color:#1B00FF;font-weight:900;text-transform:uppercase;letter-spacing:0.16em;">New &middot; Crew</p>
+                    <p class="section-title" style="margin:6px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:26px;line-height:31px;color:#101828;font-weight:900;letter-spacing:-0.03em;">Join a crew. Get booked on a regular basis.</p>
+                    <p style="margin:10px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:24px;color:#344054;">A crew is a standing team, not a one-off gig. On the free account you can apply to openings and accept invites from studios, agencies, and other creators. Joining is free and never charges you. When that crew has a job on the board, an owner or partner can send it to you first. Accepting opens the contract, and payment still goes through the job.</p>
+                    <p style="margin:10px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:24px;color:#344054;">Running your own crew, the people you manage and book, opens on CC-Pro. CC-Pro includes one crew. CC-Max includes three, plus a public crew page.</p>
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;"><tr>
+                      <td bgcolor="#1B00FF" class="blue-lock" style="background-color:#1B00FF;background-image:linear-gradient(#1B00FF,#1B00FF);border-radius:12px;">
+                        <a href="https://www.creatorcollective.media/opportunities?tab=crews&amp;utm_source=cochranfilms&amp;utm_medium=email&amp;utm_campaign=roster-crew" class="cta-link" style="display:inline-block;text-align:center;font-family:Arial,Helvetica,sans-serif;background-color:#1B00FF;background-image:linear-gradient(#1B00FF,#1B00FF);color:#ffffff !important;-webkit-text-fill-color:#ffffff;text-decoration:none;font-weight:900;font-size:14px;line-height:18px;border-radius:12px;padding:13px 20px;border:1px solid #1B00FF;"><font color="#ffffff" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff;">See crew openings</font></a>
+                      </td>
+                    </tr></table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- CC-TRANSFER -->
+          <tr>
+            <td class="content-cell" style="padding:22px 34px 6px 34px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#070b18" style="width:100%;background-color:#070b18;background-image:radial-gradient(90% 80% at 100% 0%,#2a17ff 0%,rgba(27,0,255,0.45) 34%,rgba(7,11,24,0) 70%),linear-gradient(165deg,#070b18 0%,#12183a 52%,#1a1464 100%);border-radius:22px;border-collapse:separate;overflow:hidden;">
+                <tr>
+                  <td class="content-cell" bgcolor="#070b18" style="padding:28px 26px 8px 26px;background-color:#070b18;background-image:linear-gradient(165deg,#070b18 0%,#12183a 52%,#1a1464 100%);">
+                    <img src="https://www.creatorcollective.media/assets/creator-collective/cca-logo-white.png" alt="Creator Collective" width="96" height="28" style="display:block;width:96px;max-width:96px;height:auto;border:0;margin:0 0 18px 0;">
+                    <div class="gmail-blend-screen" style="background:#000;mix-blend-mode:screen;">
+                      <div class="gmail-blend-difference" style="background:#000;mix-blend-mode:difference;">
+                        <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:16px;color:#8ea2ff !important;-webkit-text-fill-color:#8ea2ff;font-weight:900;text-transform:uppercase;letter-spacing:0.16em;"><font color="#8ea2ff" style="color:#8ea2ff !important;-webkit-text-fill-color:#8ea2ff;">After the shoot &middot; CC-Transfer</font></p>
+                        <p class="section-title on-dark" style="margin:6px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:26px;line-height:31px;color:#ffffff !important;-webkit-text-fill-color:#ffffff;font-weight:900;letter-spacing:-0.03em;"><font color="#ffffff" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff;">One link for the files, the feedback, and the payment.</font></p>
+                        <p style="margin:10px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:24px;color:#dbe4ff !important;-webkit-text-fill-color:#dbe4ff;"><font color="#dbe4ff" style="color:#dbe4ff !important;-webkit-text-fill-color:#dbe4ff;">CC-Transfer is how a finished job leaves your hands. Clients open one link for the files, the notes, and the invoice. It is included with the free account, and it is the tool Cochran Films uses for delivery.</font></p>
+                      </div>
+                    </div>
+                    <div style="height:18px;line-height:18px;font-size:0;">&nbsp;</div>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="grid" style="width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;">
                       <tr>
-                        <td align="center" bgcolor="#e7c98a" style="background-color:#e7c98a;">
-                          <a href="https://www.creatorcollective.media/signup?utm_source=cochranfilms&amp;utm_medium=email&amp;utm_campaign=roster-client" style="display:block;padding:16px 28px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:15px;font-weight:600;color:#14110e;text-decoration:none;">Join Creator Collective</a>
+                        <td class="stack-cell" valign="top" bgcolor="#141a30" style="background-color:#141a30;border:1px solid #263056;border-radius:16px;padding:18px;">
+                          <div class="gmail-blend-screen" style="background:#000;mix-blend-mode:screen;"><div class="gmail-blend-difference" style="background:#000;mix-blend-mode:difference;">
+                            <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:14px;color:#8ea2ff !important;-webkit-text-fill-color:#8ea2ff;font-weight:900;text-transform:uppercase;letter-spacing:0.12em;"><font color="#8ea2ff" style="color:#8ea2ff !important;-webkit-text-fill-color:#8ea2ff;">Free account</font></p>
+                            <p style="margin:8px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#ffffff !important;-webkit-text-fill-color:#ffffff;font-weight:700;"><font color="#ffffff" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff;">&#10003;&#65038;&nbsp;&nbsp;Upload and send a link</font></p>
+                            <p style="margin:8px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#ffffff !important;-webkit-text-fill-color:#ffffff;font-weight:700;"><font color="#ffffff" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff;">&#10003;&#65038;&nbsp;&nbsp;Versions kept in Stacks</font></p>
+                            <p style="margin:8px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#ffffff !important;-webkit-text-fill-color:#ffffff;font-weight:700;"><font color="#ffffff" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff;">&#10003;&#65038;&nbsp;&nbsp;See who opened it</font></p>
+                            <p style="margin:8px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#ffffff !important;-webkit-text-fill-color:#ffffff;font-weight:700;"><font color="#ffffff" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff;">&#10003;&#65038;&nbsp;&nbsp;25 GB, 10 transfers a day</font></p>
+                            <p style="margin:8px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#ffffff !important;-webkit-text-fill-color:#ffffff;font-weight:700;"><font color="#ffffff" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff;">&#10003;&#65038;&nbsp;&nbsp;Extra storage, $15 per TB, up to 5 TB</font></p>
+                          </div></div>
+                        </td>
+                        <td class="gutter" width="12" style="width:12px;font-size:0;line-height:0;">&nbsp;</td>
+                        <td class="stack-cell" valign="top" bgcolor="#141a30" style="background-color:#141a30;border:1px solid #263056;border-radius:16px;padding:18px;">
+                          <div class="gmail-blend-screen" style="background:#000;mix-blend-mode:screen;"><div class="gmail-blend-difference" style="background:#000;mix-blend-mode:difference;">
+                            <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:14px;color:#c7d2fe !important;-webkit-text-fill-color:#c7d2fe;font-weight:900;text-transform:uppercase;letter-spacing:0.12em;"><font color="#c7d2fe" style="color:#c7d2fe !important;-webkit-text-fill-color:#c7d2fe;">Opens on CC-Pro</font></p>
+                            <p style="margin:8px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#ffffff !important;-webkit-text-fill-color:#ffffff;font-weight:700;"><font color="#ffffff" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff;">&#10003;&#65038;&nbsp;&nbsp;Client galleries and picks</font></p>
+                            <p style="margin:8px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#ffffff !important;-webkit-text-fill-color:#ffffff;font-weight:700;"><font color="#ffffff" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff;">&#10003;&#65038;&nbsp;&nbsp;Branded delivery, logo and password</font></p>
+                            <p style="margin:8px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#ffffff !important;-webkit-text-fill-color:#ffffff;font-weight:700;"><font color="#ffffff" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff;">&#10003;&#65038;&nbsp;&nbsp;Notes on the frame, side by side</font></p>
+                            <p style="margin:8px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#ffffff !important;-webkit-text-fill-color:#ffffff;font-weight:700;"><font color="#ffffff" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff;">&#10003;&#65038;&nbsp;&nbsp;Watermarks, LUTs, visitor tracking</font></p>
+                            <p style="margin:8px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#ffffff !important;-webkit-text-fill-color:#ffffff;font-weight:700;"><font color="#ffffff" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff;">&#10003;&#65038;&nbsp;&nbsp;Invoice unlocks the download</font></p>
+                          </div></div>
                         </td>
                       </tr>
                     </table>
-                    <p style="margin:16px 0 0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:14px;line-height:1.5;"><a href="https://www.creatorcollective.media/opportunities?utm_source=cochranfilms&amp;utm_medium=email&amp;utm_campaign=roster-board" style="color:#e7c98a;font-weight:600;text-decoration:underline;">Open the job board</a></p>
+                    <div class="gmail-blend-screen" style="background:#000;mix-blend-mode:screen;margin-top:14px;">
+                      <div class="gmail-blend-difference" style="background:#000;mix-blend-mode:difference;">
+                        <p style="margin:14px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;color:#aab4d6 !important;-webkit-text-fill-color:#aab4d6;"><font color="#aab4d6" style="color:#aab4d6 !important;-webkit-text-fill-color:#aab4d6;">Files can be up to 50 GB, video and RAW included, once you have the room. Galleries, client folders, shared workspaces, and pay-to-unlock stay locked until CC-Pro. CC-Pro includes 1 TB. CC-Max includes 2 TB.</font></p>
+                      </div>
+                    </div>
                   </td>
                 </tr>
-              </table>
-            </td>
-          </tr>
-
-          <tr>
-            <td class="pad" style="padding:28px 36px 8px;">
-              <p style="margin:0 0 8px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:12px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#6b3e00;">A short introduction</p>
-              <h2 class="h2" style="margin:0 0 12px;font-family:Georgia, 'Times New Roman', Times, serif;font-size:26px;line-height:1.2;font-weight:500;color:#14110e;">Book 15 minutes.</h2>
-              <p style="margin:0 0 18px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:16px;line-height:1.65;color:#241c16;">If you want to hear how the roster and Creator Collective work together, book a 15-minute introduction. You can do that any time.</p>
-              <table role="presentation" cellspacing="0" cellpadding="0" border="0" class="btn">
                 <tr>
-                  <td align="center" bgcolor="#14110e" style="background-color:#14110e;">
-                    <a href="https://calendly.com/creatorcollective/discovery-call" style="display:inline-block;padding:14px 22px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:15px;font-weight:600;color:#fffaf4;text-decoration:none;">Book a 15-minute introduction</a>
+                  <td class="content-cell" align="center" bgcolor="#070b18" style="padding:8px 26px 28px 26px;background-color:#070b18;background-image:linear-gradient(165deg,#070b18 0%,#12183a 52%,#1a1464 100%);">
+                    <a href="https://www.creatorcollective.media/cc-transfer?utm_source=cochranfilms&amp;utm_medium=email&amp;utm_campaign=roster-cc-transfer" class="cta-link" style="display:inline-block;text-align:center;font-family:Arial,Helvetica,sans-serif;background-color:#ffffff;background-image:linear-gradient(#ffffff,#ffffff);color:#1B00FF !important;-webkit-text-fill-color:#1B00FF;text-decoration:none;font-weight:900;font-size:15px;line-height:18px;border-radius:12px;padding:15px 30px;border:1px solid #ffffff;"><font color="#1B00FF" style="color:#1B00FF !important;-webkit-text-fill-color:#1B00FF;">See everything in CC-Transfer</font></a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- PLANS -->
+          <tr>
+            <td class="content-cell" bgcolor="#ffffff" style="padding:28px 34px 6px 34px;background-color:#ffffff;">
+              <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:16px;color:#1B00FF;font-weight:900;text-transform:uppercase;letter-spacing:0.16em;">Pick a plan</p>
+              <p class="section-title" style="margin:6px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:28px;line-height:33px;color:#101828;font-weight:900;letter-spacing:-0.03em;">Stay free, or move up when the work gets bigger.</p>
+              <p style="margin:8px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:23px;color:#475467;">The free plan carries a 7% platform fee on jobs, invoices, marketplace sales, and rentals, plus Stripe or Square processing (about 2.9% + $0.30). Founding Access takes 60% off the first month of CC-Pro and CC-Max. Cancel anytime.</p>
+              <div style="height:18px;line-height:18px;font-size:0;">&nbsp;</div>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="grid" style="width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;">
+                <tr>
+                  <td class="stack-cell" valign="top" bgcolor="#ffffff" style="background-color:#ffffff;border:1px solid #dde3ee;border-radius:16px;padding:20px;">
+                    <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:16px;color:#667085;font-weight:900;text-transform:uppercase;letter-spacing:0.16em;">CC-Member</p>
+                    <p style="margin:8px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:34px;line-height:38px;color:#101828;font-weight:900;letter-spacing:-0.03em;">Free</p>
+                    <div class="fixed-desc" style="height:76px;"><p style="margin:6px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:19px;color:#475467;">Training, gigs, crews you can join, your website, 25 GB, and 3 invoices.</p></div>
+                    <a href="https://www.creatorcollective.media/signup?utm_source=cochranfilms&amp;utm_medium=email&amp;utm_campaign=roster-client" class="cta-link" style="display:block;width:100%;box-sizing:border-box;text-align:center;font-family:Arial,Helvetica,sans-serif;background-color:#ffffff;background-image:linear-gradient(#ffffff,#ffffff);color:#1B00FF !important;-webkit-text-fill-color:#1B00FF;text-decoration:none;font-weight:900;font-size:14px;line-height:18px;border-radius:12px;padding:13px 18px;border:1px solid #1B00FF;"><font color="#1B00FF" style="color:#1B00FF !important;-webkit-text-fill-color:#1B00FF;">Start free</font></a>
+                  </td>
+                  <td class="gutter" width="12" style="width:12px;font-size:0;line-height:0;">&nbsp;</td>
+                  <td class="stack-cell blue-lock" valign="top" bgcolor="#1B00FF" style="background-color:#1B00FF;background-image:linear-gradient(#1B00FF,#1B00FF);border:1px solid #1B00FF;border-radius:16px;padding:20px;">
+                    <div class="gmail-blend-screen" style="background:#000;mix-blend-mode:screen;">
+                      <div class="gmail-blend-difference" style="background:#000;mix-blend-mode:difference;">
+                        <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:16px;color:#c7d2fe !important;-webkit-text-fill-color:#c7d2fe;font-weight:900;text-transform:uppercase;letter-spacing:0.16em;"><font color="#c7d2fe" style="color:#c7d2fe !important;-webkit-text-fill-color:#c7d2fe;">CC-Pro &middot; $60/mo</font></p>
+                        <p class="on-dark" style="margin:8px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:34px;line-height:38px;color:#ffffff !important;-webkit-text-fill-color:#ffffff;font-weight:900;letter-spacing:-0.03em;"><font color="#ffffff" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff;">$24</font></p>
+                        <div class="fixed-desc" style="height:76px;"><p style="margin:6px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:19px;color:#dbe4ff !important;-webkit-text-fill-color:#dbe4ff;"><font color="#dbe4ff" style="color:#dbe4ff !important;-webkit-text-fill-color:#dbe4ff;">First month, then $60. Galleries, 1 TB, unlimited invoices, a lower fee, a custom domain, booking, and one crew you run.</font></p></div>
+                      </div>
+                    </div>
+                    <a href="https://www.creatorcollective.media/pricing?utm_source=cochranfilms&amp;utm_medium=email&amp;utm_campaign=roster-plans" class="cta-link" style="display:block;width:100%;box-sizing:border-box;text-align:center;font-family:Arial,Helvetica,sans-serif;background-color:#ffffff;background-image:linear-gradient(#ffffff,#ffffff);color:#1B00FF !important;-webkit-text-fill-color:#1B00FF;text-decoration:none;font-weight:900;font-size:14px;line-height:18px;border-radius:12px;padding:13px 18px;border:1px solid #ffffff;"><font color="#1B00FF" style="color:#1B00FF !important;-webkit-text-fill-color:#1B00FF;">See CC-Pro</font></a>
+                  </td>
+                </tr>
+                <tr><td colspan="3" class="row-gap" height="12" style="height:12px;font-size:0;line-height:0;">&nbsp;</td></tr>
+                <tr>
+                  <td class="stack-cell" valign="top" bgcolor="#ffffff" style="background-color:#ffffff;border:1px solid #dde3ee;border-radius:16px;padding:20px;" colspan="3">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+                      <td class="stack-cell" valign="top" style="padding:0 16px 0 0;">
+                        <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:16px;color:#667085;font-weight:900;text-transform:uppercase;letter-spacing:0.16em;">CC-Max &middot; $99/mo</p>
+                        <p style="margin:8px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:28px;line-height:32px;color:#101828;font-weight:900;letter-spacing:-0.03em;">$39.60 first month</p>
+                        <p style="margin:6px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:19px;color:#475467;">Everything in CC-Pro, plus client pods, review links, 5 active clients, 2 TB, a website on your own domain, and three crews with a public page. Then $99/mo.</p>
+                      </td>
+                      <td class="stack-cell" valign="middle" align="right" width="160" style="padding:12px 0 0 0;">
+                        <a href="https://www.creatorcollective.media/pricing?utm_source=cochranfilms&amp;utm_medium=email&amp;utm_campaign=roster-plans" class="cta-link blue-lock" style="display:inline-block;text-align:center;font-family:Arial,Helvetica,sans-serif;background-color:#1B00FF;background-image:linear-gradient(#1B00FF,#1B00FF);color:#ffffff !important;-webkit-text-fill-color:#ffffff;text-decoration:none;font-weight:900;font-size:14px;line-height:18px;border-radius:12px;padding:13px 18px;border:1px solid #1B00FF;"><font color="#ffffff" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff;">See CC-Max</font></a>
+                      </td>
+                    </tr></table>
                   </td>
                 </tr>
               </table>
@@ -104,87 +321,51 @@
           </tr>
 
           <tr>
-            <td class="pad" style="padding:22px 36px 8px;">
+            <td class="content-cell" bgcolor="#ffffff" style="padding:0 34px;background-color:#ffffff;">
               {{{mixer_html}}}
             </td>
           </tr>
 
+          <!-- CLOSING -->
           <tr>
-            <td class="pad" style="padding:8px 36px 8px;">
-              <p style="margin:0 0 8px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:12px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#6b3e00;">Start here</p>
-              <h2 class="h2" style="margin:0 0 12px;font-family:Georgia, 'Times New Roman', Times, serif;font-size:26px;line-height:1.2;font-weight:500;color:#14110e;">80% of videography basics in 20 minutes.</h2>
-              <p style="margin:0 0 18px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:16px;line-height:1.65;color:#241c16;">A strong place to start if you are building the foundation, or if you want a fast refresher on the principles that matter on a job.</p>
-              <table role="presentation" cellspacing="0" cellpadding="0" border="0" class="btn">
+            <td class="content-cell" bgcolor="#ffffff" style="padding:22px 34px 28px 34px;background-color:#ffffff;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#eef1ff" style="width:100%;background-color:#eef1ff;border:1px solid #c9d2ff;border-radius:22px;border-collapse:separate;">
                 <tr>
-                  <td align="center" bgcolor="#14110e" style="background-color:#14110e;">
-                    <a href="https://www.youtube.com/watch?v=3-msojt4yuk&amp;t=517s" style="display:inline-block;padding:14px 22px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:15px;font-weight:600;color:#fffaf4;text-decoration:none;">Watch on YouTube</a>
+                  <td align="center" style="padding:30px 26px;">
+                    <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:24px;line-height:30px;color:#101828;font-weight:900;letter-spacing:-0.02em;">Complete your profile, then watch the board.</p>
+                    <p style="margin:10px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:24px;color:#344054;">Once you are in, finish your profile and portfolio so we can match you when the right project comes up. Every open role, and the pay for that role, lives on Creator Collective.</p>
+                    <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:20px auto 0 auto;"><tr>
+                      <td align="center" bgcolor="#1B00FF" class="blue-lock" style="background-color:#1B00FF;background-image:linear-gradient(#1B00FF,#1B00FF);border-radius:12px;">
+                        <a href="https://www.creatorcollective.media/signup?utm_source=cochranfilms&amp;utm_medium=email&amp;utm_campaign=roster-client" class="cta-link" style="display:inline-block;text-align:center;font-family:Arial,Helvetica,sans-serif;background-color:#1B00FF;background-image:linear-gradient(#1B00FF,#1B00FF);color:#ffffff !important;-webkit-text-fill-color:#ffffff;text-decoration:none;font-weight:900;font-size:15px;line-height:18px;border-radius:12px;padding:15px 28px;border:1px solid #1B00FF;"><font color="#ffffff" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff;">Create your free account</font></a>
+                      </td>
+                    </tr></table>
+                    <p style="margin:14px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;"><a href="https://www.creatorcollective.media/opportunities?utm_source=cochranfilms&amp;utm_medium=email&amp;utm_campaign=roster-board" style="color:#1B00FF;font-weight:700;text-decoration:underline;">Open the job board</a></p>
                   </td>
                 </tr>
               </table>
+              <p style="margin:22px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#101828;">See you inside,</p>
+              <p style="margin:8px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:22px;color:#101828;font-weight:700;">Cochran Films</p>
+              <p style="margin:4px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#667085;">Atlanta and Douglasville, Georgia</p>
+              <p style="margin:4px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:22px;color:#667085;"><a href="tel:+14704202169" style="color:#101828;text-decoration:none;">470 420 2169</a><br><a href="mailto:info@cochranfilms.com" style="color:#1B00FF;text-decoration:underline;">info@cochranfilms.com</a></p>
             </td>
           </tr>
 
+          <!-- FOOTER -->
           <tr>
-            <td style="padding:22px 20px 8px;">
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #e6d9c8;">
+            <td class="footer-lock" align="center" bgcolor="#070b18" style="padding:0;background-color:#070b18;background-image:linear-gradient(#070b18,#070b18);">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="footer-lock" bgcolor="#070b18" style="width:100%;background-color:#070b18;background-image:linear-gradient(#070b18,#070b18);">
                 <tr>
-                  <td class="pad" style="padding:28px;">
-                    <img src="https://www.cochranfilms.com/assets/careers/bizzi-cloud-logo.png" alt="Bizzi Cloud" width="48" style="width:48px;height:auto;margin:0 0 16px;" />
-                    <p style="margin:0 0 8px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:12px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#6b3e00;">After the shoot</p>
-                    <h2 class="h2" style="margin:0 0 12px;font-family:Georgia, 'Times New Roman', Times, serif;font-size:26px;line-height:1.2;font-weight:500;color:#14110e;">Hand the files off with Bizzi Cloud.</h2>
-                    <p style="margin:0 0 14px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:16px;line-height:1.65;color:#241c16;">The job is finished when the client can open the files. Bizzi Cloud is cloud storage, client review, galleries, branded delivery, and project organization for photographers, videographers, editors, and production teams.</p>
-                    <p style="margin:0 0 18px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:16px;line-height:1.65;color:#241c16;">Cochran Films uses it for that handoff. It is built so you are not paying for separate storage, gallery, proofing, and delivery tools.</p>
-                    <table role="presentation" cellspacing="0" cellpadding="0" border="0" class="btn">
-                      <tr>
-                        <td align="center" bgcolor="#14110e" style="background-color:#14110e;">
-                          <a href="https://www.bizzicloud.io/?utm_source=cochranfilms&amp;utm_medium=email&amp;utm_campaign=roster-bizzi" style="display:inline-block;padding:14px 22px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:15px;font-weight:600;color:#fffaf4;text-decoration:none;">Visit Bizzi Cloud</a>
-                        </td>
-                      </tr>
-                    </table>
+                  <td class="footer-lock" align="center" bgcolor="#070b18" style="padding:24px 20px;background-color:#070b18;background-image:linear-gradient(#070b18,#070b18);">
+                    <img src="https://www.creatorcollective.media/assets/creator-collective/cca-logo-white.png" alt="Creator Collective" width="80" height="23" style="display:block;width:80px;max-width:80px;height:auto;border:0;margin:0 auto 10px auto;">
+                    <div class="gmail-blend-screen" style="background:#000;mix-blend-mode:screen;">
+                      <div class="gmail-blend-difference" style="background:#000;mix-blend-mode:difference;">
+                        <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;color:#8e98b8 !important;-webkit-text-fill-color:#8e98b8;text-align:center;"><font color="#8e98b8" style="color:#8e98b8 !important;-webkit-text-fill-color:#8e98b8;">Learn. Earn. Connect.</font></p>
+                        <p style="margin:8px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:20px;color:#8e98b8 !important;-webkit-text-fill-color:#8e98b8;text-align:center;"><font color="#8e98b8" style="color:#8e98b8 !important;-webkit-text-fill-color:#8e98b8;"><a href="https://www.instagram.com/creatorcollective.cca/" style="color:#c7d2fe;text-decoration:underline;"><font color="#c7d2fe">Instagram</font></a> &middot; <a href="https://www.youtube.com/@CourseCreatorAcademy" style="color:#c7d2fe;text-decoration:underline;"><font color="#c7d2fe">YouTube</font></a> &middot; <a href="https://www.linkedin.com/company/coursecreatoracademyllc/" style="color:#c7d2fe;text-decoration:underline;"><font color="#c7d2fe">LinkedIn</font></a></font></p>
+                      </div>
+                    </div>
                   </td>
                 </tr>
               </table>
-            </td>
-          </tr>
-
-          <tr>
-            <td class="pad" style="padding:22px 36px 8px;">
-              <p style="margin:0 0 8px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:12px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#6b3e00;">For DJs</p>
-              <h2 class="h2" style="margin:0 0 12px;font-family:Georgia, 'Times New Roman', Times, serif;font-size:26px;line-height:1.2;font-weight:500;color:#14110e;">DJs Need Luv 2</h2>
-              <p style="margin:0 0 18px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:16px;line-height:1.65;color:#241c16;">A platform for working DJs and event professionals. Community, gigs, events, learning, and a gear marketplace.</p>
-              <p style="margin:0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:15px;line-height:1.6;"><a href="https://djsneedluv2.com/" style="color:#6b3e00;font-weight:600;text-decoration:underline;">Visit DJs Need Luv 2</a></p>
-            </td>
-          </tr>
-
-          <tr>
-            <td class="pad" style="padding:22px 36px 8px;">
-              <p style="margin:0 0 8px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:12px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#6b3e00;">For businesses</p>
-              <h2 class="h2" style="margin:0 0 12px;font-family:Georgia, 'Times New Roman', Times, serif;font-size:26px;line-height:1.2;font-weight:500;color:#14110e;">Name your price. We build the creative team.</h2>
-              <p style="margin:0 0 18px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:16px;line-height:1.65;color:#241c16;">Agencies, venues, nonprofits, and local brands can request video, photography, editing, and a crew. Share the budget, the need, and the date.</p>
-              <p style="margin:0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:15px;line-height:1.7;">
-                <a href="https://www.creatorcollective.media/business-creative-request" style="color:#6b3e00;font-weight:600;text-decoration:underline;">Request a creative team</a>
-              </p>
-            </td>
-          </tr>
-
-          <tr>
-            <td class="pad" style="padding:22px 36px 8px;">
-              <p style="margin:0 0 12px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:12px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#6b3e00;">Follow Creator Collective</p>
-              <p style="margin:0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:15px;line-height:1.8;">
-                <a href="https://www.linkedin.com/company/coursecreatoracademyllc/" style="color:#6b3e00;font-weight:600;text-decoration:underline;">LinkedIn</a><br />
-                <a href="https://www.facebook.com/coursecreatoracademyllc" style="color:#6b3e00;font-weight:600;text-decoration:underline;">Facebook</a><br />
-                <a href="https://www.youtube.com/@CourseCreatorAcademy" style="color:#6b3e00;font-weight:600;text-decoration:underline;">YouTube</a><br />
-                <a href="https://www.instagram.com/creatorcollective.cca/" style="color:#6b3e00;font-weight:600;text-decoration:underline;">Instagram</a>
-              </p>
-            </td>
-          </tr>
-
-          <tr>
-            <td class="pad" style="padding:26px 36px 36px;">
-              <p style="margin:0 0 14px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:16px;line-height:1.65;color:#241c16;">We read the reel. We book from this list when a job fits.</p>
-              <p style="margin:0 0 4px;font-family:Georgia, 'Times New Roman', Times, serif;font-size:18px;color:#14110e;">Cochran Films</p>
-              <p style="margin:0 0 4px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:14px;line-height:1.6;color:#5e534a;">Atlanta and Douglasville, Georgia</p>
-              <p style="margin:0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:14px;line-height:1.7;color:#5e534a;"><a href="tel:+14704202169" style="color:#241c16;text-decoration:none;">470 420 2169</a><br /><a href="mailto:info@cochranfilms.com" style="color:#241c16;text-decoration:underline;">info@cochranfilms.com</a></p>
             </td>
           </tr>
         </table>

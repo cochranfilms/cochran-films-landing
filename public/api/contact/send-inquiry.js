@@ -426,14 +426,14 @@ export default async function handler(req, res) {
           ...(isRoster ? { reply_to: 'info@cochranfilms.com' } : {}),
           email_heading: isRoster ? 'You are on the roster' : 'We Received Your Message',
           email_intro: isRoster
-            ? 'You are on the Cochran Films roster. Every open role, including work with the studio, is posted on Creator Collective. Create your account so the job board can notify you when a role is available.'
+            ? 'You are on the Cochran Films roster. Creator Collective is now free to join. That is where the roster gets booked, joins crews, and delivers files with CC-Transfer. No card is required.'
             : 'Thank you for contacting Cochran Films. We have your inquiry and will respond within 24 hours.',
-          cta_label: isRoster ? 'Join Creator Collective' : 'Explore Our Services',
+          cta_label: isRoster ? 'Create your free account' : 'Explore Our Services',
           cta_url: isRoster
             ? 'https://www.creatorcollective.media/signup?utm_source=cochranfilms&utm_medium=email&utm_campaign=roster-client'
             : 'https://www.cochranfilms.com/#services',
           cta_subtext: isRoster
-            ? 'The live job board is on Creator Collective.'
+            ? 'No card. The job board, crews, and 25 GB of CC-Transfer are included.'
             : 'Questions? Call (470) 420-2169 or email info@cochranfilms.com',
         });
       } catch (clientError) {
