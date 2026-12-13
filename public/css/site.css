@@ -17443,3 +17443,85 @@ body.resume-page .mobile-menu-toggle {
 #home .hero-cta {
   border-radius: 0 !important;
 }
+
+/* ===== Homepage promo film (below partner logo marquee) ===== */
+.cf-promo {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  padding: clamp(36px, 6vw, 84px) clamp(16px, 4vw, 48px);
+  background:
+    radial-gradient(900px 420px at 50% 112%, rgba(255, 178, 0, 0.16), transparent 62%),
+    linear-gradient(180deg, #060709 0%, #0a0b0e 100%);
+  isolation: isolate;
+}
+
+.cf-promo-frame {
+  position: relative;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  aspect-ratio: 16 / 9;
+  border-radius: clamp(12px, 1.6vw, 20px);
+  overflow: hidden;
+  background: #000;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 30px 80px rgba(0, 0, 0, 0.55),
+    0 0 120px rgba(255, 178, 0, 0.07);
+}
+
+.cf-promo-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cf-promo-sound {
+  position: absolute;
+  right: clamp(12px, 1.6vw, 20px);
+  bottom: clamp(12px, 1.6vw, 20px);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(8, 9, 11, 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.25s ease, transform 0.25s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.cf-promo-sound svg { width: 20px; height: 20px; fill: currentColor; }
+.cf-promo-sound .cf-promo-icon-on { display: none; }
+.cf-promo.is-sound-on .cf-promo-sound .cf-promo-icon-on { display: block; }
+.cf-promo.is-sound-on .cf-promo-sound .cf-promo-icon-off { display: none; }
+
+.cf-promo-frame:hover .cf-promo-sound,
+.cf-promo-sound:focus-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.cf-promo-sound:hover {
+  background: rgba(255, 178, 0, 0.9);
+  border-color: rgba(255, 178, 0, 1);
+  color: #0a0b0e;
+}
+
+.cf-promo-sound:focus-visible {
+  outline: 2px solid #ffb200;
+  outline-offset: 3px;
+}
+
+/* Touch screens have no hover, so keep the button faintly visible there */
+@media (hover: none) {
+  .cf-promo-sound { opacity: 0.85; transform: none; width: 40px; height: 40px; }
+}
