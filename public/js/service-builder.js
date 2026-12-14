@@ -66,9 +66,9 @@
         'commercial-full': { name: 'Full Commercial Package', price: 5500, duration: 'Full creative direction + crew', icon: 'fas fa-crown', category: 'videography' },
 
         // Monthly Content Packages
-        'fast-frame-monthly': { name: 'Fast Frame (1 Month)', price: 2500, duration: '4 videos OR 3 podcasts', icon: 'fas fa-bolt', category: 'retainer' },
-        'cinematic-spotlight': { name: 'Cinematic Spotlight (2 Months)', price: 4800, duration: '6 videos OR 5 podcasts', icon: 'fas fa-star', category: 'retainer' },
-        'masterpiece-collection': { name: 'Masterpiece Collection (3 Months)', price: 7000, duration: '9 videos OR 7 podcasts', icon: 'fas fa-trophy', category: 'retainer' },
+        'fast-frame-monthly': { name: 'Fast Frame (1 Month)', price: 2500, duration: '4 videos OR 3 podcasts', icon: 'fas fa-bolt', category: 'retainer', billing: { type: 'subscription', interval: 'month', commitmentMonths: 1, envPriceKey: 'STRIPE_PRICE_FAST_FRAME' } },
+        'cinematic-spotlight': { name: 'Cinematic Spotlight (2 Months)', price: 4800, duration: '6 videos OR 5 podcasts', icon: 'fas fa-star', category: 'retainer', billing: { type: 'subscription', interval: 'month', commitmentMonths: 2, envPriceKey: 'STRIPE_PRICE_CINEMATIC_SPOTLIGHT' } },
+        'masterpiece-collection': { name: 'Masterpiece Collection (3 Months)', price: 7000, duration: '9 videos OR 7 podcasts', icon: 'fas fa-trophy', category: 'retainer', billing: { type: 'subscription', interval: 'month', commitmentMonths: 3, envPriceKey: 'STRIPE_PRICE_MASTERPIECE' } },
 
         // Brand Building Packages
         'ignite-brand': { name: 'Ignite', price: 900, duration: 'Logo + landing page + strategy', icon: 'fas fa-fire', category: 'branding' },
@@ -149,6 +149,41 @@
       }
 
       const DEFAULT_MAX_HOURLY = 16;
+      const MAX_QTY = 10;
+      let undoSnapshot = null;
+
+      function syncHoursSelect(serviceId, hours) {
+        const item = document.querySelector(`.service-item[data-service="${serviceId}"]`);
+        const select = item?.querySelector('.service-hours-select');
+        if (select) select.value = String(hours);
+        if (item) updateHourlyCardPriceDisplay(item, serviceId);
+      }
+
+      function setServiceQuantity(serviceId, qty, options = {}) {
+        const line = selectedServicesList.find((s) => s.id === serviceId);
+        const def = serviceData[serviceId];
+        if (!line || !def) return;
+        if (isSubscriptionCatalogService(serviceId)) return;
+        const max = line.isHourly ? (def.maxHours || DEFAULT_MAX_HOURLY) : MAX_QTY;
+        const next = Math.round(Number(qty));
+        if (next < 1) {
+          removeServiceFromPackage(serviceId);
+          return;
+        }
+        line.quantity = Math.min(next, max);
+        if (line.isHourly) {
+          line.duration = formatHourlyDuration(line.quantity, line.price);
+          syncHoursSelect(serviceId, line.quantity);
+        }
+        lastAddedServiceId = null;
+        updatePackageDisplay();
+        updateQuoteSummary();
+        savePackageDraft();
+        if (!options.silent && next > max) {
+          showNotification(line.isHourly ? `Up to ${max} hours can be booked online. Contact us for longer days.` : `Up to ${max} per package. Contact us for larger orders.`, 'info');
+        }
+      }
+      window.setServiceQuantity = setServiceQuantity;
 
       function isHourlyService(serviceId) {
         return Boolean(serviceData[serviceId]?.hourly);
@@ -425,7 +460,21 @@
           }
 
           info.remove();
+          item.setAttribute('role', 'button');
+          item.setAttribute('tabindex', '0');
+          if (!item.querySelector('.service-add-indicator')) {
+            const indicator = document.createElement('span');
+            indicator.className = 'service-add-indicator';
+            indicator.setAttribute('aria-hidden', 'true');
+            indicator.innerHTML = '<i class="fas fa-plus spb-ind-add"></i><i class="fas fa-check spb-ind-added"></i>';
+            item.appendChild(indicator);
+          }
           item.dataset.searchText = buildServiceSearchBlob(key, data, description, features);
+          item.dataset.searchOwn = normalizeSearchText([
+            key.replace(/-/g, ' '), title, data.name, data.duration, description, ...(features || []),
+            ({ website: 'website websites site web', photography: 'photo photos photography photographer', videography: 'video videos videography film', branding: 'brand branding', printing: 'print prints printing', retainer: 'retainer monthly content' })[data.category] || '',
+            data.subcategory === 'white-label' ? 'white label white-label agency partner reseller' : '',
+          ].join(' '));
           item.dataset.formatted = 'true';
         });
       }
@@ -442,20 +491,18 @@
           const item = select.closest('.service-item');
           if (item) updateHourlyCardPriceDisplay(item, serviceId);
           if (selectedServicesList.some((s) => s.id === serviceId)) {
-            const updated = addServiceToPackage(serviceId);
+            const updated = addServiceToPackage(serviceId, { silent: true });
             if (updated) showNotification('Hours updated in your package', 'info');
-          }
-        });
-        serviceItemsEl.addEventListener('click', (e) => {
-          if (e.target.closest('.service-hours-select, .service-hours-row, .service-hours-label')) {
-            e.stopPropagation();
           }
         });
       }
       
-      function serviceMatchesSearch(item) {
+      // Prefer services whose own name or description matches; fall back to category keywords
+      let searchUsesOwnText = false;
+      function serviceMatchesSearch(item, forceOwn) {
         if (!catalogSearchQuery) return true;
-        const haystack = item.dataset.searchText || normalizeSearchText(item.textContent);
+        const useOwn = forceOwn ?? searchUsesOwnText;
+        const haystack = (useOwn ? item.dataset.searchOwn : item.dataset.searchText) || normalizeSearchText(item.textContent);
         const tokens = getSearchTokens(catalogSearchQuery);
         if (tokens.length === 0) return true;
         return tokens.every((token) => tokenMatchesHaystack(token, haystack));
@@ -472,6 +519,7 @@
 
         let visibleCount = 0;
         const visibleCategories = new Set();
+        searchUsesOwnText = isSearchActive && [...serviceNodes].some((item) => serviceMatchesSearch(item, true));
 
         serviceNodes.forEach((item) => {
           const itemCategory = item.dataset.category;
@@ -516,7 +564,7 @@
           emptyEl.hidden = !isSearchActive || visibleCount > 0;
         }
 
-        setTimeout(() => initializeServiceListeners(), 10);
+        syncCatalogSelectedState();
       }
 
       if (catalogSearch) {
@@ -556,18 +604,40 @@
             currentCategory = categoryParam;
           }
 
+          const searchParam = (params.get('q') || '').trim().slice(0, 60);
+          if (searchParam && catalogSearch) {
+            catalogSearch.value = searchParam;
+            catalogSearchQuery = searchParam;
+          }
+
           const ids = preselectRaw
             ? preselectRaw.split(',').map((id) => id.trim()).filter(Boolean)
             : [];
 
-          if (!ids.length) return false;
+          if (!ids.length) {
+            if (categoryParam || searchParam) {
+              try {
+                window.history.replaceState({}, '', window.location.pathname + (window.location.hash || ''));
+              } catch (_) { /* ignore */ }
+            }
+            return false;
+          }
 
           let addedAny = false;
-          ids.forEach((serviceId) => {
+          ids.forEach((entry) => {
+            const [serviceId, qtyRaw] = entry.split(':');
             if (!serviceData[serviceId]) return;
             if (!selectedServicesList.some((s) => s.id === serviceId)) {
-              const added = addServiceToPackage(serviceId);
-              if (added) addedAny = true;
+              const qty = parseInt(qtyRaw, 10);
+              const added = addServiceToPackage(serviceId, {
+                silent: true,
+                hours: isHourlyService(serviceId) && qty > 0 ? qty : undefined,
+              });
+              if (added) {
+                addedAny = true;
+                if (!isHourlyService(serviceId) && qty > 1) setServiceQuantity(serviceId, qty, { silent: true });
+                if (isHourlyService(serviceId) && qty > 0) syncHoursSelect(serviceId, qty);
+              }
             }
           });
 
@@ -614,7 +684,6 @@
           e.preventDefault();
           return;
         }
-        console.log('Drag started for service:', serviceId);
         serviceItem.classList.add('dragging');
         isDragging = true;
         let payload = serviceId;
@@ -626,7 +695,6 @@
       }
       
       function handleDragEnd(e) {
-        console.log('Drag ended');
         const serviceItem = e.target.closest('.service-item');
         serviceItem.classList.remove('dragging');
         
@@ -656,55 +724,45 @@
       
       function handleDrop(e) {
         e.preventDefault();
-        console.log('=== DROP EVENT TRIGGERED ===');
-        console.log('Drop event:', e);
         
         if (packageDropzone) {
           packageDropzone.classList.remove('drag-over');
         }
         
         const { serviceId, hours } = parseDropServicePayload(e.dataTransfer.getData('text/plain'));
-        console.log('Dropped service ID:', serviceId, hours);
         
         if (serviceId) {
-          console.log('Adding service directly to package:', serviceId);
           const added = addServiceToPackage(serviceId, { hours });
           if (added) {
             const label = serviceData[serviceId]?.name || 'Service';
             showNotification(`${label} added. Keep building your package!`, 'success');
           }
         } else {
-          console.log('No service ID found in drop data');
         }
       }
 
-      // Initialize drag and drop functionality using event delegation
+      // Catalog listeners use event delegation once, so card state (like the hours picker) survives filtering
       function initializeServiceListeners() {
-        console.log('Initializing service listeners...');
-        
-        // Remove existing listeners first
-        const allServiceItems = document.querySelectorAll('.service-item');
-        allServiceItems.forEach(item => {
-          // Clone and replace to remove all listeners
-          const newItem = item.cloneNode(true);
-          item.parentNode.replaceChild(newItem, item);
-        });
-        
-        // Re-get elements after cloning
-        const freshServiceItems = document.querySelectorAll('.service-item');
-        
-        // Add fresh listeners
-        freshServiceItems.forEach(item => {
-          item.addEventListener('dragstart', handleDragStart);
-          item.addEventListener('dragend', handleDragEnd);
-          item.addEventListener('click', handleServiceClick);
-          console.log(`Added listeners to: ${item.dataset.service}`);
-        });
-        
-        console.log(`Added drag and click listeners to ${freshServiceItems.length} service items`);
         syncCatalogSelectedState();
       }
-      
+
+      if (serviceItemsEl) {
+        serviceItemsEl.addEventListener('dragstart', (e) => {
+          if (e.target.closest && e.target.closest('.service-item')) handleDragStart(e);
+        });
+        serviceItemsEl.addEventListener('dragend', (e) => {
+          if (e.target.closest && e.target.closest('.service-item')) handleDragEnd(e);
+        });
+        serviceItemsEl.addEventListener('click', handleServiceClick);
+        serviceItemsEl.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          const item = e.target.closest('.service-item');
+          if (!item || e.target !== item) return;
+          e.preventDefault();
+          handleServiceClick(e);
+        });
+      }
+
       // Initialize listeners
       initializeServiceListeners();
       
@@ -713,11 +771,96 @@
         packageDropzone.addEventListener('drop', handleDrop);
         packageDropzone.addEventListener('dragenter', handleDragEnter);
         packageDropzone.addEventListener('dragleave', handleDragLeave);
-        console.log('Added drop listeners to package dropzone');
       } else {
         console.error('Package dropzone not found!');
       }
       
+      if (selectedServices) {
+        selectedServices.addEventListener('click', (e) => {
+          const removeBtn = e.target.closest('[data-remove]');
+          if (removeBtn) {
+            removeServiceFromPackage(removeBtn.dataset.remove);
+            return;
+          }
+          const stepBtn = e.target.closest('.spb-step');
+          if (stepBtn && !stepBtn.disabled) {
+            const line = selectedServicesList.find((s) => s.id === stepBtn.dataset.id);
+            if (line) setServiceQuantity(line.id, line.quantity + Number(stepBtn.dataset.step));
+          }
+        });
+      }
+
+      function updateShareButton() {
+        const btn = document.getElementById('spbShare');
+        if (btn) btn.hidden = selectedServicesList.length === 0;
+      }
+
+      function buildShareUrl() {
+        const ids = selectedServicesList.map((s) => (s.quantity > 1 ? `${s.id}:${s.quantity}` : s.id)).join(',');
+        return `${window.location.origin}/pricing?preselect=${encodeURIComponent(ids).replace(/%2C/g, ',').replace(/%3A/g, ':')}#serviceBuilder`;
+      }
+
+      document.getElementById('spbShare')?.addEventListener('click', async () => {
+        const url = buildShareUrl();
+        const coarse = window.matchMedia('(pointer: coarse)').matches;
+        if (coarse && navigator.share) {
+          try {
+            await navigator.share({ title: 'My Cochran Films package', url });
+            return;
+          } catch (_) { /* fall back to copy */ }
+        }
+        try {
+          await navigator.clipboard.writeText(url);
+          showNotification('Package link copied. Send it to your team or save it for later.', 'success');
+        } catch (_) {
+          window.prompt('Copy your package link:', url);
+        }
+      });
+
+      document.querySelectorAll('[data-spb-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ids = btn.dataset.spbPreset.split(',').filter((id) => serviceData[id]);
+          let added = 0;
+          let blocked = '';
+          ids.forEach((id) => {
+            if (selectedServicesList.some((s) => s.id === id)) return;
+            const reason = getServiceAddBlockReason(id);
+            if (reason) { blocked = reason; return; }
+            if (addServiceToPackage(id, { silent: true })) added += 1;
+          });
+          if (added) {
+            flyToPackage(btn);
+            showNotification(`${added} service${added === 1 ? '' : 's'} added. Adjust anything you like.`, 'success');
+          } else if (blocked) {
+            showNotification(blocked, 'error');
+          } else {
+            showNotification('Those services are already in your package.', 'info');
+          }
+        });
+      });
+
+      const mobileBar = document.getElementById('spbMobileBar');
+      const packageBuilderEl = document.querySelector('.package-builder');
+      mobileBar?.querySelector('.spb-mbar-btn')?.addEventListener('click', () => {
+        const nav = document.querySelector('.nav-wrapper');
+        const offset = (nav?.offsetHeight || 72) + 12;
+        const top = packageBuilderEl.getBoundingClientRect().top + window.scrollY - offset;
+        window.scrollTo({ top, behavior: 'smooth' });
+      });
+      if (mobileBar && packageBuilderEl && 'IntersectionObserver' in window) {
+        const section = document.getElementById('serviceBuilder');
+        let inSection = false;
+        let packageVisible = false;
+        const sync = () => {
+          const active = inSection && !packageVisible && selectedServicesList.length > 0;
+          mobileBar.classList.toggle('is-active', active);
+          document.body.classList.toggle('has-spb-mbar', active && window.matchMedia('(max-width: 900px)').matches);
+        };
+        mobileBar.spbSync = sync;
+        new IntersectionObserver(([entry]) => { inSection = entry.isIntersecting; sync(); }, { threshold: 0 }).observe(section);
+        new IntersectionObserver(([entry]) => { packageVisible = entry.isIntersecting; sync(); }, { threshold: 0.25 }).observe(packageBuilderEl);
+      }
+
       // Button event listeners
       if (generateInvoiceBtn) {
         generateInvoiceBtn.addEventListener('click', generateInvoice);
@@ -736,16 +879,18 @@
           const serviceId = item.dataset.service;
           const inPackage = selectedServicesList.some((service) => service.id === serviceId);
           const isSubscriptionItem = isSubscriptionCatalogService(serviceId);
-          const blocked =
+          const blocked = !inPackage && (
             Boolean(getServiceAddBlockReason(serviceId)) ||
-            (subscriptionLocked && inPackage) ||
-            (hasNonSubscription && isSubscriptionItem);
+            (subscriptionLocked && !inPackage) ||
+            (hasNonSubscription && isSubscriptionItem));
 
           item.classList.toggle('in-package', inPackage);
           item.classList.toggle('add-blocked', blocked);
           item.setAttribute('aria-pressed', inPackage ? 'true' : 'false');
           item.setAttribute('aria-disabled', blocked ? 'true' : 'false');
-          item.draggable = blocked ? 'false' : 'true';
+          item.draggable = !blocked && !inPackage;
+          const label = item.querySelector('.service-item-title')?.textContent?.trim() || serviceData[serviceId]?.name || 'service';
+          item.setAttribute('aria-label', inPackage ? `${label}, in your package. Activate to remove.` : `Add ${label} to your package`);
         });
       }
 
@@ -803,13 +948,13 @@
 
         if (hasSubscription) {
           if (inPackage) {
-            return 'This subscription package is already in your checkout.';
+            return 'This plan is already in your package.';
           }
-          return 'Subscription checkouts are limited to one package. Clear your package or refresh the page to start another invoice.';
+          return 'Monthly plans check out on their own. Clear your package to add other services.';
         }
 
         if (selectedServicesList.length > 0 && isSubscription) {
-          return 'Subscription packages must be checked out alone. Clear your package first, then select your plan.';
+          return 'Monthly plans check out on their own. Clear your package first, then pick your plan.';
         }
 
         return null;
@@ -886,22 +1031,38 @@
 
         if (selectedServices) {
           selectedServices.style.display = 'flex';
-          selectedServices.innerHTML = selectedServicesList.map((service) => `
+          selectedServices.innerHTML = selectedServicesList.map((service) => {
+            const isSub = isSubscriptionCatalogService(service.id);
+            const unitLabel = service.isHourly ? 'hr' : '';
+            const lineTotal = service.price * service.quantity;
+            const max = service.isHourly ? (serviceData[service.id]?.maxHours || DEFAULT_MAX_HOURLY) : MAX_QTY;
+            const stepper = isSub
+              ? '<span class="spb-line-tag">Plan</span>'
+              : `<div class="spb-stepper" role="group" aria-label="${service.isHourly ? 'Hours' : 'Quantity'} for ${service.name}">
+                  <button type="button" class="spb-step" data-step="-1" data-id="${service.id}" aria-label="${service.quantity <= 1 ? 'Remove' : 'Decrease'} ${service.name}">${service.quantity <= 1 ? '<i class="fas fa-trash-can" aria-hidden="true"></i>' : '<i class="fas fa-minus" aria-hidden="true"></i>'}</button>
+                  <span class="spb-step-val" aria-live="polite">${service.quantity}${unitLabel ? `<small>${unitLabel}${service.quantity === 1 ? '' : 's'}</small>` : ''}</span>
+                  <button type="button" class="spb-step" data-step="1" data-id="${service.id}" aria-label="Increase ${service.name}"${service.quantity >= max ? ' disabled' : ''}><i class="fas fa-plus" aria-hidden="true"></i></button>
+                </div>`;
+            return `
             <div class="selected-service${service.id === lastAddedServiceId ? ' just-added' : ''}" data-service-id="${service.id}">
               <div class="selected-service-info">
                 <div class="selected-service-icon">
                   <i class="${service.icon}"></i>
                 </div>
                 <div class="selected-service-details">
-                  <h5>${service.name}${service.isHourly ? `, ${service.quantity} hr${service.quantity !== 1 ? 's' : ''}` : service.quantity > 1 ? ` × ${service.quantity}` : ''}</h5>
-                  <p>${service.duration} · $${(service.price * service.quantity).toLocaleString()}${service.isHourly ? ' total' : service.quantity > 1 ? ' each' : ''}</p>
+                  <h5>${service.name}</h5>
+                  <p>${service.isHourly ? `$${service.price.toLocaleString()}/hr` : service.quantity > 1 ? `$${service.price.toLocaleString()} each` : service.duration}</p>
                 </div>
               </div>
-              <button type="button" class="remove-service" onclick="removeServiceFromPackage('${service.id}')" aria-label="Remove ${service.name} from package">
+              <div class="selected-service-side">
+                <span class="selected-service-total">$${lineTotal.toLocaleString()}</span>
+                ${stepper}
+              </div>
+              <button type="button" class="remove-service" data-remove="${service.id}" aria-label="Remove ${service.name} from package">
                 <i class="fas fa-times" aria-hidden="true"></i>
               </button>
-            </div>
-          `).join('');
+            </div>`;
+          }).join('');
         }
 
         if (quoteSummary) quoteSummary.classList.remove('is-empty');
@@ -917,10 +1078,11 @@
         syncCatalogSelectedState();
 
         requestAnimationFrame(() => {
+          // Keep the newest line in view inside the package list without moving the page
           const newest = selectedServices?.querySelector('.selected-service.just-added');
-          newest?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          if (count === 1 && window.matchMedia('(max-width: 900px)').matches) {
-            packageDropzone?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          if (newest && selectedServices.scrollHeight > selectedServices.clientHeight) {
+            const top = newest.offsetTop - selectedServices.offsetTop;
+            selectedServices.scrollTo({ top: Math.max(0, top - 8), behavior: 'smooth' });
           }
         });
       }
@@ -929,9 +1091,10 @@
         const service = serviceData[serviceId];
         if (!service) return false;
 
-        const blockReason = getServiceAddBlockReason(serviceId);
+        const existingForHours = selectedServicesList.find((s) => s.id === serviceId);
+        const blockReason = existingForHours && service.hourly ? null : getServiceAddBlockReason(serviceId);
         if (blockReason) {
-          showNotification(blockReason, 'error');
+          if (!options.silent) showNotification(blockReason, 'error');
           return false;
         }
 
@@ -952,8 +1115,8 @@
             existingService.price = unitPrice;
             existingService.duration = duration;
             existingService.isHourly = true;
-          } else {
-            existingService.quantity++;
+          } else if (!isSubscriptionCatalogService(serviceId)) {
+            existingService.quantity = Math.min(existingService.quantity + 1, MAX_QTY);
           }
         } else {
           selectedServicesList.push({
@@ -975,24 +1138,85 @@
         return true;
       }
       
+      function snapshotPackage() {
+        return selectedServicesList.map((s) => ({ ...s }));
+      }
+
+      function restoreSnapshot() {
+        if (!undoSnapshot) return;
+        selectedServicesList = undoSnapshot;
+        undoSnapshot = null;
+        selectedServicesList.forEach((s) => { if (s.isHourly) syncHoursSelect(s.id, s.quantity); });
+        updatePackageDisplay();
+        updateQuoteSummary();
+        savePackageDraft();
+      }
+
       function removeServiceFromPackage(serviceId) {
+        const removed = selectedServicesList.find((s) => s.id === serviceId);
+        if (!removed) return;
+        undoSnapshot = snapshotPackage();
         selectedServicesList = selectedServicesList.filter(s => s.id !== serviceId);
         lastAddedServiceId = null;
         updatePackageDisplay();
         updateQuoteSummary();
         savePackageDraft();
-        showNotification('Service removed from package', 'info');
+        showNotification(`${removed.name} removed`, 'info', { label: 'Undo', onClick: restoreSnapshot });
       }
       
       // Make removeServiceFromPackage globally accessible for onclick handlers
       window.removeServiceFromPackage = removeServiceFromPackage;
       
+      let shownTotal = 0;
+      let totalRaf = 0;
+      const fmtMoney = (n) => `$${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      function animateTotal(el, to) {
+        cancelAnimationFrame(totalRaf);
+        const from = shownTotal;
+        if (from === to || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          shownTotal = to;
+          el.textContent = fmtMoney(to);
+          return;
+        }
+        const start = performance.now();
+        const dur = 520;
+        const step = (now) => {
+          const t = Math.min(1, (now - start) / dur);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const v = Math.round(from + (to - from) * eased);
+          el.textContent = fmtMoney(t === 1 ? to : v);
+          if (t < 1) totalRaf = requestAnimationFrame(step);
+          else shownTotal = to;
+        };
+        totalRaf = requestAnimationFrame(step);
+        el.classList.remove('is-bump');
+        void el.offsetWidth;
+        el.classList.add('is-bump');
+      }
+
+      function updateMobileBar(total) {
+        const bar = document.getElementById('spbMobileBar');
+        if (!bar) return;
+        const count = selectedServicesList.length;
+        bar.classList.toggle('has-items', count > 0);
+        if (typeof bar.spbSync === 'function') bar.spbSync();
+        const countEl = bar.querySelector('.spb-mbar-count');
+        const totalEl = bar.querySelector('.spb-mbar-total');
+        if (countEl) countEl.textContent = count ? `${count} service${count === 1 ? '' : 's'}` : 'Your package';
+        if (totalEl) totalEl.textContent = count ? `$${total.toLocaleString()}` : 'Tap a service to start';
+        const btn = bar.querySelector('.spb-mbar-btn');
+        if (btn) btn.disabled = count === 0;
+      }
+
       function updateQuoteSummary() {
         const total = selectedServicesList.reduce((sum, service) => sum + (service.price * service.quantity), 0);
         const quoteTotalEl = document.getElementById('quoteTotal');
         if (quoteTotalEl) {
-          quoteTotalEl.textContent = `$${total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+          animateTotal(quoteTotalEl, total);
         }
+        updateMobileBar(total);
+        updateShareButton();
 
         const breakdown = document.getElementById('quoteBreakdown');
         if (!breakdown) return;
@@ -1020,7 +1244,11 @@
         `;
       }
       
-      function clearPackage() {
+      function clearPackage(e) {
+        const userInitiated = Boolean(e && e.type === 'click');
+        if (userInitiated && selectedServicesList.length) {
+          undoSnapshot = snapshotPackage();
+        }
         selectedServicesList = [];
         lastAddedServiceId = null;
         try {
@@ -1028,6 +1256,9 @@
         } catch (_) { /* ignore */ }
         updatePackageDisplay();
         updateQuoteSummary();
+        if (userInitiated && undoSnapshot) {
+          showNotification('Package cleared', 'info', { label: 'Undo', onClick: restoreSnapshot });
+        }
       }
       
       function generateInvoice() {
@@ -1200,19 +1431,45 @@
         if (prefill.email && emailInput) emailInput.value = prefill.email;
         (emailInput?.value ? emailInput : nameInput)?.focus();
 
-        const closeModal = () => modal.remove();
+        const opener = document.activeElement;
+        document.documentElement.classList.add('spb-modal-open');
+        document.getElementById('spbToast')?.classList.remove('is-visible');
+        const onKey = (e) => {
+          if (e.key === 'Escape' && !invoiceCreateInFlight) {
+            closeModal();
+            return;
+          }
+          if (e.key === 'Tab') {
+            const focusables = [...modal.querySelectorAll('button:not([disabled]), input, summary, a[href]')].filter((el) => el.offsetParent !== null);
+            if (!focusables.length) return;
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+          }
+        };
+        const closeModal = () => {
+          document.removeEventListener('keydown', onKey);
+          document.documentElement.classList.remove('spb-modal-open');
+          modal.classList.add('is-closing');
+          setTimeout(() => modal.remove(), 180);
+          if (opener && typeof opener.focus === 'function') opener.focus({ preventScroll: true });
+        };
         modal.querySelector('.modal-close')?.addEventListener('click', closeModal);
         modal.querySelector('.modal-cancel')?.addEventListener('click', closeModal);
         modal.addEventListener('click', (e) => {
-          if (e.target === modal) closeModal();
+          if (e.target === modal && !invoiceCreateInFlight) closeModal();
         });
-        const onEscape = (e) => {
-          if (e.key === 'Escape') {
-            closeModal();
-            document.removeEventListener('keydown', onEscape);
+        document.addEventListener('keydown', onKey);
+        modal.querySelectorAll('#customerName, #customerEmail').forEach((input) => {
+          input.addEventListener('input', () => setFieldError(input, ''));
+        });
+        modal.querySelector('.contact-form')?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'date') {
+            e.preventDefault();
+            validateAndSendProject(invoiceData);
           }
-        };
-        document.addEventListener('keydown', onEscape);
+        });
 
         const eventDateInput = modal.querySelector('#eventDate');
         const datePickerBtn = modal.querySelector('.invoice-date-picker-btn');
@@ -1244,24 +1501,17 @@
         const customerEmail = document.getElementById('customerEmail').value.trim();
         const customerPhone = document.getElementById('customerPhone').value.trim();
         
-        // Validate required fields
-        if (!customerName) {
-          showNotification('Please enter your full name', 'error');
-          document.getElementById('customerName').focus();
-          return;
-        }
-        
-        if (!customerEmail) {
-          showNotification('Please enter your email address', 'error');
-          document.getElementById('customerEmail').focus();
-          return;
-        }
-        
-        // Validate email format
+        const nameEl = document.getElementById('customerName');
+        const emailEl = document.getElementById('customerEmail');
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(customerEmail)) {
-          showNotification('Please enter a valid email address', 'error');
-          document.getElementById('customerEmail').focus();
+        const nameError = customerName ? '' : 'Enter your full name.';
+        const emailError = !customerEmail
+          ? 'Enter your email so we can send your invoice.'
+          : emailRegex.test(customerEmail) ? '' : 'That email doesn\u2019t look right. Check it and try again.';
+        setFieldError(nameEl, nameError);
+        setFieldError(emailEl, emailError);
+        if (nameError || emailError) {
+          (nameError ? nameEl : emailEl).focus();
           return;
         }
         
@@ -1277,6 +1527,28 @@
         sendToEmailJS(invoiceData);
       }
       
+      function setFieldError(input, message) {
+        if (!input) return;
+        const group = input.closest('.form-group');
+        let msg = group?.querySelector('.spb-field-error');
+        if (!message) {
+          input.removeAttribute('aria-invalid');
+          group?.classList.remove('has-error');
+          msg?.remove();
+          return;
+        }
+        input.setAttribute('aria-invalid', 'true');
+        group?.classList.add('has-error');
+        if (!msg && group) {
+          msg = document.createElement('p');
+          msg.className = 'spb-field-error';
+          msg.id = `${input.id}-error`;
+          input.setAttribute('aria-describedby', msg.id);
+          group.appendChild(msg);
+        }
+        if (msg) msg.textContent = message;
+      }
+
       // Make functions globally available
       window.removeServiceFromPackage = removeServiceFromPackage;
       window.validateAndSendProject = validateAndSendProject;
@@ -1325,7 +1597,7 @@
         invoiceCreateInFlight = true;
 
         if (submitBtn) {
-          submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Invoice...';
+          submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating your invoice\u2026';
           submitBtn.disabled = true;
         }
 
@@ -1366,6 +1638,7 @@
             localStorage.removeItem(SPB_STORAGE_KEY);
           } catch (_) { /* ignore */ }
           clearPackage();
+          if (submitBtn) submitBtn.innerHTML = '<i class="fas fa-circle-check"></i> Invoice created, opening checkout\u2026';
           window.location.href = '/checkout';
         } catch (error) {
           console.error('Invoice submission error:', error);
@@ -1487,7 +1760,6 @@
           // Check if the modal still exists before closing
           const stillExists = document.querySelector('.success-modal-overlay');
           if (stillExists) {
-            console.log('Auto-closing success modal after 8 seconds');
             closeAllModalsAndReset();
           }
         }, 8000);
@@ -1495,13 +1767,10 @@
       
       // Close all modals and reset for next project request
       function closeAllModalsAndReset() {
-        console.log('Closing all modals and resetting...');
         
         // Remove ALL modal overlays to ensure clean slate
         const allModals = document.querySelectorAll('.modal-overlay');
-        console.log(`Found ${allModals.length} modals to remove`);
         allModals.forEach((modal, index) => {
-          console.log(`Removing modal ${index + 1}: ${modal.className}`);
           modal.remove();
         });
         
@@ -1511,11 +1780,8 @@
           if (btn.textContent.includes('Send Your Project') || btn.textContent.includes('Sending Request') || btn.textContent.includes('Submitted')) {
             btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Your Project';
             btn.disabled = false;
-            console.log('Reset submit button');
           }
         });
-        
-        console.log('All modals closed, ready for next project request');
       }
       
       // Make function globally available
@@ -1523,51 +1789,70 @@
       
       // Handle service card clicks to show detailed information
       function handleServiceClick(e) {
-        console.log('=== SERVICE ITEM CLICKED ===');
-        console.log('Clicked element:', e.target);
-        console.log('Is dragging?', isDragging);
         
         // Don't interfere with drag operations
         if (isDragging) {
-          console.log('Drag in progress, skipping click');
           return;
         }
         
         const serviceItem = e.target.closest('.service-item');
         
         if (!serviceItem) {
-          console.log('No service item found');
           return;
         }
-        
-        console.log('Service item found:', serviceItem);
         
         if (e.target.closest('.service-hours-select, .service-hours-row, .service-hours-label')) {
           return;
         }
 
         const serviceId = serviceItem.dataset.service;
-        console.log('Service ID:', serviceId);
         
         if (serviceId) {
           e.preventDefault();
-          e.stopPropagation();
-          console.log('Calling addServiceToPackage for:', serviceId);
+          const label = serviceData[serviceId]?.name || 'Service';
+          if (selectedServicesList.some((s) => s.id === serviceId)) {
+            removeServiceFromPackage(serviceId);
+            return;
+          }
           const added = addServiceToPackage(serviceId);
           if (added) {
-            const label = serviceData[serviceId]?.name || 'Service';
+            flyToPackage(serviceItem);
             showNotification(`${label} added to your package`, 'success');
           }
-        } else {
-          console.log('No service ID found on element');
         }
+      }
+
+      function flyToPackage(fromEl) {
+        if (!fromEl || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const target = window.matchMedia('(max-width: 900px)').matches
+          ? document.getElementById('spbMobileBar')
+          : document.getElementById('quoteTotal');
+        if (!target || !target.getClientRects().length) return;
+        const a = fromEl.getBoundingClientRect();
+        const b = target.getBoundingClientRect();
+        if (!a.width || !b.width) return;
+        const dot = document.createElement('span');
+        dot.className = 'spb-fly-dot';
+        dot.style.left = `${a.left + a.width / 2}px`;
+        dot.style.top = `${a.top + a.height / 2}px`;
+        document.body.appendChild(dot);
+        const dx = b.left + b.width / 2 - (a.left + a.width / 2);
+        const dy = b.top + b.height / 2 - (a.top + a.height / 2);
+        const anim = dot.animate(
+          [
+            { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+            { transform: `translate(calc(-50% + ${dx * 0.5}px), calc(-50% + ${dy * 0.5 - 60}px)) scale(0.9)`, opacity: 1, offset: 0.5 },
+            { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.35)`, opacity: 0.2 },
+          ],
+          { duration: 620, easing: 'cubic-bezier(.5,0,.3,1)' }
+        );
+        anim.onfinish = () => dot.remove();
       }
 
       updateQuoteSummary();
       
       // Handle awesome button click with proper modal cleanup
       function handleAwesomeClick() {
-        console.log('Awesome button clicked');
         const awesomeBtn = event.target.closest('button');
         if (awesomeBtn) {
           awesomeBtn.innerHTML = '<i class="fas fa-check"></i> Thanks!';
@@ -1583,49 +1868,33 @@
       // Make functions globally available
       window.handleAwesomeClick = handleAwesomeClick;
       
-      // Simple notification system
-      function showNotification(message, type = 'info') {
-        const notification = document.createElement('div');
-        notification.className = `notification notification-${type}`;
-        notification.innerHTML = `
-          <div class="notification-content">
-            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
-            <span>${message}</span>
-          </div>
-        `;
-        
-        // Add notification styles
-        notification.style.cssText = `
-          position: fixed;
-          top: 20px;
-          right: 20px;
-          background: ${type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#6366f1'};
-          color: white;
-          padding: 1rem 1.5rem;
-          border-radius: 8px;
-          box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-          z-index: 10001;
-          transform: translateX(100%);
-          transition: transform 0.3s ease;
-          max-width: 300px;
-        `;
-        
-        document.body.appendChild(notification);
-        
-        // Animate in
-        setTimeout(() => {
-          notification.style.transform = 'translateX(0)';
-        }, 100);
-        
-        // Auto-remove after 3 seconds
-        setTimeout(() => {
-          notification.style.transform = 'translateX(100%)';
-          setTimeout(() => {
-            if (notification.parentNode) {
-              notification.parentNode.removeChild(notification);
-            }
-          }, 300);
-        }, 3000);
+      // Branded toast: one at a time, bottom of screen, optional action (Undo)
+      let toastTimer = 0;
+      function showNotification(message, type = 'info', action = null) {
+        let host = document.getElementById('spbToast');
+        if (!host) {
+          host = document.createElement('div');
+          host.id = 'spbToast';
+          host.className = 'spb-toast';
+          host.setAttribute('role', 'status');
+          host.setAttribute('aria-live', 'polite');
+          document.body.appendChild(host);
+        }
+        const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
+        host.className = `spb-toast spb-toast--${type}`;
+        host.innerHTML = `<i class="fas ${icon}" aria-hidden="true"></i><span class="spb-toast-msg"></span>${action ? '<button type="button" class="spb-toast-action"></button>' : ''}`;
+        host.querySelector('.spb-toast-msg').textContent = message;
+        if (action) {
+          const btn = host.querySelector('.spb-toast-action');
+          btn.textContent = action.label;
+          btn.addEventListener('click', () => {
+            action.onClick();
+            host.classList.remove('is-visible');
+          }, { once: true });
+        }
+        requestAnimationFrame(() => host.classList.add('is-visible'));
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => host.classList.remove('is-visible'), action ? 5200 : type === 'error' ? 4200 : 2400);
       }
     }
 

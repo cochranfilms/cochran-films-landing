@@ -13,7 +13,7 @@
   "event-video-2hr": { "name": "2 Hours + 60 Sec. Recap", "price": 500, "duration": "2 hours", "icon": "fas fa-video", "category": "videography" },
   "event-video-3hr": { "name": "3 Hours + 60 Sec. Recap", "price": 750, "duration": "3 hours", "icon": "fas fa-film", "category": "videography" },
   "event-video-5hr": { "name": "5 Hours + 60–90 Sec. Recap", "price": 1250, "duration": "5 hours", "icon": "fas fa-camera", "category": "videography" },
-  "event-video-8hr-no-edit": { "name": "8 Hours — No Edits", "price": 2000, "duration": "8 hours", "icon": "fas fa-video-camera", "category": "videography" },
+  "event-video-8hr-no-edit": { "name": "8 Hours, No Edits", "price": 2000, "duration": "8 hours", "icon": "fas fa-video-camera", "category": "videography" },
   "event-video-8hr-recap": { "name": "8 Hours + 60 Sec. Recap", "price": 2200, "duration": "8 hours", "icon": "fas fa-film", "category": "videography" },
   "live-production-3hr": { "name": "3 Hours + Production Edit", "price": 2000, "duration": "Up to 3 cameras", "icon": "fas fa-broadcast-tower", "category": "videography" },
   "live-production-5hr": { "name": "5 Hours + Production Edit", "price": 3000, "duration": "Up to 3 cameras", "icon": "fas fa-satellite-dish", "category": "videography" },

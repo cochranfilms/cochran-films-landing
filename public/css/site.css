@@ -17525,3 +17525,36 @@ body.resume-page .mobile-menu-toggle {
 @media (hover: none) {
   .cf-promo-sound { opacity: 0.85; transform: none; width: 40px; height: 40px; }
 }
+
+
+/* Service Package Builder promotion (Dec 2026) */
+.hero-banner-btn-secondary.cf-btn-amber,
+.hero-banner-btn-secondary.cf-btn-amber:hover {
+  background: #ffb200 !important;
+  color: #0a0a0a !important;
+  border-color: #ffb200 !important;
+  font-weight: 800 !important;
+}
+
+.hero-banner-btn-secondary.cf-btn-amber:hover {
+  filter: brightness(1.05);
+}
+
+.svc-tile-price-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  color: #1d1d1f;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 2px solid #ffb200;
+  padding-bottom: 2px;
+  width: fit-content;
+  transition: gap 0.15s ease;
+}
+
+.svc-tile-price-link:hover {
+  gap: 12px;
+}
