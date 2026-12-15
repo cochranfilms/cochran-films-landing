@@ -4,7 +4,7 @@ html:has(body.careers-page) {
 .careers-page {
   overflow-x: clip;
   background: #d8c6ab;
-  --cf-font-display: "Fraunces", "Iowan Old Style", Palatino, serif;
+  --cf-font-display: "Inter", "Iowan Old Style", Palatino, serif;
   --cf-surface: #16120c;
   --cf-surface-2: #1e180f;
   --cf-line: rgba(255, 178, 0, 0.28);
@@ -1155,67 +1155,3 @@ html:has(body.careers-page) {
   .cr-slide.is-active { display: block; min-height: 36rem; }
   .cr-slide-copy { position: absolute; inset: 0; }
 }
-
-.careers-page .cr-section h2,
-.careers-page .cr-section h3 { color: #14110e; }
-.careers-page .cr-section .cr-kicker,
-.careers-page .cr-section a { color: #6b3e00; }
-.careers-page .cr-section p,
-.careers-page .cr-section li,
-.careers-page .cr-section .cr-lede,
-.careers-page .cr-section .cr-note,
-.careers-page .cr-section .cr-after,
-.careers-page .cr-stage p,
-.careers-page .cc-studio ul,
-.careers-page .cr-rate-note,
-.careers-page .cr-reel-split p,
-.careers-page .cr-meta span,
-.careers-page .cr-niche p,
-.careers-page .cr-card p,
-.careers-page .cr-pipeline p,
-.careers-page .cr-faq p,
-.careers-page .cr-booking-num small {
-  color: #241c16;
-  -webkit-text-fill-color: #241c16;
-}
-.careers-page .cr-section .btn {
-  color: #14120c;
-  -webkit-text-fill-color: #14120c;
-}
-.careers-page .cr-section .btn-bb {
-  color: #04281c;
-  -webkit-text-fill-color: #04281c;
-}
-.careers-page .cr-crumb a:hover { color: #1c1712; }
-.careers-page .cr-film-arrow { color: #1c1712; border-color: rgba(28, 23, 18, 0.2); }
-.careers-page .cr-reel-rules strong,
-.careers-page .cr-reel-split span { color: #6b3e00; }
-.careers-page .cr-kit,
-.careers-page .cr-kit h3,
-.careers-page .cr-kit p,
-.careers-page .cr-raise-tile,
-.careers-page .cr-raise-tile span,
-.careers-page .cr-shot span {
-  color: #fff;
-  -webkit-text-fill-color: #fff;
-}
-.careers-page .cr-kit h3 { color: #ffb200; -webkit-text-fill-color: #ffb200; }
-.careers-page .cr-kit a { color: #ffe08a; }
-.careers-page .cr-raise-tile small { color: #ffb200; -webkit-text-fill-color: #ffb200; }
-.careers-page .cr-raise-tile-book small { color: #6ee7b7; -webkit-text-fill-color: #6ee7b7; }
-.careers-page .cr-opp,
-.careers-page .cr-opp strong { color: #14110e; -webkit-text-fill-color: #14110e; }
-.careers-page .cr-opp-where,
-.careers-page .cr-opp-when { color: #5c5348; -webkit-text-fill-color: #5c5348; }
-.careers-page .cr-opp-type,
-.careers-page .cr-opp-go { color: #6b3e00; -webkit-text-fill-color: #6b3e00; }
-.careers-page .cr-opp-pay { color: #178a48; -webkit-text-fill-color: #178a48; }
-.careers-page .tool-card,
-.careers-page .tool-card h3,
-.careers-page .tool-card p { color: #241c16; -webkit-text-fill-color: #241c16; }
-.careers-page .tool-card h3 { color: #14110e; -webkit-text-fill-color: #14110e; }
-.careers-page .tool-card .cr-kicker { color: #6b3e00; -webkit-text-fill-color: #6b3e00; }
-.careers-page .tool-card .btn { color: #14120c; -webkit-text-fill-color: #14120c; }
-.careers-page .tool-card .btn-bb { color: #04281c; -webkit-text-fill-color: #04281c; }
-.careers-page .cr-booking-num { color: #1f9d57; -webkit-text-fill-color: #1f9d57; }
-.careers-page .cr-section p.cr-rate { color: #178a48; -webkit-text-fill-color: #178a48; }

@@ -3,7 +3,7 @@
       --brand-emerald: #1d1d1f;
       --brand-amber: #1d1d1f;
       --brand-gold: #1d1d1f;
-      --accent-gold-text: #f4b53f;
+      --accent-gold-text: #8a5a00;
       --brand-blue: #0066CC;
       --brand-red: #d70015;
       --surface: #ffffff;
@@ -39,8 +39,8 @@
         rgba(15, 23, 42, 0.58) 45%,
         rgba(15, 23, 42, 0.78) 100%
       );
-      --hero-kicker-color: #f4b53f;
-      --hero-subhead-color: #f4b53f;
+      --hero-kicker-color: #ffb200;
+      --hero-subhead-color: #d4d4d8;
       --hero-headline-color: #ffffff;
       --hero-slot-kicker-mb: 18px;
       --hero-slot-title-mb: 18px;
@@ -354,7 +354,7 @@
       border: 1px solid rgba(255, 178, 0, 0.34);
       background: rgba(15, 23, 42, 0.72);
       backdrop-filter: blur(12px);
-      color: #f4b53f;
+      color: var(--accent-gold-text);
       font-weight: 800;
       padding: 14px 20px;
       text-decoration: none;
@@ -603,7 +603,7 @@
     }
 
     .services-showcase-title {
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(32px, 5vw, 54px);
       font-weight: 900;
       letter-spacing: -0.035em;
@@ -736,7 +736,7 @@
     .svc-tile h3 {
       margin: 0;
       width: 100%;
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(20px, 2.2vw, 26px);
       font-weight: 800;
       letter-spacing: -0.025em;
@@ -965,7 +965,7 @@
     }
 
     .cf-about-title {
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(36px, 6.5vw, 64px);
       font-weight: 900;
       line-height: 1.05;
@@ -1049,7 +1049,7 @@
     }
 
     .cf-about-portrait-name {
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(18px, 2.5vw, 22px);
       font-weight: 800;
       color: #fff;
@@ -1094,7 +1094,7 @@
     .cf-about-lead {
       margin: 0 auto;
       max-width: 58ch;
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(18px, 2.4vw, 22px);
       font-weight: 600;
       line-height: 1.55;
@@ -1119,7 +1119,7 @@
       margin: 0;
       font-size: clamp(16px, 2vw, 19px);
       line-height: 1.65;
-      color: #f4b53f;
+      color: var(--accent-gold-text);
       font-style: italic;
     }
 
@@ -1274,7 +1274,7 @@
     }
 
     .cf-about-pillar h3 {
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(16px, 2vw, 18px);
       font-weight: 800;
       color: #f8fafc;
@@ -1305,11 +1305,11 @@
 
     .cf-about-closer-text {
       margin: 0 0 16px;
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(17px, 2.5vw, 21px);
       font-weight: 600;
       line-height: 1.55;
-      color: #f4b53f;
+      color: var(--accent-gold-text);
       max-width: 58ch;
       margin-left: auto;
       margin-right: auto;
@@ -1328,7 +1328,7 @@
     }
 
     .cf-about-closer-link:hover {
-      color: #f4b53f;
+      color: var(--accent-gold-text);
       gap: 12px;
     }
 
@@ -1548,7 +1548,7 @@
       border-radius: 14px;
       border: 1px solid rgba(255,178,0,0.34);
       background: rgba(15,23,42,0.74);
-      color: #f4b53f;
+      color: var(--accent-gold-text);
       font-weight: 800;
       padding: 14px 20px;
       text-decoration: none;
@@ -1594,7 +1594,7 @@
 
     .lp-portfolio-feature-badge strong {
       display: block;
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: 15px;
       margin-bottom: 6px;
     }
@@ -1627,7 +1627,7 @@
 
     .lp-portfolio-stat strong {
       display: block;
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(28px, 4vw, 38px);
       line-height: 1;
       color: var(--brand-gold);
@@ -1674,7 +1674,7 @@
 
     .lp-portfolio-nav a:hover {
       border-color: rgba(255,178,0,0.42);
-      color: #f4b53f;
+      color: var(--accent-gold-text);
       transform: translateY(-1px);
     }
 
@@ -1763,7 +1763,7 @@
     }
 
     .lp-video-title {
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: 17px;
       font-weight: 800;
       line-height: 1.3;
@@ -1869,7 +1869,7 @@
     }
 
     .lp-creator-edu-section .creator-title {
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(34px, 4.9vw, 58px);
       line-height: 0.95;
       letter-spacing: -0.05em;
@@ -1963,7 +1963,7 @@
     .lp-creator-edu-section .lp-creator-stat strong {
       display: block;
       color: var(--brand-gold);
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(22px, 2.5vw, 28px);
       line-height: 1;
       margin-bottom: 10px;
@@ -2008,7 +2008,7 @@
 
     .lp-creator-edu-section .creator-platform-title {
       color: var(--text-primary);
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(26px, 4vw, 40px);
       line-height: 1.08;
       letter-spacing: -0.035em;
@@ -2043,7 +2043,7 @@
     .lp-creator-edu-section .creator-platform-item strong {
       display: block;
       color: #93c5fd;
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: 15px;
       margin-bottom: 7px;
     }
@@ -2104,7 +2104,7 @@
 
     .lp-creator-edu-section .lp-creator-card-title {
       color: var(--text-primary);
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: 18px;
       font-weight: 800;
       line-height: 1.3;
@@ -2193,7 +2193,7 @@
     }
 
     .iheart-title {
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(26px, 4vw, 40px);
       font-weight: 800;
       line-height: 1.12;
@@ -2285,7 +2285,7 @@
 
     .iheart-aside h4 {
       margin: 0;
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(20px, 2.5vw, 26px);
       font-weight: 800;
       line-height: 1.25;
@@ -2344,7 +2344,7 @@
 
     .iheart-pillar strong {
       display: block;
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: 15px;
       font-weight: 800;
       color: var(--text-primary);
@@ -2458,7 +2458,7 @@
 
     .shawnta-portfolio-title {
       color: var(--text-primary);
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(30px, 4.6vw, 52px);
       line-height: 1.02;
       letter-spacing: -0.04em;
@@ -2586,7 +2586,7 @@
 
     .sh-video-meta strong {
       color: var(--text-primary);
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: 18px;
       letter-spacing: -0.02em;
     }
@@ -2613,7 +2613,7 @@
 
     .shawnta-subsection-title {
       color: var(--text-primary);
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(24px, 3.2vw, 34px);
       line-height: 1.08;
       letter-spacing: -0.03em;
@@ -2737,7 +2737,7 @@
 
     .re-title {
       color: var(--text-primary);
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(34px, 5vw, 58px);
       font-weight: 900;
       line-height: 1.02;
@@ -2802,12 +2802,12 @@
 
     .re-promise-card.turnaround .re-promise-icon {
       background: rgba(255,178,0,0.14);
-      color: #f4b53f;
+      color: var(--accent-gold-text);
     }
 
     .re-promise-card strong {
       color: var(--text-primary);
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(28px, 4vw, 42px);
       line-height: 1;
       letter-spacing: -0.03em;
@@ -3000,7 +3000,7 @@
 
     .re-video-meta strong {
       color: var(--text-primary);
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: 18px;
       line-height: 1.2;
     }
@@ -3015,7 +3015,7 @@
     }
 
     .re-video-badge {
-      color: #f4b53f;
+      color: var(--accent-gold-text);
       font-size: 11px;
       font-weight: 900;
       letter-spacing: .10em;
@@ -3062,7 +3062,7 @@
 
     .re-blueprint-title {
       color: var(--text-primary);
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(18px, 2.2vw, 24px);
       line-height: 1.15;
       margin: 0;
@@ -3161,7 +3161,7 @@
 
     .re-service-card h3 {
       color: var(--text-primary);
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: 20px;
       margin: 0 0 10px;
     }
@@ -3185,7 +3185,7 @@
 
     .re-gallery-head h3 {
       color: var(--text-primary);
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(24px, 3vw, 34px);
       margin: 0 0 6px;
     }
@@ -3891,7 +3891,7 @@
 
     .sp-hero-headline {
       color: #fff;
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(20px, 3.2vw, 32px);
       font-weight: 900;
       line-height: 1.08;
@@ -4033,7 +4033,7 @@
     .sp-hero-meta strong {
       display: block;
       color: var(--text-primary);
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(17px, 1.9vw, 20px);
       font-weight: 800;
       margin: 0 auto 10px;
@@ -4171,7 +4171,7 @@
       position: relative;
       z-index: 1;
       margin: 0;
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(18px, 2.2vw, 22px);
       font-weight: 800;
       letter-spacing: -0.03em;
@@ -4394,7 +4394,7 @@
     }
 
     .lp-civic-stat {
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: 36px;
       font-weight: 900;
       color: var(--brand-gold);
@@ -4442,7 +4442,7 @@
     }
 
     .lp-portfolio-cta h3 {
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(24px, 4vw, 34px);
       margin: 0 0 12px;
       color: #0f172a;
@@ -4619,7 +4619,7 @@
 
     .mayor-highlight-content .mayor-card-title {
       color: var(--text-primary);
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(22px, 2.4vw, 30px);
       line-height: 1.16;
       margin: 0;
@@ -4693,7 +4693,7 @@
 
     .mayor-highlight-content .mayor-card-footer {
       border-top: 1px solid rgba(255, 178, 0, 0.18);
-      color: #f4b53f;
+      color: var(--accent-gold-text);
       font-size: 11px;
       font-weight: 800;
       letter-spacing: .08em;
@@ -5003,7 +5003,7 @@
     }
 
     .book-section-title {
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(34px, 5vw, 52px);
       font-weight: 900;
       line-height: 1.05;
@@ -5075,7 +5075,7 @@
 
     .book-contact-chip:hover {
       border-color: rgba(255, 178, 0, 0.35);
-      color: #f4b53f;
+      color: var(--accent-gold-text);
       transform: translateY(-1px);
     }
 
@@ -5096,7 +5096,7 @@
 
     .book-form-head h3 {
       margin: 0 0 8px;
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(22px, 3vw, 28px);
       font-weight: 800;
       color: var(--text-primary);
@@ -5290,7 +5290,7 @@
     }
 
     .google-reviews-title {
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(28px, 4.2vw, 46px);
       font-weight: 900;
       line-height: 1.06;
@@ -5581,7 +5581,7 @@
     }
 
     .hero-value-title {
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(28px, 4.2vw, 42px);
       font-weight: 900;
       letter-spacing: -0.03em;
@@ -5731,7 +5731,7 @@
       z-index: 1;
       flex-shrink: 0;
       width: 100%;
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(17px, 2vw, 20px);
       font-weight: 800;
       letter-spacing: -0.02em;
@@ -5880,7 +5880,7 @@
     .footer-col-title {
       margin: 0 0 14px;
       color: var(--text-primary);
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: 14px;
       font-weight: 800;
       letter-spacing: 0.08em;
@@ -5904,7 +5904,7 @@
     }
 
     .footer-links a:hover {
-      color: #f4b53f;
+      color: var(--accent-gold-text);
       transform: translateX(2px);
     }
 
@@ -7750,7 +7750,7 @@
       gap: 0.5rem;
       margin: 0 auto 0.75rem;
       padding: 0.4rem 0.85rem;
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: 0.72rem;
       font-weight: 800;
       letter-spacing: 0.12em;
@@ -7787,7 +7787,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: 0.82rem;
       font-weight: 600;
       color: var(--text-secondary);
@@ -7845,7 +7845,7 @@
       border: none;
       background: transparent;
       color: var(--text-primary);
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: 0.9rem;
       outline: none;
     }
@@ -7891,7 +7891,7 @@
       position: absolute;
       right: 12px;
       bottom: 12px;
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: 0.65rem;
       font-weight: 700;
       letter-spacing: 0.06em;
@@ -7952,7 +7952,7 @@
     .invoice-preview-collapsible summary {
       cursor: pointer;
       padding: 0.85rem 1rem;
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-weight: 700;
       font-size: 0.88rem;
       color: var(--text-secondary);
@@ -8342,7 +8342,7 @@
 
     .catalog-header h3 {
       color: var(--text-primary);
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(1.25rem, 2vw, 1.5rem);
       font-weight: 800;
       margin: 0 0 0.35rem;
@@ -8381,7 +8381,7 @@
       border: 1px solid rgba(255, 255, 255, 0.07);
       border-radius: 8px;
       color: rgba(226, 232, 240, 0.68);
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-weight: 600;
       font-size: 0.8125rem;
       line-height: 1.2;
@@ -8540,7 +8540,7 @@
       border-left: 3px solid var(--brand-gold);
       border-radius: 0;
       text-align: left;
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-weight: 700;
       font-size: 0.72rem;
       color: var(--brand-gold);
@@ -8781,7 +8781,7 @@
       border-radius: 8px;
       border: 1px solid rgba(255, 178, 0, 0.35);
       background: rgba(255, 178, 0, 0.08);
-      color: #f4b53f;
+      color: var(--accent-gold-text);
       font-size: 0.875rem;
       line-height: 1.5;
     }
@@ -8801,7 +8801,7 @@
     .service-item-title,
     .service-info h4 {
       color: #f8fafc;
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: 1.05rem;
       font-weight: 700;
       margin: 0;
@@ -8841,7 +8841,7 @@
 
     .service-tagline {
       margin: 0;
-      color: #f4b53f;
+      color: var(--accent-gold-text);
       font-size: 0.84rem;
       font-weight: 700;
       letter-spacing: 0.05em;
@@ -9038,7 +9038,7 @@
 
     .service-item[data-category="photography"] .service-icon {
       background: linear-gradient(145deg, rgba(255, 178, 0, 0.42), rgba(217, 119, 6, 0.22));
-      color: #f4b53f;
+      color: var(--accent-gold-text);
       border-color: rgba(255, 178, 0, 0.4);
     }
 
@@ -9062,7 +9062,7 @@
 
     .service-item[data-category="retainer"] .service-icon {
       background: linear-gradient(145deg, rgba(245, 158, 11, 0.42), rgba(180, 83, 9, 0.22));
-      color: #f4b53f;
+      color: var(--accent-gold-text);
       border-color: rgba(251, 191, 36, 0.38);
     }
 
@@ -9095,7 +9095,7 @@
 
     .builder-header h3 {
       color: var(--text-primary);
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(1.25rem, 2vw, 1.5rem);
       font-weight: 800;
       margin: 0 0 0.35rem;
@@ -9209,7 +9209,7 @@
     }
 
     .dropzone-add-more-inner strong {
-      color: #f4b53f;
+      color: var(--accent-gold-text);
       font-weight: 700;
     }
 
@@ -9230,7 +9230,7 @@
       background: rgba(2, 6, 23, 0.85);
       border: 1px solid rgba(255, 178, 0, 0.32);
       color: var(--brand-gold);
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       line-height: 1;
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.06),
@@ -9416,7 +9416,7 @@
 
     .quote-header h4 {
       color: var(--text-primary);
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: 0.85rem;
       font-weight: 700;
       margin: 0;
@@ -9426,7 +9426,7 @@
     }
 
     .quote-total {
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(2rem, 4vw, 2.35rem);
       font-weight: 900;
       color: var(--brand-gold);
@@ -9985,7 +9985,7 @@
 
     .cf-notice-head h2 {
       margin: 0 0 10px;
-      font-family: 'Poppins', sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(22px, 4vw, 28px);
       font-weight: 800;
       line-height: 1.2;
@@ -10046,7 +10046,7 @@
 
     .cf-notice-followup strong {
       display: block;
-      color: #f4b53f;
+      color: var(--accent-gold-text);
       margin-bottom: 8px;
       font-size: 12px;
       letter-spacing: .08em;
@@ -10408,7 +10408,7 @@
   width: 32px;
   height: 32px;
   border-radius: 999px;
-  font-family: 'Poppins', sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 0.75rem;
   font-weight: 800;
   border: 2px solid rgba(148, 163, 184, 0.3);
@@ -10444,7 +10444,7 @@
 }
 
 .checkout-progress-step.is-current .checkout-progress-label {
-  color: #f4b53f;
+  color: var(--accent-gold-text);
 }
 
 .checkout-header {
@@ -10471,7 +10471,7 @@
 }
 
 .checkout-title {
-  font-family: 'Poppins', sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: clamp(1.65rem, 4.5vw, 2.35rem);
   font-weight: 900;
   line-height: 1.15;
@@ -10504,7 +10504,7 @@
   align-items: center;
   gap: 8px;
   margin: 0 0 12px;
-  font-family: 'Poppins', sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -10561,7 +10561,7 @@
   margin-top: 0.85rem;
   padding-top: 1rem;
   border-top: 1px solid rgba(255, 178, 0, 0.28);
-  font-family: 'Poppins', sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 1.2rem;
   font-weight: 800;
   color: #f8fafc;
@@ -10648,7 +10648,7 @@
 }
 
 .checkout-payment-panel-head h2 {
-  font-family: 'Poppins', sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: clamp(1.25rem, 3vw, 1.55rem);
   font-weight: 800;
   margin: 0 0 10px;
@@ -10900,7 +10900,7 @@
 }
 
 .spb-guide-banner-head h2 {
-  font-family: 'Poppins', sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: clamp(28px, 4.5vw, 42px);
   font-weight: 900;
   line-height: 1.1;
@@ -10969,13 +10969,13 @@
   background: transparent;
   border: 1px solid #1d1d1f;
   color: #1d1d1f;
-  font-family: 'Poppins', sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 12px;
   font-weight: 800;
 }
 
 .spb-guide-step h3 {
-  font-family: 'Poppins', sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: clamp(17px, 2.2vw, 20px);
   font-weight: 800;
   margin: 0 0 10px;
@@ -10991,7 +10991,7 @@
 }
 
 .spb-guide-step p strong {
-  color: #f4b53f;
+  color: var(--accent-gold-text);
   font-weight: 700;
 }
 
@@ -11290,7 +11290,7 @@ body.page-portfolio .lp-portfolio-hero {
 }
 .legal-contact-actions .legal-btn-secondary {
   border: 1px solid rgba(255, 178, 0, 0.34);
-  color: #f4b53f;
+  color: var(--accent-gold-text);
   background: rgba(15, 23, 42, 0.72);
 }
 @media (max-width: 900px) {
@@ -11417,7 +11417,7 @@ body.resume-page section[id] {
 }
 
 .spb-cta-band-copy h2 {
-  font-family: 'Poppins', sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: clamp(26px, 4.5vw, 40px);
   line-height: 1.1;
   margin: 0 0 12px;
@@ -11551,7 +11551,7 @@ body.resume-page section[id] {
 .spb-cta-inline h3 {
   position: relative;
   z-index: 1;
-  font-family: 'Poppins', sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: clamp(22px, 3.5vw, 30px);
   margin: 0 0 10px;
   color: var(--spb-cta-ink);
@@ -14256,7 +14256,7 @@ body.page-pricing .service-item-title--white-label .service-title-main {
 }
 
 body.page-pricing .service-title-eyebrow {
-  color: #f4b53f !important;
+  color: var(--accent-gold-text) !important;
   font-size: 0.62rem !important;
   font-weight: 700 !important;
   letter-spacing: 0.12em !important;
@@ -15163,7 +15163,7 @@ body.resume-page .iheart-feature-card:not(:last-child) {
 
 .book-contact-chip:hover,
 .book-contact-chip:focus-visible {
-  color: #f4b53f !important;
+  color: var(--accent-gold-text) !important;
   background: #ffffff !important;
   transform: none !important;
 }
@@ -15358,7 +15358,7 @@ body.resume-page .mayor-card-footer,
 .cf-about-closer-text,
 .cf-about-quote p,
 [class*="accent-gold"] {
-  color: #f4b53f !important;
+  color: var(--accent-gold-text) !important;
 }
 
 /* Portfolio category nav — keep all badges on one row */
@@ -15502,7 +15502,7 @@ body.page-systems .systems-hero-overlay {
 }
 
 body.page-systems .systems-hero-content .hero-banner-kicker {
-  color: #f4b53f;
+  color: var(--accent-gold-text);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   font-weight: 700;
@@ -15542,17 +15542,17 @@ body.page-systems .systems-shell--wide {
 
 body.page-systems .systems-kicker {
   margin: 0 0 14px;
-  font-family: Poppins, sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #f4b53f;
+  color: var(--accent-gold-text);
 }
 
 body.page-systems .systems-title {
   margin: 0 0 18px;
-  font-family: Poppins, sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: clamp(2.15rem, 4.2vw, 3.35rem);
   line-height: 1.1;
   letter-spacing: -0.025em;
@@ -15614,7 +15614,7 @@ body.page-systems .systems-ai-grid article {
 body.page-systems .systems-ai-index {
   display: block;
   margin-bottom: 2px;
-  font-family: Poppins, sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -15635,7 +15635,7 @@ body.page-systems .systems-pillar h3,
 body.page-systems .systems-ai-grid h3,
 body.page-systems .systems-wl-card h3 {
   margin: 0 0 10px;
-  font-family: Poppins, sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 1.22rem;
   color: #1d1d1f;
 }
@@ -15681,7 +15681,7 @@ body.page-systems .systems-proof-card img {
 }
 
 body.page-systems .systems-proof-card strong {
-  font-family: Poppins, sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 1.28rem;
 }
 
@@ -15774,12 +15774,12 @@ body.page-portfolio .systems-showcase--nested .orient-feature-list li::before {
 
 body.page-portfolio .systems-showcase .systems-kicker {
   margin: 0 0 14px;
-  font-family: Poppins, sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #f4b53f !important;
+  color: var(--accent-gold-text) !important;
 }
 
 .systems-showcase .systems-title {
@@ -15787,7 +15787,7 @@ body.page-portfolio .systems-showcase .systems-kicker {
   -webkit-text-fill-color: #ffffff !important;
   max-width: 18ch;
   margin: 0 0 18px;
-  font-family: Poppins, sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: clamp(2.15rem, 4.2vw, 3.35rem) !important;
   line-height: 1.1 !important;
   letter-spacing: -0.025em !important;
@@ -15803,7 +15803,7 @@ body.page-portfolio .systems-showcase .systems-kicker {
 }
 
 .systems-showcase .systems-lede a {
-  color: #f4b53f !important;
+  color: var(--accent-gold-text) !important;
   font-weight: 700;
 }
 
@@ -15949,11 +15949,11 @@ body.page-portfolio .systems-showcase .systems-kicker {
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #f4b53f;
+  color: var(--accent-gold-text);
 }
 
 .systems-showcase .sys-live-fallback strong {
-  font-family: Poppins, sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: clamp(1.2rem, 2vw, 1.7rem);
   line-height: 1.15;
   color: #ffffff !important;
@@ -16028,7 +16028,7 @@ body.page-portfolio .systems-showcase .systems-kicker {
 
 .systems-showcase .sys-live-meta h3 {
   margin: 0;
-  font-family: Poppins, sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: clamp(1.35rem, 2.2vw, 1.75rem);
   line-height: 1.15;
   color: #ffffff !important;
@@ -16061,7 +16061,7 @@ body.page-portfolio .systems-showcase .systems-kicker {
   font-size: 0.98rem;
   font-weight: 700;
   text-decoration: none;
-  color: #f4b53f !important;
+  color: var(--accent-gold-text) !important;
 }
 
 .systems-showcase .sys-live-cta:hover,
@@ -16148,14 +16148,14 @@ body.page-systems .systems-value-label {
 
 body.page-systems .systems-value-card h3 {
   margin: 0 0 10px;
-  font-family: Poppins, sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 1.28rem;
   color: #1d1d1f;
 }
 
 body.page-systems .systems-value-anchor {
   margin: 0 0 12px;
-  font-family: Poppins, sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 1.5rem;
   font-weight: 800;
   color: #1d1d1f;
@@ -16193,7 +16193,7 @@ body.page-systems .systems-scope {
 
 body.page-systems .systems-scope-block h3 {
   margin: 0 0 14px;
-  font-family: Poppins, sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 1.22rem;
   color: #1d1d1f;
 }
@@ -16233,7 +16233,7 @@ body.page-systems .systems-scope-option span {
 }
 
 body.page-systems .systems-scope-option span strong {
-  font-family: Poppins, sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 1.08rem;
   color: #1d1d1f;
 }
@@ -16285,13 +16285,13 @@ body.page-systems .systems-scope-kicker {
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #f4b53f !important;
+  color: var(--accent-gold-text) !important;
 }
 
 body.page-systems .systems-scope-result h3,
 body.page-systems .systems-scope-result [data-scope-frame] {
   margin: 0 0 10px;
-  font-family: Poppins, sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: clamp(1.25rem, 2.4vw, 1.7rem);
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
@@ -16325,15 +16325,15 @@ body.page-systems .systems-scope-rec span {
 }
 
 body.page-systems .systems-scope-result .systems-scope-kicker {
-  color: #f4b53f !important;
+  color: var(--accent-gold-text) !important;
   -webkit-text-fill-color: #f4b53f !important;
 }
 
 body.page-systems .systems-scope-rec strong,
 body.page-systems .systems-scope-rec [data-scope-tier] {
-  font-family: Poppins, sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 1.4rem;
-  color: #f4b53f !important;
+  color: var(--accent-gold-text) !important;
   -webkit-text-fill-color: #f4b53f !important;
 }
 
@@ -16376,7 +16376,7 @@ body.page-systems .systems-scope-secondary {
 }
 
 body.page-systems .systems-scope-secondary a {
-  color: #f4b53f !important;
+  color: var(--accent-gold-text) !important;
   font-weight: 700;
 }
 
@@ -16412,7 +16412,7 @@ body.page-systems .systems-partnership {
 }
 
 body.page-systems .systems-partnership .systems-kicker {
-  color: #f4b53f !important;
+  color: var(--accent-gold-text) !important;
 }
 
 body.page-systems .systems-partnership .systems-title,
@@ -16453,14 +16453,14 @@ body.page-systems .systems-split-us {
 
 body.page-systems .systems-split-banner strong {
   display: block;
-  font-family: Poppins, sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: clamp(2.5rem, 5vw, 3.75rem);
   line-height: 1;
   margin-bottom: 8px;
 }
 
 body.page-systems .systems-split-you strong {
-  color: #f4b53f !important;
+  color: var(--accent-gold-text) !important;
   -webkit-text-fill-color: #f4b53f !important;
 }
 
@@ -16487,7 +16487,7 @@ body.page-systems .systems-steps li {
 }
 
 body.page-systems .systems-steps strong {
-  color: #f4b53f !important;
+  color: var(--accent-gold-text) !important;
   -webkit-text-fill-color: #f4b53f !important;
 }
 
@@ -16509,7 +16509,7 @@ body.page-systems .systems-clarity span {
 }
 
 body.page-systems .systems-clarity i {
-  color: #f4b53f !important;
+  color: var(--accent-gold-text) !important;
   margin-top: 3px;
 }
 
@@ -16578,7 +16578,7 @@ body.page-systems .systems-text-link {
 }
 
 body.page-systems .systems-text-link:hover {
-  color: #f4b53f;
+  color: var(--accent-gold-text);
 }
 
 body.page-systems #partnership,
@@ -16964,7 +16964,7 @@ body.resume-page .logo-item img.cca-mark--on-dark {
 
 .cca-advice-kicker {
   margin: 0 0 14px;
-  font-family: Poppins, sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.2em;
@@ -16984,7 +16984,7 @@ body.resume-page .logo-item img.cca-mark--on-dark {
 .cca-advice-title {
   margin: 0 auto 16px;
   max-width: 14ch;
-  font-family: Poppins, sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: clamp(2.15rem, 4.6vw, 3.55rem);
   font-weight: 800;
   letter-spacing: -0.035em;
@@ -17089,7 +17089,7 @@ body.resume-page .logo-item img.cca-mark--on-dark {
   margin: 18px auto 0;
   max-width: 46ch;
   min-height: 1.4em;
-  font-family: Poppins, sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: clamp(1rem, 1.4vw, 1.15rem);
   font-weight: 650;
   letter-spacing: -0.02em;
@@ -17153,7 +17153,7 @@ body.resume-page .logo-item img.cca-mark--on-dark {
   background: #1d1d1f;
   color: #ffffff;
   text-decoration: none;
-  font-family: Poppins, sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 0.98rem;
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -17351,7 +17351,7 @@ body.resume-page .mobile-menu-toggle {
 }
 .home-journal-kicker {
   margin: 0;
-  font-family: Poppins, sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -17360,7 +17360,7 @@ body.resume-page .mobile-menu-toggle {
 }
 .home-journal h2 {
   margin: 0.45rem 0 0.8rem;
-  font-family: Poppins, sans-serif;
+  font-family: "Inter", sans-serif;
   font-weight: 600;
   font-size: clamp(2rem, 4vw, 3.3rem);
   letter-spacing: -0.04em;

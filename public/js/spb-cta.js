@@ -12,7 +12,7 @@
 (function initSpbPromo() {
   'use strict';
 
-  var VERSION = '20261214a';
+  var VERSION = '20261214sg';
   var path = (window.location.pathname || '/').replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
   var onPricing = path === '/pricing';
   var onCheckout = path === '/checkout';
@@ -182,10 +182,26 @@
       setTimeout(function () { if (fab) { fab.remove(); fab = null; } }, 250);
     });
 
+    // Show after the first screen, tuck away while reading down, return on scroll up,
+    // and step aside when the closing band (which has its own button) is on screen
+    var lastTop = 0;
+    var bandInView = false;
+    var band = document.getElementById('cfSpbBand');
+    if (band && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        bandInView = entries[0].isIntersecting;
+        toggle();
+      }, { threshold: 0.15 }).observe(band);
+    }
     var toggle = function () {
       if (!fab) return;
       var popOpen = document.documentElement.classList.contains('cf-spb-pop-open');
-      fab.classList.toggle('is-visible', scrollState().top > 320 && !popOpen);
+      var top = scrollState().top;
+      var goingDown = top > lastTop + 4;
+      var goingUp = top < lastTop - 4;
+      if (goingDown || goingUp) lastTop = top;
+      var show = top > 320 && !popOpen && !bandInView && (goingUp || (!goingDown && fab.classList.contains('is-visible')));
+      fab.classList.toggle('is-visible', show);
     };
     toggle();
     onAnyScroll(toggle);

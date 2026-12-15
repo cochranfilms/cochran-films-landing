@@ -564,3 +564,34 @@
 
   window.cfCareersMinimumDayRate = minimumDayRate;
 })();
+
+/* Chapter bar: highlight the section in view and keep its chip visible */
+(function initChapters() {
+  var bar = document.querySelector("[data-chapters]");
+  if (!bar || !("IntersectionObserver" in window)) return;
+  var list = bar.querySelector("ol");
+  var links = Array.prototype.slice.call(bar.querySelectorAll("a[href^='#']"));
+  var byId = {};
+  links.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });
+  var current = null;
+  function setActive(id) {
+    if (id === current || !byId[id]) return;
+    current = id;
+    links.forEach(function (a) { a.removeAttribute("aria-current"); });
+    var link = byId[id];
+    link.setAttribute("aria-current", "true");
+    var left = link.offsetLeft - (list.clientWidth - link.offsetWidth) / 2;
+    list.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+  }
+  var visible = {};
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { visible[e.target.id] = e.isIntersecting ? e.intersectionRatio : 0; });
+    var best = null, bestRatio = 0;
+    Object.keys(visible).forEach(function (id) { if (visible[id] > bestRatio) { best = id; bestRatio = visible[id]; } });
+    if (best) setActive(best);
+  }, { rootMargin: "-140px 0px -45% 0px", threshold: [0, 0.15, 0.4, 0.7] });
+  Object.keys(byId).forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) io.observe(el);
+  });
+})();

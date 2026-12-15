@@ -1,18 +1,90 @@
 /* =========================================================================
-   Rounded corners, site-wide (Dec 2026)
-   Replaces the sharp, square-edge pass. Loaded last on every page so it wins
-   over site.css, blog.css, money.css and careers.css.
-
-   Scale (matches Creator Collective):
-     --cf-r-xs    6px   tiny badges and chips
-     --cf-r-sm    8px   small icons, thumbnails, nav hovers
-     --cf-r-ctl   10px  buttons, inputs, tabs
-     --cf-r-card  18px  cards, tiles, media frames
-     --cf-r-panel 24px  large panels and boxed sections
-
-   html:not(#cf-round) adds ID-level weight so these beat the older
-   class-level !important rules without touching each one.
+   Studio Grade: the shared design layer for cochranfilms.com (Dec 2026)
+   One typeface (Inter), sentence-case headlines, amber for action,
+   rounded corners on a fixed scale. Loaded last on every public page.
+   Concept board: "Cochran Films site redesign concept board" (claude.ai artifact).
    ========================================================================= */
+
+:root {
+  --sg-ink: #0b0b0c;
+  --sg-muted: #52525b;
+  --sg-paper: #fafaf7;
+  --sg-line: #e6e4de;
+  --sg-amber: #ffb200;
+  --sg-amber-ink: #8a5a00;
+  --sg-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --cf-font-display: var(--sg-font);
+  --cf-font-body: var(--sg-font);
+  --nav-font: var(--sg-font);
+}
+
+body {
+  font-family: var(--sg-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* ---------- Type ---------- */
+html:not(#sg) :is(h1, h2, h3, h4, h5, h6, .hero-title, .section-title, legend, summary) {
+  font-family: var(--sg-font) !important;
+  font-style: normal !important;
+}
+
+html:not(#sg) :is(h1, .hero-title) {
+  font-weight: 800 !important;
+  letter-spacing: -0.035em !important;
+  text-transform: none !important;
+}
+
+html:not(#sg) h2 {
+  font-weight: 800 !important;
+  letter-spacing: -0.03em !important;
+}
+
+html:not(#sg) h3 {
+  letter-spacing: -0.015em;
+}
+
+/* long-form reading: calmer weights inside an article */
+html:not(#sg) .article :is(h2, h3) {
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+}
+
+html:not(#sg) .hero-title {
+  line-height: 1.04 !important;
+}
+
+/* Headlines never shout */
+html:not(#sg) :is(h1, h2) {
+  text-wrap: balance;
+}
+
+html:not(#sg) p {
+  text-wrap: pretty;
+}
+
+/* ---------- Media never spills ---------- */
+img,
+video,
+iframe,
+canvas,
+svg {
+  max-width: 100%;
+}
+
+img,
+video {
+  height: auto;
+}
+
+/* keep fixed-ratio media boxes intact */
+:is(.cr-player-frame, .cc-frame, .lp-video-frame, .sys-live-frame, .money-film-frame, .re-video-frame, .cf-promo-frame) :is(iframe, video, img) {
+  height: 100%;
+}
+
+
 
 :root {
   --cf-r-xs: 6px;
@@ -243,4 +315,167 @@ body .invoice-create-modal .modal-content {
 /* Homepage promo film frame */
 html:not(#cf-round) .cf-promo-frame {
   border-radius: var(--cf-r-panel) !important;
+}
+
+/* =========================================================================
+   Phones and tablets: tap targets, readable labels, fields that don't zoom
+   ========================================================================= */
+
+/* The menu button is a real 44px target wherever it shows */
+html:not(#sg) .mobile-menu-toggle {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (pointer: coarse), (max-width: 1024px) {
+  /* stand-alone links and small buttons get a 44px target */
+  html:not(#sg) :is(
+    .footer-legal a, .footer-contact-list a, .contact-list a, .exp-company a,
+    .cr-meta a, .lane-links a, .cr-booking-links a, .cr-board-head a, .kbl-hero-meta a,
+    .lp-resume-links a, .google-review-footer a, .chapter-rail a,
+    .platform-url, .svc-tile-price-link, .sys-live-cta, .home-journal-text,
+    .cca-channel-link, .cf-about-closer-link, .systems-text-link, .cf-spb-band-link
+  ) {
+    display: inline-flex !important;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  html:not(#sg) .lane-card .lane-links {
+    gap: 0;
+  }
+
+  html:not(#sg) :is(
+    .filter-btn, .legal-btn-primary, .legal-btn-secondary, .nav-logo, .resume-subnav-link,
+    .social-link, .re-reel-expand-btn, .re-slideshow-nav, .cr-arrow, .cr-film-arrow,
+    .cca-advice-arrow, .footer-spb-cta, .hero-cta, .hero-banner-btn-secondary, .btn
+  ) {
+    min-height: 44px !important;
+    align-items: center;
+  }
+
+  html:not(#sg) :is(.re-reel-expand-btn, .re-slideshow-nav, .cr-arrow, .cr-film-arrow, .cca-advice-arrow) {
+    min-width: 44px !important;
+  }
+
+  html:not(#sg) #serviceBuilder .spb-qs {
+    height: 44px;
+  }
+
+  /* tiny dots keep their look but get a finger-sized hit area */
+  html:not(#sg) :is(.cca-advice-dot, .cr-dot) {
+    position: relative;
+  }
+
+  html:not(#sg) :is(.cca-advice-dot, .cr-dot)::after {
+    content: "";
+    position: absolute;
+    inset: -18px -8px;
+  }
+
+  /* blog category filters */
+  html:not(#sg) .filter-btn {
+    display: inline-flex !important;
+    padding-inline: 12px;
+    font-size: 12px !important;
+  }
+
+  /* blog chapter bar on small screens */
+  html:not(#sg) .chapter-rail a {
+    font-size: 12px !important;
+    -webkit-line-clamp: 1;
+    white-space: nowrap;
+  }
+}
+
+/* Labels and badges: nothing under 12px */
+html:not(#sg) :is(
+  .book-contact-chip, .book-kicker, .eyebrow, .footer-kicker, .footer-location,
+  .google-reviews-kicker, .hero-social-proof-label, .hero-value-kicker, .iheart-aside-kicker,
+  .lp-creator-card-meta, .lp-video-meta, .mayor-card-footer, .mayor-card-kicker,
+  .operator-feature-kicker, .portfolio-card-meta, .re-blueprint-label, .section-label,
+  .seo-context-kicker, .service-section-header, .skill-category-name, .re-slide-caption,
+  .cf-about-kicker, .kbl-hero-eyebrow, .services-showcase-kicker, .systems-scope-kicker,
+  .author-credit-kicker, .cr-opp-type, .gpa-badge, .hero-value-tag, .logo-label,
+  .mayor-open-badge, .package-count-label, .platform-badge, .re-gallery-count, .re-video-badge,
+  .re-video-tag, .service-title-eyebrow, .skill-pill, .spb-mbar-count, .spb-quickstart-label,
+  .svc-tile-label, .sys-live-chip, .sys-live-fallback-kicker, .systems-value-label,
+  .systems-wl-badge, .svc-tile-tags li, .shawnta-deliverables span, .lp-portfolio-nav a,
+  .brand-video-meta span, .cr-raise-tile small, .cf-about-principles li,
+  .google-review-footer span, .operator-feature-points span, #serviceBuilder .quote-header h4
+) {
+  font-size: 12px !important;
+}
+
+/* iOS zooms into any field under 16px: keep every field at 16 on touch screens */
+@media (pointer: coarse), (max-width: 1024px) {
+  html:not(#sg) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+    font-size: 16px !important;
+  }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 600px) {
+  /* hero buttons share the width instead of floating at odd sizes */
+  html:not(#sg) .hero-banner-actions {
+    width: 100%;
+  }
+
+  html:not(#sg) .hero-banner-actions > a {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* long words and links never push the page wider */
+  html:not(#sg) :is(p, li, h1, h2, h3, a, span) {
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  html:not(#sg) :is(h1, .hero-title) {
+    font-size: clamp(2rem, 9vw, 2.6rem) !important;
+    line-height: 1.06 !important;
+  }
+
+  html:not(#sg) .article h1 {
+    font-size: clamp(1.9rem, 8.4vw, 2.4rem) !important;
+  }
+}
+
+/* ---------- iPad: give buttons room side by side ---------- */
+@media (min-width: 601px) and (max-width: 1024px) {
+  html:not(#sg) .hero-banner-actions {
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  html:not(#sg) .hero-banner-actions > a {
+    width: auto !important;
+  }
+}
+
+/* Phones: card descriptions read at 14px, not 12 */
+@media (max-width: 600px) {
+  html:not(#sg) :is(
+    .lp-portfolio-stat span, .lp-creator-stat span, .creator-platform-item span, .re-deliverable span,
+    .re-service-card p, .portfolio-stat span, .platform-desc, .seo-context-list span,
+    .iheart-feature-card span, .kbl-feature-card span, .mayor-card-copy, .cf-about-principles li,
+    .hero-social-proof p, .spb-cta-inline p, .re-blueprint-copy, .cert-issuer, .footer-copyright
+  ) {
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+  }
+}
+
+/* Listing reel caption sat dark-on-dark */
+html:not(#sg) .re-video-meta :is(strong, span, .re-video-tag, .re-video-badge) {
+  color: #f4f4f5 !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html:not(#sg) .re-video-meta .re-video-badge {
+  color: #ffb200 !important;
 }

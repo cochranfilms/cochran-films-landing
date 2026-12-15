@@ -203,8 +203,11 @@ const postHtml = `<!DOCTYPE html>
   <meta name="twitter:image" content="${site}/blog/assets/img/og/${post.slug}.jpg">
   <link rel="icon" href="/C_Logo.png">
   <meta name="theme-color" content="#0a0a0a">
-  <link rel="stylesheet" href="/blog/assets/css/blog.css?v=20260925nav5">
-  <link rel="stylesheet" href="/css/rounded.css?v=20261214r1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/blog/assets/css/blog.css?v=20261214sg">
+  <link rel="stylesheet" href="/css/studio-grade.css?v=20261214a">
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
