@@ -1,0 +1,246 @@
+/* =========================================================================
+   Rounded corners, site-wide (Dec 2026)
+   Replaces the sharp, square-edge pass. Loaded last on every page so it wins
+   over site.css, blog.css, money.css and careers.css.
+
+   Scale (matches Creator Collective):
+     --cf-r-xs    6px   tiny badges and chips
+     --cf-r-sm    8px   small icons, thumbnails, nav hovers
+     --cf-r-ctl   10px  buttons, inputs, tabs
+     --cf-r-card  18px  cards, tiles, media frames
+     --cf-r-panel 24px  large panels and boxed sections
+
+   html:not(#cf-round) adds ID-level weight so these beat the older
+   class-level !important rules without touching each one.
+   ========================================================================= */
+
+:root {
+  --cf-r-xs: 6px;
+  --cf-r-sm: 8px;
+  --cf-r-ctl: 10px;
+  --cf-r-card: 18px;
+  --cf-r-panel: 24px;
+  /* the old tokens feed hundreds of rules, so lift them too */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+}
+
+/* ---------- Controls: buttons, fields, tabs (10px) ---------- */
+/* plain element selectors stay light so intentionally round buttons keep their shape */
+button,
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+select,
+textarea {
+  border-radius: var(--cf-r-ctl) !important;
+}
+
+html:not(#cf-round) :is(
+  .btn, a.btn, button.btn,
+  .hero-cta, .nav-cta, .nav-link.nav-cta, .nav-menu .nav-link.nav-cta, .nav-menu.show .nav-cta,
+  .hero-banner-btn-secondary, .home-journal-btn,
+  .form-submit, .form-input, .contact-form .form-submit,
+  .footer-cta, .footer-spb-cta, .footer-link,
+  .google-reviews-cta, .google-reviews-business-link, .google-review-footer a,
+  .lp-portfolio-btn-secondary, .social-link, .resume-subnav-link,
+  .book-contact-chip, .skip, .author-credit,
+  a[class*="-btn"], button[class*="-btn"],
+  .category-tab, .pricing-tab, .portfolio-filter-btn, .builder-category-nav button,
+  .cr-arrow, .cr-film-arrow, .cca-advice-arrow, .re-slideshow-nav,
+  .spb-cta-floating, .spb-cta-floating-link, .spb-cta-inline a, .spb-cta-band a
+) {
+  border-radius: var(--cf-r-ctl) !important;
+}
+
+/* ---------- Small pieces: badges, chips, thumbs, nav hovers ---------- */
+html:not(#cf-round) :is(
+  .tag, .chip, .skill-pill, .svc-tile-label, .hero-value-tag, .systems-wl-badge,
+  .sys-live-chip, .money-play, .cr-film-play, .cr-hero-nav,
+  .lp-portfolio-feature-badge, .shawnta-deliverables span, .shawnta-portfolio-pill,
+  .card-kicker, .sp-story-kicker, .mayor-card-kicker, .sp-hero-meta
+) {
+  border-radius: var(--cf-r-xs) !important;
+}
+
+html:not(#cf-round) :is(
+  .nav-link, .nav-link:hover, .nav-menu.show .nav-link,
+  .re-slideshow-thumb, .re-blueprint-thumb, .spb-guide-step-num
+) {
+  border-radius: var(--cf-r-sm) !important;
+}
+
+/* ---------- Icon squares (12px) ---------- */
+html:not(#cf-round) :is(
+  .svc-tile-icon, .mayor-impact-icon, .hero-value-icon-wrap, .systems-pillar-icon,
+  .about-icon, .service-icon, .iheart-logo-wrap, .sp-logo-wrap, .author-credit-photo
+) {
+  border-radius: 12px !important;
+}
+
+/* ---------- Cards, tiles and media frames (18px) ---------- */
+html:not(#cf-round) :is(
+  [class*="-card"], [class*="-tile"], [class*="-panel"]:not(.nav-panel),
+  [class*="-frame"], [class*="-facade"],
+  .svc-tile, .about-card, .hero-value-card, .google-review-card, .google-reviews-summary,
+  .cf-about-pillar, .mayor-impact-item, .mayor-highlight-content,
+  .checkout-card, .pricing-tier-card, .service-card,
+  .money-tile, .money-film, .money-hero-media, .money-strip,
+  .cr-opp, .cr-raise-tile, .cr-stat, .cr-kit, .lane-photo, .tool-mark,
+  .logo-item, .portfolio-video, .portfolio-stat, .portfolio-feature,
+  .creator-platform-item, .re-deliverable, .re-video-bg, .re-video-meta,
+  .lp-portfolio-stat, .lp-creator-stat, .lp-creator-video, .lp-portfolio-cta,
+  .systems-pillar, .systems-proof-card, .systems-value-floor, .systems-scope-result,
+  .systems-split-you, .systems-split-us,
+  .post-card-media, .studio-next, .kbl-hours-card, .kbl-hero-overlay, .side-card,
+  .iheart-pillar, .iheart-aside, .iheart-feature-card, .sh-gallery figure,
+  .spb-cta-inline, .spb-cta-band-steps li,
+  .lp-feature-card, .lp-platform-card, .lp-web-showcase,
+  .home-systems-strip-grid > a, .systems-scope-option > span, .systems-scope-checks label,
+  .systems-scope-block article, section article:not([class])
+) {
+  border-radius: var(--cf-r-card) !important;
+}
+
+/* Standalone media */
+html:not(#cf-round) :is(
+  video.is-portrait, img.is-plan, .sh-showcase-video, .re-reel-video,
+  .post-card-media img, .lane-photo, figure > img, .money-film img
+) {
+  border-radius: var(--cf-r-card) !important;
+}
+
+/* ---------- Large panels and boxed sections (24px) ---------- */
+html:not(#cf-round) :is(
+  .sys-live-browser, .creator-platform-panel, .re-slideshow, .re-blueprint-panel,
+  .cc-frame, .systems-scope, .systems-shell, .systems-close-shell,
+  .hero-card, .content-card, .seo-context-card, .resume-closer, .footer-action-panel,
+  .lp-portfolio-hero, .brand-showcase-section, .shawnta-portfolio-section,
+  .kbl-hero-panel, .kbl-story-panel, .book-section-grid, .book-form-panel,
+  .logo-strip, .google-reviews-shell, .portfolio-section
+) {
+  border-radius: var(--cf-r-panel) !important;
+}
+
+/* Clip flush media/bars to the rounded edge */
+html:not(#cf-round) :is(
+  .sys-live-browser, .re-slideshow, .cc-frame,
+  .money-tile, .money-film, .money-hero-media, .money-film-frame,
+  .lp-video-card, .lp-creator-card, .lp-video-frame, .lp-creator-video,
+  .portfolio-card, .portfolio-video, .brand-video-card, .brand-showcase-card,
+  .re-video-panel, .re-video-frame, .iheart-video-frame, .iheart-video-panel,
+  .sh-video-frame, .cr-player-frame, .lane-frame, .tool-card, .cr-kit,
+  .post-card-media, .kbl-hero-panel, .cf-promo-frame
+) {
+  overflow: hidden;
+}
+
+/* Bars that sit on the top edge of a rounded window */
+html:not(#cf-round):not(#cf-r2) .sys-live-bar,
+html:not(#cf-round):not(#cf-r2) .sp-browser-bar {
+  border-radius: var(--cf-r-panel) var(--cf-r-panel) 0 0 !important;
+}
+
+html:not(#cf-round):not(#cf-r2) .sys-live-frame,
+html:not(#cf-round):not(#cf-r2) .re-slideshow-stage,
+html:not(#cf-round):not(#cf-r2) .re-slideshow-footer {
+  border-radius: 0 !important;
+}
+
+/* Full-width bands stay edge to edge */
+html:not(#cf-round):not(#cf-r2) :is(
+  .marquee, .marquee-logos, .cf-promo, .cf-spb-band, .spb-guide-banner,
+  .footer, .site-footer, .nav-wrapper, .hero-banner, .service-builder-section,
+  .mayor-highlight-content, .iheart-pillar,
+  .lp-portfolio-shell, .lp-portfolio, .wrapper, main.page
+) {
+  border-radius: 0 !important;
+}
+
+/* Builder (studio) and promo pieces: same scale */
+#serviceBuilder .service-catalog,
+#serviceBuilder .package-builder {
+  border-radius: var(--cf-r-panel) !important;
+}
+
+#serviceBuilder .service-item,
+#serviceBuilder .quote-summary,
+#serviceBuilder .selected-service,
+#serviceBuilder .dropzone-placeholder {
+  border-radius: 16px !important;
+}
+
+#serviceBuilder .service-categories {
+  border-radius: 14px !important;
+}
+
+#serviceBuilder .spb-qs,
+#serviceBuilder .category-tab,
+#serviceBuilder .btn-share-package,
+#serviceBuilder .btn-clear-package,
+#serviceBuilder .catalog-search {
+  border-radius: var(--cf-r-ctl) !important;
+}
+
+#serviceBuilder .btn-generate-invoice {
+  border-radius: 12px !important;
+}
+
+#serviceBuilder .service-item-badge,
+#serviceBuilder .spb-line-tag {
+  border-radius: var(--cf-r-xs) !important;
+}
+
+#serviceBuilder .spb-step {
+  border-radius: 0 !important;
+}
+
+#serviceBuilder .spb-stepper {
+  border-radius: var(--cf-r-sm) !important;
+}
+
+body .invoice-create-modal .modal-content {
+  border-radius: 20px !important;
+}
+
+.cf-spb-pop {
+  border-radius: 20px !important;
+}
+
+.cf-spb-pop::before,
+.cf-spb-pop-glow {
+  border-radius: 20px 20px 0 0 !important;
+}
+
+.cf-spb-pop-cta,
+.cf-spb-band-cta,
+.cf-spb-pop-pick,
+.cf-spb-pop-close {
+  border-radius: var(--cf-r-ctl) !important;
+}
+
+.cf-spb-band-steps li,
+.cf-spb-pop-draft {
+  border-radius: 14px !important;
+}
+
+.cf-spb-fab-link {
+  border-radius: 12px 0 0 12px !important;
+}
+
+.cf-spb-fab-close {
+  border-radius: 0 12px 12px 0 !important;
+}
+
+.spb-toast {
+  border-radius: 14px !important;
+}
+
+.spb-mobile-bar {
+  border-radius: 16px !important;
+}
+
+/* Homepage promo film frame */
+html:not(#cf-round) .cf-promo-frame {
+  border-radius: var(--cf-r-panel) !important;
+}

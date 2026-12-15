@@ -204,6 +204,7 @@ const postHtml = `<!DOCTYPE html>
   <link rel="icon" href="/C_Logo.png">
   <meta name="theme-color" content="#0a0a0a">
   <link rel="stylesheet" href="/blog/assets/css/blog.css?v=20260925nav5">
+  <link rel="stylesheet" href="/css/rounded.css?v=20261214r1">
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
