@@ -22,8 +22,8 @@ function initializeServicePackageBuilder() {
     const serviceData = {
         // Website Development Packages
         'starter-site': { name: 'Starter Site', price: 750, duration: 'Basic SEO setup', icon: 'fas fa-laptop-code', category: 'website' },
-        'business-pro-site': { name: 'Business Pro Site', price: 1250, duration: 'Mobile & tablet optimization', icon: 'fas fa-globe', category: 'website' },
-        'brand-builder-site': { name: 'Brand Builder Site', price: 2500, duration: 'Full SEO + Analytics', icon: 'fas fa-rocket', category: 'website' },
+        'business-pro-site': { name: 'Business Pro Site', price: 1800, duration: 'Mobile & tablet optimization', icon: 'fas fa-globe', category: 'website' },
+        'brand-builder-site': { name: 'Brand Builder Site', price: 3500, duration: 'Full SEO + Analytics', icon: 'fas fa-rocket', category: 'website' },
         
         // Photography Services
         'flash-start': { name: 'Flash Start', price: 350, duration: 'Online Gallery Delivery', icon: 'fas fa-camera', category: 'photography' },
@@ -32,13 +32,13 @@ function initializeServicePackageBuilder() {
         
         // Video Services
         'hourly-video': { name: 'Hourly Video Service', price: 250, duration: 'Per Hour', icon: 'fas fa-clock', category: 'videography' },
-        'event-video-2hr': { name: 'Event Video + 60 Sec Recap', price: 500, duration: '2 Hours', icon: 'fas fa-video', category: 'videography' },
+        'event-video-2hr': { name: 'Event Video + 60 Sec Recap', price: 650, duration: '2 Hours', icon: 'fas fa-video', category: 'videography' },
         'commercial-basic': { name: 'Basic Commercial Shoot', price: 750, duration: 'Single Camera, 3 Hours', icon: 'fas fa-ad', category: 'videography' },
         
         // Branding Services
         'logo-design': { name: 'Logo Design', price: 250, duration: 'Color palette & fonts', icon: 'fas fa-palette', category: 'branding' },
-        'ignite-brand': { name: 'Ignite Package', price: 900, duration: '2 Branded Graphics', icon: 'fas fa-fire', category: 'branding' },
-        'transform-brand': { name: 'Transform Package', price: 3500, duration: '2 Promotional Videos', icon: 'fas fa-magic', category: 'branding' },
+        'ignite-brand': { name: 'Ignite Package', price: 1200, duration: '2 Branded Graphics', icon: 'fas fa-fire', category: 'branding' },
+        'transform-brand': { name: 'Transform Package', price: 4500, duration: '2 Promotional Videos', icon: 'fas fa-magic', category: 'branding' },
         
         // Printing Services
         'quick-print-4x6': { name: 'Quick Print Booth (4x6)', price: 500, duration: '4x6 Prints', icon: 'fas fa-print', category: 'printing' },

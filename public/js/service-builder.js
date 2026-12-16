@@ -23,10 +23,19 @@
       const packageServiceCount = document.getElementById('packageServiceCount');
 
       const fallbackServiceData = {
+        // Photo + Video Packages & Event Add-ons
+        'event-duo-2hr': { name: 'Event Duo', price: 1150, duration: '2 hours, photo + video + recap', icon: 'fas fa-camera-retro', category: 'event-packages' },
+        'event-duo-nightlife': { name: 'Nightlife Duo', price: 1950, duration: '3 hours, photo + video + raw clips', icon: 'fas fa-champagne-glasses', category: 'event-packages' },
+        'event-duo-5hr': { name: 'Full Event Duo', price: 2550, duration: '5 hours, photo + video + recap', icon: 'fas fa-star', category: 'event-packages' },
+        'extra-vertical-reel': { name: 'Extra Vertical Reel', price: 200, duration: '30 to 60 seconds', icon: 'fas fa-mobile-screen', category: 'event-packages' },
+        'second-shooter': { name: 'Second Shooter', price: 150, hourly: true, hourlyRate: 150, maxHours: 12, duration: 'Per hour', icon: 'fas fa-user-plus', category: 'event-packages' },
+        'rush-delivery': { name: '48 Hour Delivery', price: 250, duration: 'Edited files in 48 hours', icon: 'fas fa-bolt', category: 'event-packages' },
+        'holiday-date': { name: 'Holiday Date', price: 300, duration: 'Added to any event booking', icon: 'fas fa-calendar-day', category: 'event-packages' },
+
         // Website Development Packages
         'starter-site': { name: 'Starter Site', price: 750, duration: '1-page scroll layout', icon: 'fas fa-laptop-code', category: 'website' },
-        'business-pro-site': { name: 'Business Pro Site', price: 1250, duration: '3–5 fully designed pages', icon: 'fas fa-globe', category: 'website' },
-        'brand-builder-site': { name: 'Brand Builder Site', price: 2500, duration: '6–10 page branded website', icon: 'fas fa-rocket', category: 'website' },
+        'business-pro-site': { name: 'Business Pro Site', price: 1800, duration: '3–5 fully designed pages', icon: 'fas fa-globe', category: 'website' },
+        'brand-builder-site': { name: 'Brand Builder Site', price: 3500, duration: '6–10 page branded website', icon: 'fas fa-rocket', category: 'website' },
         'white-label-launch': { name: 'White-Label Launch System', price: 2500, setupFee: 2500, monthlyFee: 199, duration: 'Agency partner · setup + monthly', icon: 'fas fa-users-gear', category: 'website', subcategory: 'white-label', billing: { type: 'subscription', interval: 'month', model: 'setup_then_monthly', envPriceKey: 'STRIPE_PRICE_WHITE_LABEL_LAUNCH' } },
         'white-label-growth': { name: 'White-Label Growth System', price: 4500, setupFee: 4500, monthlyFee: 349, duration: 'Agency partner · setup + monthly', icon: 'fas fa-chart-line', category: 'website', subcategory: 'white-label', featured: true, billing: { type: 'subscription', interval: 'month', model: 'setup_then_monthly', envPriceKey: 'STRIPE_PRICE_WHITE_LABEL_GROWTH' } },
         'white-label-domination': { name: 'White-Label Domination System', price: 8500, setupFee: 8500, monthlyFee: 699, duration: 'Agency partner · setup + monthly', icon: 'fas fa-crown', category: 'website', subcategory: 'white-label', billing: { type: 'subscription', interval: 'month', model: 'setup_then_monthly', envPriceKey: 'STRIPE_PRICE_WHITE_LABEL_DOMINATION' } },
@@ -36,26 +45,28 @@
         'prime-exposure': { name: 'Prime Exposure', price: 600, duration: '2 hours coverage', icon: 'fas fa-camera-retro', category: 'photography' },
         'legacy-capture': { name: 'Legacy Capture', price: 900, duration: '3 hours coverage', icon: 'fas fa-award', category: 'photography' },
 
+        'photo-half-day': { name: 'Half Day Coverage', price: 1400, duration: '5 hours coverage', icon: 'fas fa-images', category: 'photography' },
+
         // Videography, Hourly & Add-ons
         'hourly-video': { name: 'General Hourly Rate', price: 250, hourly: true, hourlyRate: 250, maxHours: 16, duration: 'Per hour', icon: 'fas fa-clock', category: 'videography' },
         'raw-files': { name: 'Raw Files (Additional)', price: 300, duration: 'Full project files', icon: 'fas fa-file-video', category: 'videography' },
 
         // Events
-        'event-video-2hr': { name: '2 Hours + 60 Sec. Recap', price: 500, duration: '2 hours', icon: 'fas fa-video', category: 'videography' },
-        'event-video-3hr': { name: '3 Hours + 60 Sec. Recap', price: 750, duration: '3 hours', icon: 'fas fa-film', category: 'videography' },
-        'event-video-5hr': { name: '5 Hours + 60–90 Sec. Recap', price: 1250, duration: '5 hours', icon: 'fas fa-camera', category: 'videography' },
+        'event-video-2hr': { name: '2 Hours + 60 Sec. Recap', price: 650, duration: '2 hours', icon: 'fas fa-video', category: 'videography' },
+        'event-video-3hr': { name: '3 Hours + 60 Sec. Recap', price: 900, duration: '3 hours', icon: 'fas fa-film', category: 'videography' },
+        'event-video-5hr': { name: '5 Hours + 60–90 Sec. Recap', price: 1400, duration: '5 hours', icon: 'fas fa-camera', category: 'videography' },
         'event-video-8hr-no-edit': { name: '8 Hours, No Edits', price: 2000, duration: '8 hours', icon: 'fas fa-video-camera', category: 'videography' },
         'event-video-8hr-recap': { name: '8 Hours + 60 Sec. Recap', price: 2200, duration: '8 hours', icon: 'fas fa-film', category: 'videography' },
 
         // Live Production
-        'live-production-3hr': { name: '3 Hours + Production Edit', price: 2000, duration: 'Up to 3 cameras', icon: 'fas fa-broadcast-tower', category: 'videography' },
-        'live-production-5hr': { name: '5 Hours + Production Edit', price: 3000, duration: 'Up to 3 cameras', icon: 'fas fa-satellite-dish', category: 'videography' },
-        'live-production-8hr': { name: '8 Hours + Production Edit', price: 4000, duration: 'Up to 3 cameras', icon: 'fas fa-tower-broadcast', category: 'videography' },
+        'live-production-3hr': { name: '3 Hours + Production Edit', price: 2500, duration: 'Up to 3 cameras', icon: 'fas fa-broadcast-tower', category: 'videography' },
+        'live-production-5hr': { name: '5 Hours + Production Edit', price: 3500, duration: 'Up to 3 cameras', icon: 'fas fa-satellite-dish', category: 'videography' },
+        'live-production-8hr': { name: '8 Hours + Production Edit', price: 4500, duration: 'Up to 3 cameras', icon: 'fas fa-tower-broadcast', category: 'videography' },
 
         // Podcast
         'podcast-1hr': { name: '1 Hour Podcast + Edits (2 Cams)', price: 750, duration: '1 hour', icon: 'fas fa-podcast', category: 'videography' },
-        'podcast-2hr': { name: '2 Hour Podcast + Edits (2 Cams)', price: 1000, duration: '2 hours', icon: 'fas fa-microphone', category: 'videography' },
-        'podcast-3hr': { name: '3 Hour Podcast + Edits (2 Cams)', price: 1500, duration: '3 hours', icon: 'fas fa-headphones', category: 'videography' },
+        'podcast-2hr': { name: '2 Hour Podcast + Edits (2 Cams)', price: 1100, duration: '2 hours', icon: 'fas fa-microphone', category: 'videography' },
+        'podcast-3hr': { name: '3 Hour Podcast + Edits (2 Cams)', price: 1450, duration: '3 hours', icon: 'fas fa-headphones', category: 'videography' },
         'podcast-shoot-only': { name: 'Podcast Shoot Only', price: 250, hourly: true, hourlyRate: 250, maxHours: 12, duration: 'Per hour', icon: 'fas fa-camera-retro', category: 'videography' },
         'podcast-extra-camera': { name: 'Podcast Extra Camera', price: 100, hourly: true, hourlyRate: 100, maxHours: 12, duration: 'Per hour', icon: 'fas fa-video', category: 'videography' },
 
@@ -71,9 +82,9 @@
         'masterpiece-collection': { name: 'Masterpiece Collection (3 Months)', price: 7000, duration: '9 videos OR 7 podcasts', icon: 'fas fa-trophy', category: 'retainer', billing: { type: 'subscription', interval: 'month', commitmentMonths: 3, envPriceKey: 'STRIPE_PRICE_MASTERPIECE' } },
 
         // Brand Building Packages
-        'ignite-brand': { name: 'Ignite', price: 900, duration: 'Logo + landing page + strategy', icon: 'fas fa-fire', category: 'branding' },
-        'collaborate-brand': { name: 'Collaborate', price: 1800, duration: 'Multi-page site + social setup', icon: 'fas fa-handshake', category: 'branding' },
-        'transform-brand': { name: 'Transform', price: 3500, duration: 'E-commerce + automation', icon: 'fas fa-rocket', category: 'branding' },
+        'ignite-brand': { name: 'Ignite', price: 1200, duration: 'Logo + landing page + strategy', icon: 'fas fa-fire', category: 'branding' },
+        'collaborate-brand': { name: 'Collaborate', price: 2400, duration: 'Multi-page site + social setup', icon: 'fas fa-handshake', category: 'branding' },
+        'transform-brand': { name: 'Transform', price: 4500, duration: 'E-commerce + automation', icon: 'fas fa-rocket', category: 'branding' },
 
         // On-Site Printing, 4×6
         'quick-print-4x6': { name: 'Quick Print Booth (4×6)', price: 500, duration: 'Up to 100 prints', icon: 'fas fa-print', category: 'printing' },
@@ -127,7 +138,13 @@
             localStorage.removeItem(SPB_STORAGE_KEY);
             return;
           }
-          selectedServicesList = parsed.services.filter((s) => s?.id && serviceData[s.id]);
+          // Saved carts always reload at current catalog prices, or checkout would reject them
+          selectedServicesList = parsed.services
+            .filter((s) => s?.id && serviceData[s.id])
+            .map((s) => {
+              const current = serviceData[s.id];
+              return { ...s, name: current.name, price: current.hourly ? current.hourlyRate : current.price };
+            });
           if (selectedServicesList.length > 0) {
             updatePackageDisplay();
             updateQuoteSummary();
@@ -238,6 +255,7 @@
 
       const CATEGORY_SEARCH_ALIASES = {
         website: ['website', 'websites', 'web', 'site', 'sites', 'landing', 'homepage', 'page', 'pages', 'develop', 'development', 'seo', 'blog', 'ecommerce', 'white label', 'white-label', 'agency', 'reseller', 'partner', 'launch system', 'growth system', 'domination', 'crm', 'funnel', 'saas'],
+        'event-packages': ['event', 'events', 'party', 'nightlife', 'club', 'gala', 'wedding', 'photo', 'photographer', 'video', 'videographer', 'photo and video', 'bundle', 'package', 'packages', 'recap', 'reel', 'vertical', 'holiday', 'rush', 'add-on'],
         photography: ['photography', 'photographer', 'photo', 'photos', 'shoot', 'camera', 'gallery', 'coverage', 'portrait', 'wedding', 'event photos', 'digital photos'],
         videography: ['video', 'videography', 'videos', 'film', 'filming', 'filmmaker', 'event', 'events', 'podcast', 'podcasts', 'commercial', 'commercials', 'production', 'recap', 'live', 'edit', 'editing', 'raw files', 'hourly', 'camera', 'broadcast'],
         branding: ['brand', 'branding', 'logo', 'identity', 'strategy', 'social', 'ignite', 'collaborate', 'transform', 'crm'],
@@ -247,6 +265,7 @@
 
       const CATEGORY_DISPLAY_NAMES = {
         website: 'websites web development',
+        'event-packages': 'photo and video event packages',
         photography: 'photography photos',
         videography: 'video videography film',
         branding: 'branding brand',
@@ -598,7 +617,7 @@
           const params = new URLSearchParams(window.location.search);
           const categoryParam = (params.get('category') || '').trim().toLowerCase();
           const preselectRaw = (params.get('preselect') || '').trim();
-          const allowedCategories = new Set(['website', 'photography', 'videography', 'branding', 'printing', 'retainer']);
+          const allowedCategories = new Set(['event-packages', 'website', 'photography', 'videography', 'branding', 'printing', 'retainer']);
 
           if (categoryParam && allowedCategories.has(categoryParam)) {
             currentCategory = categoryParam;
