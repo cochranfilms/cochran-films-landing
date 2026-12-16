@@ -79,6 +79,12 @@ video {
   height: auto;
 }
 
+/* Live system previews render at a true 1440px desktop width, then scale down to fit.
+   Capping them at the card width makes the sites inside load their mobile layout. */
+.sys-live-frame :is(iframe, img) {
+  max-width: none;
+}
+
 /* keep fixed-ratio media boxes intact */
 :is(.cr-player-frame, .cc-frame, .lp-video-frame, .sys-live-frame, .money-film-frame, .re-video-frame, .cf-promo-frame) :is(iframe, video, img) {
   height: 100%;
