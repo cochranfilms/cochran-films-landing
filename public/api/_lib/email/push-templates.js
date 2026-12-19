@@ -46,7 +46,7 @@ function resendPayload(key, { from } = {}) {
   const subject = encodeForResend(template.subject);
   const variables = Array.from(new Set([...body.variables, ...subject.variables])).sort();
   return {
-    name: `Cochran Films · ${template.name}`,
+    name: `Cochran Films · ${template.name}`.slice(0, 50),
     alias: aliasFor(key),
     subject: subject.html,
     html: body.html,

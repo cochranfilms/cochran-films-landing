@@ -219,7 +219,7 @@ T['package-invoice'] = {
 };
 
 T['subscription-invoice'] = {
-  name: 'Money · Retainer or plan invoice (client)',
+  name: 'Money · Plan invoice (client)',
   group: 'money',
   audience: 'client',
   fromName: 'Cochran Films',
@@ -330,7 +330,7 @@ T['invoice-overdue'] = {
 /* ------------------------------------------------------------------ Money: studio */
 
 T['package-studio'] = {
-  name: 'Money · New package or plan (studio)',
+  name: 'Money · New package (studio)',
   group: 'money',
   audience: 'studio',
   fromName: 'Cochran Films Website',
