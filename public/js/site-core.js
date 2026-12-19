@@ -148,6 +148,9 @@
         if (field) field.value = String(Date.now());
       };
       setFormLoadedAt();
+      if (window.CFTurnstile) {
+        window.CFTurnstile.mount(bookingForm, { action: 'contact', before: bookingForm.querySelector('.form-submit') });
+      }
 
       bookingForm.addEventListener('submit', async function(e) {
       e.preventDefault();
@@ -210,6 +213,7 @@
         const loadedAt = Number(data.formLoadedAt) || Date.now();
         const wait = Math.max(0, 4000 - (Date.now() - loadedAt));
         if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+        const turnstileToken = window.CFTurnstile ? await window.CFTurnstile.token(form) : '';
 
         const response = await fetch('/api/contact/send-inquiry', {
           method: 'POST',
@@ -222,7 +226,8 @@
             service: data.service,
             message: data.message,
             companyWebsite: String(data.cf_leave_blank || '').trim(),
-            formLoadedAt: data.formLoadedAt
+            formLoadedAt: data.formLoadedAt,
+            turnstileToken
           })
         });
 

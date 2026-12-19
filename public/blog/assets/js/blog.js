@@ -80,6 +80,9 @@ document.documentElement.classList.add("js");
   }
   var form = document.querySelector("[data-newsletter]");
   var formLoadedAt = Date.now();
+  if (form && window.CFTurnstile) {
+    window.CFTurnstile.mount(form, { action: "contact", before: form.querySelector('button[type="submit"]') });
+  }
   if (form) {
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -101,7 +104,8 @@ document.documentElement.classList.add("js");
       if (note) note.textContent = "Sending.";
       var wait = Math.max(0, 4000 - (Date.now() - formLoadedAt));
       window.setTimeout(function () {
-      fetch("/api/contact/send-inquiry", {
+      (window.CFTurnstile ? window.CFTurnstile.token(form) : Promise.resolve("")).then(function (turnstileToken) {
+      return fetch("/api/contact/send-inquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -113,16 +117,24 @@ document.documentElement.classList.add("js");
           source: "journal",
           message: "Please add " + email + " to the Cochran Films journal list. They agreed to receive a note when a new essay is published and can unsubscribe from the link in the letter or by reply. Source: journal signup.",
           companyWebsite: honey ? honey.value : "",
-          formLoadedAt: formLoadedAt
+          formLoadedAt: formLoadedAt,
+          turnstileToken: turnstileToken
         })
+      });
       }).then(function (res) {
         return res.json().then(function (data) {
-          if (!res.ok) throw new Error((data && data.error) || "Could not join");
+          if (!res.ok) {
+            var serverError = new Error((data && data.error) || "Could not join");
+            serverError.fromServer = Boolean(data && data.error);
+            throw serverError;
+          }
           if (note) note.textContent = "You're on the list. We'll write when the next essay is up.";
           form.reset();
         });
-      }).catch(function () {
-        if (note) note.textContent = "We could not reach the list. Email info@cochranfilms.com and we will add you.";
+      }).catch(function (error) {
+        if (note) note.textContent = error && error.fromServer
+          ? error.message
+          : "We could not reach the list. Email info@cochranfilms.com and we will add you.";
       }).then(function () {
         if (button) button.disabled = false;
       });

@@ -288,6 +288,9 @@
     var buttonLabel = button ? button.textContent : "Join the roster";
     var lastSubmit = 0;
     if (loaded) loaded.value = String(Date.now());
+    if (window.CFTurnstile) {
+      window.CFTurnstile.mount(form, { action: "contact", before: button });
+    }
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       var now = Date.now();
@@ -311,10 +314,12 @@
       var loadedAt = Number(data.get("formLoadedAt")) || now;
       var wait = Math.max(0, 4000 - (now - loadedAt));
       window.setTimeout(function () {
-      fetch("/api/contact/send-inquiry", {
+      (window.CFTurnstile ? window.CFTurnstile.token(form) : Promise.resolve("")).then(function (turnstileToken) {
+      return fetch("/api/contact/send-inquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          turnstileToken: turnstileToken,
           name: String(data.get("name") || "").trim(),
           email: String(data.get("email") || "").trim(),
           city: String(data.get("city") || "").trim(),
@@ -325,6 +330,7 @@
           companyWebsite: "",
           formLoadedAt: data.get("formLoadedAt")
         })
+      });
       }).then(function (response) {
         return response.text().then(function (text) {
           var body = {};

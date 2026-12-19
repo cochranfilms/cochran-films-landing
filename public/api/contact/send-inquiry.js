@@ -3,6 +3,7 @@ import { greetingName, mixerBlockHtml, rosterDetailsHtml } from '../admin/lib/ro
 import { latestIssue, sendJournalIssue } from '../journal/lib/issue.js';
 import { markSent, upsertSubscriber, wasSent } from '../journal/lib/subscribers.js';
 import { isThrowawayEmail, THROWAWAY_EMAIL_MESSAGE } from '../_lib/throwaway-email.js';
+import { verifyTurnstile } from '../_lib/turnstile.js';
 
 const SERVICE_LABELS = {
   'video-production': 'Video Production',
@@ -287,6 +288,12 @@ export default async function handler(req, res) {
         return res.status(200).json({ success: true, inquiryId: fakeInquiryId() });
       }
       return res.status(400).json({ error: spamCheck.error });
+    }
+
+    const human = await verifyTurnstile(req, req.body, 'contact');
+    if (!human.ok) {
+      logSpam('turnstile', { email: email?.trim(), customerName });
+      return res.status(400).json({ error: human.error });
     }
 
     if (isRoster) {

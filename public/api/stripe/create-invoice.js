@@ -23,6 +23,7 @@ const {
   validateServicesPayload,
 } = require('./stripe-package-shared');
 const { isThrowawayEmail, THROWAWAY_EMAIL_MESSAGE } = require('../_lib/throwaway-email');
+const { verifyTurnstile } = require('../_lib/turnstile');
 
 const DEFAULT_DAYS_UNTIL_DUE = 30;
 
@@ -473,6 +474,12 @@ export default async function handler(req, res) {
     if (isThrowawayEmail(customer.email)) {
       console.warn('[invoice-spam] throwaway-email', { email: String(customer.email).trim() });
       return res.status(400).json({ error: THROWAWAY_EMAIL_MESSAGE });
+    }
+
+    const human = await verifyTurnstile(req, req.body, 'checkout');
+    if (!human.ok) {
+      console.warn('[invoice-spam] turnstile', { email: String(customer.email).trim() });
+      return res.status(400).json({ error: human.error });
     }
 
     const validation = validateServicesPayload(services);

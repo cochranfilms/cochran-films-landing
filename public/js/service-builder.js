@@ -1513,6 +1513,10 @@
         modal.querySelector('.modal-submit-invoice')?.addEventListener('click', () => {
           validateAndSendProject(invoiceData);
         });
+        const turnstileHost = modal.querySelector('.contact-form');
+        if (turnstileHost && window.CFTurnstile) {
+          window.CFTurnstile.mount(turnstileHost, { action: 'checkout' });
+        }
       }
 
       function validateAndSendProject(invoiceData) {
@@ -1573,6 +1577,10 @@
       window.validateAndSendProject = validateAndSendProject;
       
       async function postCreateInvoice(invoiceData) {
+        const turnstileHost = document.querySelector('.modal-overlay.active .contact-form');
+        const turnstileToken = window.CFTurnstile && turnstileHost
+          ? await window.CFTurnstile.token(turnstileHost)
+          : '';
         const response = await fetch('/api/stripe/create-invoice', {
           method: 'POST',
           headers: {
@@ -1588,6 +1596,7 @@
             date: invoiceData.date,
             projectType: invoiceData.projectType,
             eventDate: invoiceData.eventDate,
+            turnstileToken,
           }),
         });
 

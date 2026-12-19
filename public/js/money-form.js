@@ -18,6 +18,9 @@
   Array.prototype.forEach.call(document.querySelectorAll("[data-money-form]"), function (form) {
     var loaded = form.querySelector("[name=formLoadedAt]");
     if (loaded) loaded.value = String(Date.now());
+    if (window.CFTurnstile) {
+      window.CFTurnstile.mount(form, { action: "contact", before: form.querySelector("button[type=submit]") });
+    }
     var last = 0;
     form.addEventListener("submit", function (event) {
       event.preventDefault();
@@ -42,7 +45,8 @@
       var elapsed = now - Number(loaded && loaded.value || 0);
       var wait = elapsed < 4000 ? 4000 - elapsed : 0;
       window.setTimeout(function () {
-      fetch("/api/contact/send-inquiry", {
+      (window.CFTurnstile ? window.CFTurnstile.token(form) : Promise.resolve("")).then(function (turnstileToken) {
+      return fetch("/api/contact/send-inquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -54,8 +58,10 @@
           source: source,
           companyWebsite: String(data.get("cf_leave_blank") || ""),
           formLoadedAt: String(data.get("formLoadedAt") || ""),
-          message: message
+          message: message,
+          turnstileToken: turnstileToken
         })
+      });
       }).then(function (res) {
         return res.json().then(function (json) {
           return { ok: res.ok, json: json };
