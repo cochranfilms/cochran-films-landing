@@ -2,7 +2,7 @@ const Stripe = require('stripe');
 const {
   PACKAGE_SOURCE,
   formatUsdFromCents,
-  sendEmailJs,
+  sendSiteEmail,
 } = require('../../stripe/stripe-package-shared');
 
 function stripeClient() {
@@ -310,9 +310,8 @@ async function resendInvoiceEmail(stripe, invoice) {
   const templateId = isSubscription
     ? (process.env.EMAILJS_PACKAGE_SUBSCRIPTION_CLIENT_TEMPLATE_ID || process.env.EMAILJS_PACKAGE_TEMPLATE_ID)
     : process.env.EMAILJS_PACKAGE_TEMPLATE_ID;
-  if (!templateId) throw httpError('Invoice email is not configured.', 500);
   const amount = formatUsdFromCents(full.amount_due || full.total || 0);
-  await sendEmailJs(templateId, {
+  const sent = await sendSiteEmail(isSubscription ? 'subscription-invoice' : 'package-invoice', templateId, {
     to_email: person.customerEmail,
     customer_name: person.customerName,
     customer_email: person.customerEmail,
@@ -329,7 +328,15 @@ async function resendInvoiceEmail(stripe, invoice) {
     cta_url: full.hosted_invoice_url,
     cta_subtext: 'Secure checkout · Stripe',
     reply_to: 'info@cochranfilms.com',
-  });
+  }, { to: person.customerEmail });
+  if (sent && sent.skipped) {
+    throw httpError(
+      sent.reason === 'throwaway-recipient'
+        ? 'This client email is a placeholder address, so nothing was sent.'
+        : 'Invoice email is not configured. Set RESEND_API_KEY in Vercel.',
+      sent.reason === 'throwaway-recipient' ? 400 : 500
+    );
+  }
   return normalizeInvoice(full);
 }
 

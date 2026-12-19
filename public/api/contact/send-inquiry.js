@@ -4,6 +4,7 @@ import { latestIssue, sendJournalIssue } from '../journal/lib/issue.js';
 import { markSent, upsertSubscriber, wasSent } from '../journal/lib/subscribers.js';
 import { isThrowawayEmail, THROWAWAY_EMAIL_MESSAGE } from '../_lib/throwaway-email.js';
 import { verifyTurnstile } from '../_lib/turnstile.js';
+import { sendEmail as sendSiteEmail, canSendEmail, studioInbox } from '../_lib/email/send.js';
 
 const SERVICE_LABELS = {
   'video-production': 'Video Production',
@@ -151,36 +152,16 @@ function resolveServiceLabel(value) {
   return SERVICE_LABELS[value] || value.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-async function sendEmail(templateId, templateParams) {
-  const serviceId = process.env.EMAILJS_SERVICE_ID;
-  const publicKey = process.env.EMAILJS_PUBLIC_KEY;
-  const privateKey = process.env.EMAILJS_PRIVATE_KEY;
+/** Sends one of the site's emails (Resend, with the old EmailJS template as a fallback). */
+function sendEmail(templateKey, legacyTemplateId, templateParams, options = {}) {
+  return sendSiteEmail(templateKey, templateParams, { legacyTemplateId, ...options });
+}
 
-  if (!serviceId || !templateId || !publicKey) {
-    throw new Error('EmailJS is not configured for contact inquiries.');
-  }
-
-  const body = {
-    service_id: serviceId,
-    template_id: templateId,
-    user_id: publicKey,
-    template_params: templateParams,
-  };
-
-  if (privateKey) {
-    body.accessToken = privateKey;
-  }
-
-  const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-
-  if (!response.ok) {
-    const text = await response.text();
-    throw new Error(`EmailJS failed (${response.status}): ${text}`);
-  }
+function portfolioLinkHtml(url) {
+  const value = String(url || '').trim();
+  if (!/^https?:\/\//i.test(value)) return escapeHtml(value);
+  const label = value.replace(/^https?:\/\//i, '').replace(/\/$/, '');
+  return `<a href="${escapeHtml(value)}" style="color:#1d1d1f;text-decoration:underline;word-break:break-all;">${escapeHtml(label)}</a>`;
 }
 
 export default async function handler(req, res) {
@@ -197,15 +178,10 @@ export default async function handler(req, res) {
   const templateId = process.env.EMAILJS_CONTACT_TEMPLATE_ID;
   const rosterAdminTemplateId = process.env.EMAILJS_ROSTER_ADMIN_TEMPLATE_ID;
   const rosterClientTemplateId = process.env.EMAILJS_ROSTER_CLIENT_TEMPLATE_ID;
-  const notifyEmail = process.env.EMAILJS_CONTACT_TO_EMAIL || process.env.EMAILJS_ADMIN_EMAIL;
+  const notifyEmail = studioInbox();
 
-  if (!templateId) {
-    console.error('EMAILJS_CONTACT_TEMPLATE_ID is not configured');
-    return res.status(500).json({ error: 'Contact form is not configured. Please email info@cochranfilms.com directly.' });
-  }
-
-  if (!notifyEmail) {
-    console.error('EMAILJS_CONTACT_TO_EMAIL / EMAILJS_ADMIN_EMAIL is not configured');
+  if (!canSendEmail(templateId)) {
+    console.error('Email is not configured: set RESEND_API_KEY (or the EmailJS variables).');
     return res.status(500).json({ error: 'Contact form is not configured. Please email info@cochranfilms.com directly.' });
   }
 
@@ -331,7 +307,7 @@ export default async function handler(req, res) {
         });
       }
       try {
-        await sendEmail(templateId, {
+        await sendEmail('journal-new-subscriber', templateId, {
           ...{
             customer_name: 'Journal reader',
             customer_first_name: 'Journal',
@@ -352,7 +328,7 @@ export default async function handler(req, res) {
           cta_label: 'Reply to the reader',
           cta_url: `mailto:${encodeURIComponent(reader)}`,
           cta_subtext: 'This is a list signup, not a project inquiry.',
-        });
+        }, { to: notifyEmail, replyTo: reader });
       } catch (adminError) {
         console.error('Journal admin note failed');
       }
@@ -402,6 +378,7 @@ export default async function handler(req, res) {
           roster_role: rosterRole,
           roster_city: rosterCity,
           roster_portfolio: rosterPortfolio,
+          roster_portfolio_html: portfolioLinkHtml(rosterPortfolio),
           roster_availability: rosterAvailability,
           roster_details_html: rosterDetailsHtml({
             name: customerName,
@@ -416,7 +393,7 @@ export default async function handler(req, res) {
         }
       : {};
 
-    await sendEmail(isRoster && rosterAdminTemplateId ? rosterAdminTemplateId : templateId, {
+    await sendEmail(isRoster ? 'roster-studio' : 'contact-studio', isRoster && rosterAdminTemplateId ? rosterAdminTemplateId : templateId, {
       ...baseParams,
       ...rosterParams,
       to_email: notifyEmail,
@@ -427,16 +404,16 @@ export default async function handler(req, res) {
       cta_label: `Reply to ${customerName}`,
       cta_url: replyMailto,
       cta_subtext: 'Average response time: within 24 hours',
-    });
+    }, { to: notifyEmail, replyTo: email.trim(), idempotencyKey: `${inquiryId}-studio` });
 
     const sendClientCopy = process.env.EMAILJS_CONTACT_SEND_CLIENT_COPY !== 'false';
     if (sendClientCopy) {
       try {
-        await sendEmail(isRoster && rosterClientTemplateId ? rosterClientTemplateId : templateId, {
+        await sendEmail(isRoster ? 'roster-confirmation' : 'contact-confirmation', isRoster && rosterClientTemplateId ? rosterClientTemplateId : templateId, {
           ...baseParams,
           ...rosterParams,
           to_email: email.trim(),
-          ...(isRoster ? { reply_to: 'info@cochranfilms.com' } : {}),
+          reply_to: 'info@cochranfilms.com',
           email_heading: isRoster ? 'You are on the roster' : 'We Received Your Message',
           email_intro: isRoster
             ? 'You are on the Cochran Films roster. Creator Collective is now free to join. That is where the roster gets booked, joins crews, and delivers files with CC-Transfer. No card is required.'
@@ -448,7 +425,7 @@ export default async function handler(req, res) {
           cta_subtext: isRoster
             ? 'No card. The job board, crews, and 25 GB of CC-Transfer are included.'
             : 'Questions? Call (470) 420-2169 or email info@cochranfilms.com',
-        });
+        }, { to: email.trim(), replyTo: 'info@cochranfilms.com', idempotencyKey: `${inquiryId}-client` });
       } catch (clientError) {
         console.error('Client confirmation email failed:', clientError);
       }

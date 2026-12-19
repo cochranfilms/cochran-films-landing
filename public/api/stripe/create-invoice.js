@@ -18,11 +18,12 @@ const {
   getCachedInvoiceCreateResult,
   parseBillingAnchorUnix,
   releaseDedupeKey,
-  sendEmailJs,
+  sendSiteEmail,
   setCors,
   validateServicesPayload,
 } = require('./stripe-package-shared');
 const { isThrowawayEmail, THROWAWAY_EMAIL_MESSAGE } = require('../_lib/throwaway-email');
+const { studioInbox } = require('../_lib/email/send');
 const { verifyTurnstile } = require('../_lib/turnstile');
 
 const DEFAULT_DAYS_UNTIL_DUE = 30;
@@ -61,22 +62,27 @@ async function sendPackageEmails({
 }) {
   let emailWarning = null;
   try {
-    await sendEmailJs(clientTemplateId, clientEmailParams);
+    const clientResult = await sendSiteEmail(
+      isSubscription ? 'subscription-invoice' : 'package-invoice',
+      clientTemplateId,
+      clientEmailParams,
+      { to: customer.email.trim(), replyTo: 'info@cochranfilms.com', idempotencyKey: `${refNumber}-invoice-client` }
+    );
+    if (clientResult?.skipped && clientResult.reason !== 'throwaway-recipient') {
+      emailWarning = 'Invoice created; email is not configured on the server, so no summary email was sent.';
+    }
   } catch (emailError) {
-    console.error('Client EmailJS error:', emailError);
+    console.error('Client package email error:', emailError);
     emailWarning = isSubscription
       ? 'Subscription created; branded summary email could not be sent.'
       : 'Invoice created; branded summary email could not be sent.';
   }
 
   let adminEmailWarning = null;
-  const adminEmail = process.env.EMAILJS_ADMIN_EMAIL;
-  if (!adminEmail) {
-    console.warn('EMAILJS_ADMIN_EMAIL is not configured — admin notification skipped');
-    adminEmailWarning = 'Admin notification email is not configured on the server.';
-  } else {
+  const adminEmail = studioInbox('money');
+  {
     try {
-      const adminResult = await sendEmailJs(adminTemplateId, {
+      const adminResult = await sendSiteEmail('package-studio', adminTemplateId, {
         ...clientEmailParams,
         to_email: adminEmail,
         reply_to: customer.email.trim(),
@@ -90,12 +96,12 @@ async function sendPackageEmails({
         dashboard_hint: isSubscription
           ? 'View in Stripe Dashboard → Subscriptions'
           : 'View in Stripe Dashboard → Invoices',
-      });
+      }, { to: adminEmail, replyTo: customer.email.trim(), idempotencyKey: `${refNumber}-invoice-studio` });
       if (adminResult?.skipped) {
-        adminEmailWarning = 'Admin notification could not be sent (EmailJS not fully configured).';
+        adminEmailWarning = 'Admin notification could not be sent (email is not configured on the server).';
       }
     } catch (adminError) {
-      console.error('Admin EmailJS error:', adminError);
+      console.error('Studio package email error:', adminError);
       adminEmailWarning = isSubscription
         ? 'Subscription created; admin notification email could not be sent.'
         : 'Invoice created; admin notification email could not be sent.';

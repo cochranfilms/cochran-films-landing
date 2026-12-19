@@ -7,8 +7,9 @@ const {
   formatCommitmentTerm,
   formatUsdFromCents,
   readRawBody,
-  sendEmailJs,
+  sendSiteEmail,
 } = require('./stripe-package-shared');
+const { studioInbox } = require('../_lib/email/send');
 
 function formatDateFromUnix(unixSeconds) {
   const d = unixSeconds ? new Date(unixSeconds * 1000) : new Date();
@@ -131,12 +132,12 @@ async function handleInvoicePaid(stripe, invoice) {
 
   const paidAdminTemplate = process.env.EMAILJS_PACKAGE_PAID_ADMIN_TEMPLATE_ID;
   const paidClientTemplate = process.env.EMAILJS_PACKAGE_PAID_CLIENT_TEMPLATE_ID;
-  const adminEmail = process.env.EMAILJS_ADMIN_EMAIL;
+  const adminEmail = studioInbox('money');
   const results = [];
 
-  if (adminEmail && paidAdminTemplate) {
+  {
     try {
-      await sendEmailJs(paidAdminTemplate, {
+      const sent = await sendSiteEmail('payment-studio', paidAdminTemplate, {
         ...ctx.baseParams,
         to_email: adminEmail,
         email_heading: 'Payment Received — Service Package',
@@ -145,17 +146,17 @@ async function handleInvoicePaid(stripe, invoice) {
         cta_url: ctx.invoiceUrl || ctx.siteUrl,
         cta_subtext: ctx.stripeInvoiceNumber ? `Stripe #${ctx.stripeInvoiceNumber}` : 'Payment confirmed via Stripe',
         reply_to: ctx.customerEmail || 'info@cochranfilms.com',
-      });
-      results.push('admin_paid');
+      }, { to: adminEmail, idempotencyKey: `paid-studio-${invoice.id}` });
+      results.push(sent && sent.skipped ? `admin_paid_skipped:${sent.reason}` : 'admin_paid');
     } catch (err) {
-      console.error('Paid admin EmailJS error:', err);
+      console.error('Paid admin email error:', err);
       results.push('admin_paid_error');
     }
   }
 
-  if (ctx.customerEmail && paidClientTemplate) {
+  if (ctx.customerEmail) {
     try {
-      await sendEmailJs(paidClientTemplate, {
+      const sent = await sendSiteEmail('payment-receipt', paidClientTemplate, {
         ...ctx.baseParams,
         to_email: ctx.customerEmail,
         email_heading: 'Thank You — Payment Confirmed',
@@ -163,10 +164,11 @@ async function handleInvoicePaid(stripe, invoice) {
         cta_label: 'Visit Cochran Films',
         cta_url: ctx.siteUrl,
         cta_subtext: 'Questions? Reply to this email.',
-      });
-      results.push('client_paid');
+        reply_to: 'info@cochranfilms.com',
+      }, { to: ctx.customerEmail, idempotencyKey: `paid-client-${invoice.id}` });
+      results.push(sent && sent.skipped ? `client_paid_skipped:${sent.reason}` : 'client_paid');
     } catch (err) {
-      console.error('Paid client EmailJS error:', err);
+      console.error('Paid client email error:', err);
       results.push('client_paid_error');
     }
   }
@@ -186,17 +188,13 @@ async function handleInvoicePaymentFailed(stripe, invoice) {
   }
 
   const templateId = process.env.EMAILJS_PACKAGE_PAYMENT_FAILED_CLIENT_TEMPLATE_ID;
-  if (!templateId) {
-    return { ok: true, skipped: true, reason: 'template_not_configured' };
-  }
-
   const ctx = await resolveInvoiceContext(stripe, invoice);
   if (!ctx.customerEmail) {
     return { ok: true, skipped: true, reason: 'no_customer_email' };
   }
 
   try {
-    await sendEmailJs(templateId, {
+    const sent = await sendSiteEmail('payment-failed', templateId, {
       ...ctx.baseParams,
       to_email: ctx.customerEmail,
       email_heading: 'Payment Could Not Be Processed',
@@ -204,10 +202,12 @@ async function handleInvoicePaymentFailed(stripe, invoice) {
       cta_label: 'Retry payment',
       cta_url: ctx.invoiceUrl || ctx.siteUrl,
       cta_subtext: 'Secure checkout · Stripe',
-    });
+      reply_to: 'info@cochranfilms.com',
+    }, { to: ctx.customerEmail, idempotencyKey: `failed-${invoice.id}` });
+    if (sent && sent.skipped) return { ok: true, skipped: true, reason: sent.reason };
     return { ok: true, results: ['client_payment_failed'] };
   } catch (err) {
-    console.error('Payment failed client EmailJS error:', err);
+    console.error('Payment failed client email error:', err);
     return { ok: false, error: 'email_send_failed' };
   }
 }
@@ -242,10 +242,6 @@ async function handleSubscriptionRenewalFinalized(stripe, invoice) {
   }
 
   const templateId = process.env.EMAILJS_PACKAGE_SUBSCRIPTION_CLIENT_TEMPLATE_ID;
-  if (!templateId) {
-    return { ok: true, skipped: true, reason: 'template_not_configured' };
-  }
-
   const ctx = await resolveInvoiceContext(stripe, invoice);
   if (!ctx.customerEmail) {
     return { ok: true, skipped: true, reason: 'no_customer_email' };
@@ -259,7 +255,7 @@ async function handleSubscriptionRenewalFinalized(stripe, invoice) {
     : '';
 
   try {
-    await sendEmailJs(templateId, {
+    const sent = await sendSiteEmail('subscription-invoice', templateId, {
       ...ctx.baseParams,
       to_email: ctx.customerEmail,
       subscription_id: subscription.id,
@@ -273,10 +269,12 @@ async function handleSubscriptionRenewalFinalized(stripe, invoice) {
       cta_label: 'View invoice & pay',
       cta_url: ctx.invoiceUrl || ctx.siteUrl,
       cta_subtext: 'Monthly retainer · Secure checkout via Stripe',
-    });
+      reply_to: 'info@cochranfilms.com',
+    }, { to: ctx.customerEmail, idempotencyKey: `renewal-${invoice.id}` });
+    if (sent && sent.skipped) return { ok: true, skipped: true, reason: sent.reason };
     return { ok: true, results: ['client_subscription_renewal'] };
   } catch (err) {
-    console.error('Subscription renewal EmailJS error:', err);
+    console.error('Subscription renewal email error:', err);
     return { ok: false, error: 'email_send_failed' };
   }
 }
@@ -293,17 +291,13 @@ async function handleInvoiceOverdue(stripe, invoice) {
   }
 
   const templateId = process.env.EMAILJS_PACKAGE_OVERDUE_CLIENT_TEMPLATE_ID;
-  if (!templateId) {
-    return { ok: true, skipped: true, reason: 'template_not_configured' };
-  }
-
   const ctx = await resolveInvoiceContext(stripe, invoice);
   if (!ctx.customerEmail) {
     return { ok: true, skipped: true, reason: 'no_customer_email' };
   }
 
   try {
-    await sendEmailJs(templateId, {
+    const sent = await sendSiteEmail('invoice-overdue', templateId, {
       ...ctx.baseParams,
       to_email: ctx.customerEmail,
       email_heading: 'Your Invoice Is Overdue',
@@ -311,10 +305,12 @@ async function handleInvoiceOverdue(stripe, invoice) {
       cta_label: 'Pay invoice now',
       cta_url: ctx.invoiceUrl || ctx.siteUrl,
       cta_subtext: 'Secure checkout · Stripe',
-    });
+      reply_to: 'info@cochranfilms.com',
+    }, { to: ctx.customerEmail, idempotencyKey: `overdue-${invoice.id}` });
+    if (sent && sent.skipped) return { ok: true, skipped: true, reason: sent.reason };
     return { ok: true, results: ['client_overdue'] };
   } catch (err) {
-    console.error('Overdue client EmailJS error:', err);
+    console.error('Overdue client email error:', err);
     return { ok: false, error: 'email_send_failed' };
   }
 }

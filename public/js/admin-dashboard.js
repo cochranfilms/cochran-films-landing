@@ -1404,6 +1404,35 @@
     }).then(finishAction);
   }
 
+  function pushEmailTemplates() {
+    var button = document.getElementById('push-email-templates');
+    var menu = document.getElementById('account-menu');
+    if (menu) menu.hidden = true;
+    button.disabled = true;
+    state.toastError = false;
+    state.toast = 'Pushing email templates to Resend…';
+    render();
+    fetch('/api/admin/email-templates', { method: 'POST', headers: { Accept: 'application/json' } })
+      .then(readJson)
+      .then(function (result) {
+        var data = result.data || {};
+        if (!result.ok && !data.results) throw new Error(data.error || 'Could not push the email templates.');
+        var failed = (data.results || []).filter(function (row) { return row.error; });
+        state.toastError = failed.length > 0;
+        state.toast = failed.length
+          ? data.ok + ' templates pushed, ' + failed.length + ' failed: ' + failed.map(function (row) { return row.key + ' (' + row.error + ')'; }).join('; ')
+          : 'All ' + data.ok + ' email templates are pushed and published in Resend.';
+      })
+      .catch(function (err) {
+        state.toastError = true;
+        state.toast = err.message;
+      })
+      .then(function () {
+        button.disabled = false;
+        render();
+      });
+  }
+
   function finishAction() {
     state.busyId = null;
     paintChrome();
@@ -1444,6 +1473,7 @@
       applyTheme(state.theme === 'dark' ? 'light' : 'dark');
     });
     document.getElementById('sign-out').addEventListener('click', signOut);
+    document.getElementById('push-email-templates').addEventListener('click', pushEmailTemplates);
     document.getElementById('account-button').addEventListener('click', function (event) {
       event.stopPropagation();
       var menu = document.getElementById('account-menu');

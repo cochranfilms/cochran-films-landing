@@ -1,4 +1,5 @@
 import { unsubscribeUrl } from './subscribers.js';
+import { sendEmail as sendSiteEmail } from '../../_lib/email/send.js';
 
 const site = 'https://www.cochranfilms.com';
 
@@ -89,31 +90,6 @@ export async function assertIssueLive(issue) {
   }
 }
 
-export async function sendEmail(templateId, templateParams) {
-  const serviceId = process.env.EMAILJS_SERVICE_ID;
-  const publicKey = process.env.EMAILJS_PUBLIC_KEY;
-  const privateKey = process.env.EMAILJS_PRIVATE_KEY;
-  if (!serviceId || !templateId || !publicKey) {
-    throw new Error('EmailJS is not configured for the journal.');
-  }
-  const body = {
-    service_id: serviceId,
-    template_id: templateId,
-    user_id: publicKey,
-    template_params: templateParams,
-  };
-  if (privateKey) body.accessToken = privateKey;
-  const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  if (!response.ok) {
-    const text = await response.text();
-    throw new Error(`EmailJS failed (${response.status}): ${text}`);
-  }
-}
-
 export function issueParamsFor(email, issue) {
   return {
     ...issue.params,
@@ -123,24 +99,30 @@ export function issueParamsFor(email, issue) {
 }
 
 export async function sendJournalIssue(email, issue) {
-  const templateId = process.env.EMAILJS_JOURNAL_TEMPLATE_ID;
-  if (!templateId) throw new Error('EMAILJS_JOURNAL_TEMPLATE_ID is not configured.');
-  await sendEmail(templateId, issueParamsFor(email, issue));
+  const params = issueParamsFor(email, issue);
+  const result = await sendSiteEmail('journal-issue', params, {
+    to: email,
+    legacyTemplateId: process.env.EMAILJS_JOURNAL_TEMPLATE_ID,
+    idempotencyKey: `journal-${issue.slug}-${String(email).trim().toLowerCase()}`,
+    headers: {
+      'List-Unsubscribe': `<${params.unsubscribe_url}>, <mailto:info@cochranfilms.com?subject=Unsubscribe>`,
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    },
+  });
+  if (result && result.skipped) throw new Error(`Journal letter not sent (${result.reason}).`);
 }
 
 export async function sendUnsubscribeReceipt(email) {
-  const templateId = process.env.EMAILJS_JOURNAL_UNSUBSCRIBE_TEMPLATE_ID;
-  if (!templateId) throw new Error('EMAILJS_JOURNAL_UNSUBSCRIBE_TEMPLATE_ID is not configured.');
   const when = new Date().toLocaleDateString('en-US', {
     month: 'long',
     day: 'numeric',
     year: 'numeric',
     timeZone: 'America/New_York',
   });
-  await sendEmail(templateId, {
+  await sendSiteEmail('journal-unsubscribed', {
     to_email: email,
     subscriber_email: email,
     unsubscribed_date: when,
     journal_url: 'https://www.cochranfilms.com/blog/',
-  });
+  }, { to: email, legacyTemplateId: process.env.EMAILJS_JOURNAL_UNSUBSCRIBE_TEMPLATE_ID });
 }

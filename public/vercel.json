@@ -41,6 +41,12 @@
     },
     "api/admin/roster-import.js": {
       "maxDuration": 60
+    },
+    "api/webhooks/resend.js": {
+      "maxDuration": 15
+    },
+    "api/admin/email-templates.js": {
+      "maxDuration": 60
     }
   },
   "redirects": [

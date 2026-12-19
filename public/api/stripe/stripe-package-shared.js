@@ -1,5 +1,8 @@
 const serviceCatalog = require('../../data/services-catalog.json');
 
+const { SERVICE_ROW } = require('../_lib/email/layout');
+const { sendEmail } = require('../_lib/email/send');
+
 const PACKAGE_SOURCE = 'cochran-films-landing-service-builder';
 
 const DEFAULT_ALLOWED_ORIGINS =
@@ -33,9 +36,10 @@ function escapeHtml(value) {
     .replace(/"/g, '&quot;');
 }
 
+/** The package line items as email table rows (the layout in _lib/email/layout.js). */
 function buildServicesHtml(services) {
   if (!Array.isArray(services) || services.length === 0) {
-    return '<tr><td colspan="3" style="padding:14px 16px;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Helvetica,Arial,sans-serif;font-size:14px;color:#424245;">No line items</td></tr>';
+    return `<tr><td colspan="2" style="${SERVICE_ROW.empty}">No line items</td></tr>`;
   }
   return services
     .map((service) => {
@@ -43,10 +47,13 @@ function buildServicesHtml(services) {
       const unitPrice = Number(service.price) || 0;
       const lineTotal = unitPrice * qty;
       const qtyLabel = qty > 1 ? ` &times; ${qty}` : '';
+      const detail = service.duration
+        ? `<p style="${SERVICE_ROW.detail}">${escapeHtml(service.duration)}</p>`
+        : '';
+      const amount = lineTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
       return `<tr>
-        <td width="42%" bgcolor="#ffffff" style="padding:14px 16px;border-bottom:1px solid rgba(0,0,0,0.14);background-color:#ffffff;color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;line-height:1.4;">${escapeHtml(service.name)}${qtyLabel}</td>
-        <td width="38%" bgcolor="#ffffff" style="padding:14px 12px;border-bottom:1px solid rgba(0,0,0,0.14);background-color:#ffffff;color:#424245;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.45;">${escapeHtml(service.duration || '')}</td>
-        <td width="20%" align="right" bgcolor="#ffffff" style="padding:14px 16px;border-bottom:1px solid rgba(0,0,0,0.14);background-color:#ffffff;color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;">$${lineTotal.toFixed(2)}</td>
+        <td valign="top" style="${SERVICE_ROW.cell}"><p style="${SERVICE_ROW.name}">${escapeHtml(service.name)}${qtyLabel}</p>${detail}</td>
+        <td valign="top" align="right" style="${SERVICE_ROW.amount}">${amount}</td>
       </tr>`;
     })
     .join('');
@@ -337,39 +344,13 @@ function validateServicesPayload(services) {
   return { ok: true, computedTotal, services: normalized };
 }
 
-async function sendEmailJs(templateId, templateParams) {
-  const serviceId = process.env.EMAILJS_SERVICE_ID;
-  const publicKey = process.env.EMAILJS_PUBLIC_KEY;
-  const privateKey = process.env.EMAILJS_PRIVATE_KEY;
-
-  if (!serviceId || !templateId || !publicKey) {
-    console.warn('EmailJS not fully configured — skipping send', { templateId });
-    return { skipped: true };
-  }
-
-  const body = {
-    service_id: serviceId,
-    template_id: templateId,
-    user_id: publicKey,
-    template_params: templateParams,
-  };
-
-  if (privateKey) {
-    body.accessToken = privateKey;
-  }
-
-  const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-
-  if (!response.ok) {
-    const text = await response.text();
-    throw new Error(`EmailJS failed (${response.status}): ${text}`);
-  }
-
-  return { ok: true };
+/**
+ * Sends one of the site's money emails through Resend (templates in _lib/email/templates.js),
+ * falling back to the old EmailJS template when Resend is not set up.
+ * Returns { skipped: true } instead of throwing when no email service is configured.
+ */
+function sendSiteEmail(templateKey, legacyTemplateId, templateParams, options = {}) {
+  return sendEmail(templateKey, templateParams, { legacyTemplateId, required: false, ...options });
 }
 
 function buildAdminMailto(customerName, customerEmail, invoiceNumber) {
@@ -456,7 +437,7 @@ module.exports = {
   parseBillingAnchorUnix,
   addMonthsUnix,
   validateServicesPayload,
-  sendEmailJs,
+  sendSiteEmail,
   buildAdminMailto,
   claimDedupeKey,
   releaseDedupeKey,
