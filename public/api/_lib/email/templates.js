@@ -9,7 +9,7 @@
  */
 const L = require('./layout');
 
-const { SITE, PHONE, PHONE_TEL, STUDIO_EMAIL } = L;
+const { SITE, PHONE, STUDIO_EMAIL } = L;
 const studioFooter = 'Sent to the studio by cochranfilms.com.';
 
 const NEXT_STEPS = [
@@ -77,7 +77,7 @@ T['contact-confirmation'] = {
       L.sectionTitle('Your message'),
       L.messageBlock('project_details_html'),
       L.button('See our work', `${SITE}/portfolio`),
-      L.smallNote(`Need us sooner? Call <a href="tel:${PHONE_TEL}" style="color:#1d1d1f;font-weight:700;text-decoration:underline;">${PHONE}</a> or simply reply to this email.`),
+      L.smallNote(`Need us sooner? Call <span style="color:#1d1d1f;font-weight:700;white-space:nowrap;">${PHONE}</span> or simply reply to this email.`),
     ].join('\n'),
   }),
 };

@@ -94,7 +94,7 @@ function preheader(text) {
  * `footerNote` explains why the person got it; the journal passes its unsubscribe line.
  */
 function emailDocument({ title, preheaderText, label, body, footerNote = '', footerLinks = '' }) {
-  const links = footerLinks || `<a href="${SITE}" style="color:${C.soft};text-decoration:underline;">cochranfilms.com</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="tel:${PHONE_TEL}" style="color:${C.soft};text-decoration:underline;white-space:nowrap;">${PHONE}</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="mailto:${STUDIO_EMAIL}" style="color:${C.soft};text-decoration:underline;">${STUDIO_EMAIL}</a>`;
+  const links = footerLinks || `<a href="${SITE}" style="color:${C.soft};text-decoration:underline;">cochranfilms.com</a>&nbsp;&nbsp;·&nbsp;&nbsp;<span style="color:${C.soft};white-space:nowrap;">${PHONE}</span>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="mailto:${STUDIO_EMAIL}" style="color:${C.soft};text-decoration:underline;">${STUDIO_EMAIL}</a>`;
   return `<!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 ${head(title)}
