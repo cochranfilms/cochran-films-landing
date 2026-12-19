@@ -140,6 +140,124 @@
       overlay.querySelector('.cf-notice-btn').focus();
     }
 
+    // Premium confirmation shown after a contact inquiry goes through
+    function showContactSuccess({ firstName = '', email = '', inquiryId = '', serviceLabel = '' } = {}) {
+      closePlatformNotice();
+      const existing = document.getElementById('cfContactSuccess');
+      if (existing) existing.remove();
+
+      const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      const overlay = document.createElement('div');
+      overlay.id = 'cfContactSuccess';
+      overlay.className = 'cf-success-overlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-labelledby', 'cfSuccessTitle');
+      overlay.setAttribute('aria-describedby', 'cfSuccessLede');
+      overlay.innerHTML = `
+        <div class="cf-success-sheet">
+          <div class="cf-success-hero">
+            <button type="button" class="cf-success-close" aria-label="Close">
+              <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </button>
+            <img class="cf-success-logo" src="/CF_Logo_White2025.png" alt="Cochran Films" width="94" height="22">
+            <div class="cf-success-mark" aria-hidden="true">
+              <svg viewBox="0 0 30 30" fill="none"><path d="M8 15.5l4.5 4.5L22 10.5" stroke="#0b0b0c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <p class="cf-success-kicker">Message received</p>
+            <h2 class="cf-success-title" id="cfSuccessTitle"></h2>
+            <p class="cf-success-lede" id="cfSuccessLede"></p>
+          </div>
+          <div class="cf-success-body">
+            <div class="cf-success-meta" data-meta>
+              <span data-meta-label></span>
+              <span data-meta-value></span>
+            </div>
+            <p class="cf-success-steps-label">What happens next</p>
+            <ol class="cf-success-steps">
+              <li>
+                <span class="cf-success-step-num">1</span>
+                <div>
+                  <p class="cf-success-step-title">We review your project</p>
+                  <p class="cf-success-step-text">Your goals and timeline go straight to our production team.</p>
+                </div>
+              </li>
+              <li>
+                <span class="cf-success-step-num">2</span>
+                <div>
+                  <p class="cf-success-step-title">A producer replies personally</p>
+                  <p class="cf-success-step-text">Expect a response within 24 hours with ideas and availability.</p>
+                </div>
+              </li>
+              <li>
+                <span class="cf-success-step-num">3</span>
+                <div>
+                  <p class="cf-success-step-title">We plan your project</p>
+                  <p class="cf-success-step-text">A short call to lock in scope, dates, and next steps.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+          <div class="cf-success-actions">
+            <button type="button" class="cf-success-btn cf-success-btn--primary" data-done>Done</button>
+            <a class="cf-success-btn cf-success-btn--ghost" href="/portfolio">See our work ${arrow}</a>
+          </div>
+          <p class="cf-success-foot">Need us sooner? Call <a href="tel:+14704202169">(470) 420-2169</a></p>
+        </div>
+      `;
+
+      // User-supplied values go in as text, never HTML
+      const name = String(firstName || '').trim();
+      overlay.querySelector('#cfSuccessTitle').textContent = name ? `Thank you, ${name}.` : 'Thank you.';
+      const lede = overlay.querySelector('#cfSuccessLede');
+      if (email) {
+        lede.append('A confirmation is on its way to ');
+        const strong = document.createElement('strong');
+        strong.textContent = email;
+        lede.append(strong, '.');
+      } else {
+        lede.textContent = 'A confirmation is on its way to your inbox.';
+      }
+      const meta = overlay.querySelector('[data-meta]');
+      if (inquiryId) {
+        meta.querySelector('[data-meta-label]').textContent = serviceLabel ? `${serviceLabel} inquiry` : 'Inquiry reference';
+        meta.querySelector('[data-meta-value]').textContent = inquiryId;
+      } else {
+        meta.remove();
+      }
+
+      const previousFocus = document.activeElement;
+      document.body.appendChild(overlay);
+      document.body.style.overflow = 'hidden';
+
+      const onKeydown = (e) => {
+        if (e.key === 'Escape') dismiss();
+        if (e.key === 'Tab') {
+          const focusable = overlay.querySelectorAll('button, a[href]');
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+      };
+      function dismiss() {
+        document.removeEventListener('keydown', onKeydown);
+        overlay.classList.add('is-closing');
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        setTimeout(() => {
+          overlay.remove();
+          document.body.style.overflow = '';
+          if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus({ preventScroll: true });
+        }, reduce ? 0 : 190);
+      }
+
+      overlay.querySelector('[data-done]').addEventListener('click', dismiss);
+      overlay.querySelector('.cf-success-close').addEventListener('click', dismiss);
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) dismiss(); });
+      document.addEventListener('keydown', onKeydown);
+      overlay.querySelector('[data-done]').focus({ preventScroll: true });
+    }
+
     // Contact form — EmailJS via server API
     const bookingForm = document.getElementById('bookingForm');
     if (bookingForm) {
@@ -243,18 +361,11 @@
           throw new Error(result.error || 'Unable to send message. Please try again.');
         }
 
-        showPlatformNotice({
-          title: 'Message Sent!',
-          subtitle: 'Thank you for reaching out. Check your inbox for a confirmation — we\'ll respond within 24 hours.',
-          items: [
-            'We\'ll reply to the email address you provided',
-            'Average response time: within 24 hours',
-            'Questions? Call us at (470) 420-2169'
-          ],
-          buttonText: 'Perfect, Thanks!',
-          iconClass: 'fa-solid fa-paper-plane',
-          variant: 'success'
-        });
+        const serviceSelect = form.querySelector('[name="service"]');
+        const serviceLabel = serviceSelect && serviceSelect.selectedIndex > 0
+          ? serviceSelect.options[serviceSelect.selectedIndex].text.trim()
+          : '';
+        showContactSuccess({ firstName, email, inquiryId: result.inquiryId, serviceLabel });
         form.reset();
         setFormLoadedAt();
         console.log('Contact inquiry sent:', result.inquiryId);

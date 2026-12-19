@@ -17558,3 +17558,383 @@ body.resume-page .mobile-menu-toggle {
 .svc-tile-price-link:hover {
   gap: 12px;
 }
+
+/* ------------------------------------------------------------------
+   Notice titles: the light theme left them as white-on-white text.
+   ------------------------------------------------------------------ */
+.cf-notice-head h2 {
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: var(--text-primary) !important;
+  letter-spacing: -0.02em;
+}
+
+/* ------------------------------------------------------------------
+   Contact success card
+   ------------------------------------------------------------------ */
+.cf-success-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100003;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(8, 8, 10, 0.62);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  backdrop-filter: blur(14px) saturate(120%);
+  animation: cfSuccessFade 260ms ease-out both;
+}
+
+.cf-success-sheet {
+  position: relative;
+  width: min(100%, 480px);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 40px 100px -20px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(0, 0, 0, 0.06);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  color: #1d1d1f;
+  animation: cfSuccessRise 520ms cubic-bezier(.16, 1, .3, 1) both;
+}
+
+/* Dark "screening room" header */
+.cf-success-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 26px 32px 34px;
+  text-align: center;
+  color: #fff;
+  background:
+    radial-gradient(120% 90% at 50% 115%, rgba(255, 178, 0, 0.30) 0%, rgba(255, 178, 0, 0) 60%),
+    radial-gradient(60% 60% at 50% 0%, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 70%),
+    #0b0b0c;
+  border-radius: 24px 24px 0 0;
+}
+
+.cf-success-hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 178, 0, 0), rgba(255, 178, 0, 0.75), rgba(255, 178, 0, 0));
+}
+
+.cf-success-logo {
+  display: block;
+  height: 22px;
+  width: auto;
+  margin: 0 auto 26px;
+  opacity: 0.92;
+}
+
+.cf-success-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.78);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.cf-success-close:hover,
+.cf-success-close:focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border-color: rgba(255, 178, 0, 0.6);
+  outline: none;
+}
+
+.cf-success-close svg {
+  width: 14px;
+  height: 14px;
+}
+
+.cf-success-mark {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 35%, #ffc93d, #ffb200 60%, #e09a00);
+  box-shadow: 0 0 0 8px rgba(255, 178, 0, 0.12), 0 12px 34px rgba(255, 178, 0, 0.35);
+  animation: cfSuccessPop 560ms cubic-bezier(.34, 1.56, .64, 1) 140ms both;
+}
+
+.cf-success-mark svg {
+  width: 30px;
+  height: 30px;
+}
+
+.cf-success-mark path {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+  animation: cfSuccessDraw 420ms ease-out 480ms forwards;
+}
+
+.cf-success-kicker {
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #ffb200 !important;
+}
+
+.cf-success-title {
+  margin: 0 0 10px;
+  font-size: clamp(26px, 5vw, 32px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  background: none !important;
+}
+
+.cf-success-lede {
+  margin: 0 auto;
+  max-width: 340px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.72) !important;
+}
+
+.cf-success-lede strong {
+  color: #fff !important;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Body */
+.cf-success-body {
+  padding: 26px 32px 8px;
+}
+
+.cf-success-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 24px;
+  border-radius: 12px;
+  background: #f5f5f7;
+  font-size: 12px;
+  color: #6e6e73;
+}
+
+.cf-success-meta span:last-child {
+  font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1d1d1f;
+  letter-spacing: 0.02em;
+}
+
+.cf-success-steps-label {
+  margin: 0 0 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #8a5a00;
+}
+
+.cf-success-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cf-success-steps li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 14px;
+  padding-bottom: 18px;
+  opacity: 0;
+  animation: cfSuccessStep 420ms ease-out both;
+}
+
+.cf-success-steps li:nth-child(1) { animation-delay: 520ms; }
+.cf-success-steps li:nth-child(2) { animation-delay: 620ms; }
+.cf-success-steps li:nth-child(3) { animation-delay: 720ms; padding-bottom: 4px; }
+
+.cf-success-steps li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 13.5px;
+  top: 30px;
+  bottom: 4px;
+  width: 1px;
+  background: linear-gradient(#e5e5ea, #e5e5ea 60%, rgba(229, 229, 234, 0));
+}
+
+.cf-success-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1d1d1f;
+  background: #fff;
+  border: 1px solid #d2d2d7;
+}
+
+.cf-success-steps li:first-child .cf-success-step-num {
+  background: #1d1d1f;
+  border-color: #1d1d1f;
+  color: #ffb200 !important;
+}
+
+.cf-success-step-title {
+  margin: 3px 0 2px;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: #1d1d1f;
+}
+
+.cf-success-step-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #6e6e73;
+}
+
+/* Actions */
+.cf-success-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 22px 32px 0;
+}
+
+.cf-success-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.cf-success-btn--primary {
+  border: 0;
+  color: #fff;
+  background: #1d1d1f;
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.45);
+}
+
+.cf-success-btn--primary:hover,
+.cf-success-btn--primary:focus-visible {
+  background: #000;
+  transform: translateY(-1px);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 178, 0, 0.45), 0 10px 24px -8px rgba(0, 0, 0, 0.5);
+}
+
+.cf-success-btn--ghost {
+  border: 1px solid #d2d2d7;
+  color: #1d1d1f;
+  background: #fff;
+}
+
+.cf-success-btn--ghost:hover,
+.cf-success-btn--ghost:focus-visible {
+  border-color: #1d1d1f;
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.cf-success-btn svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 160ms ease;
+}
+
+.cf-success-btn--ghost:hover svg {
+  transform: translateX(2px);
+}
+
+.cf-success-foot {
+  margin: 0;
+  padding: 18px 32px 26px;
+  text-align: center;
+  font-size: 13px;
+  color: #6e6e73;
+}
+
+.cf-success-foot a {
+  color: #1d1d1f;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 178, 0, 0.8);
+}
+
+.cf-success-foot a:hover {
+  color: #8a5a00;
+}
+
+.cf-success-overlay.is-closing {
+  animation: cfSuccessFade 200ms ease-in reverse both;
+}
+
+.cf-success-overlay.is-closing .cf-success-sheet {
+  animation: cfSuccessRise 200ms ease-in reverse both;
+}
+
+@keyframes cfSuccessFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cfSuccessRise { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes cfSuccessPop { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+@keyframes cfSuccessDraw { to { stroke-dashoffset: 0; } }
+@keyframes cfSuccessStep { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 520px) {
+  .cf-success-overlay { align-items: flex-end; padding: 0; }
+  .cf-success-sheet { width: 100%; max-height: 94vh; border-radius: 24px 24px 0 0; }
+  .cf-success-hero { padding: 20px 22px 24px; }
+  .cf-success-logo { margin-bottom: 18px; }
+  .cf-success-mark { width: 56px; height: 56px; margin-bottom: 16px; }
+  .cf-success-mark svg { width: 26px; height: 26px; }
+  .cf-success-title { font-size: 26px; }
+  .cf-success-lede { font-size: 14px; }
+  .cf-success-body { padding: 18px 22px 4px; }
+  .cf-success-meta { margin-bottom: 18px; flex-wrap: wrap; }
+  .cf-success-steps li { padding-bottom: 14px; }
+  .cf-success-step-text { font-size: 13px; }
+  .cf-success-actions { grid-template-columns: 1fr; padding: 18px 22px 0; }
+  .cf-success-foot { padding: 16px 22px calc(22px + env(safe-area-inset-bottom)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-success-overlay,
+  .cf-success-sheet,
+  .cf-success-mark,
+  .cf-success-steps li { animation: none !important; opacity: 1 !important; transform: none !important; }
+  .cf-success-mark path { animation: none !important; stroke-dashoffset: 0 !important; }
+}
