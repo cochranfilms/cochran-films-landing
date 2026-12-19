@@ -2,6 +2,7 @@ import { appendInquiry } from '../admin/lib/store.js';
 import { greetingName, mixerBlockHtml, rosterDetailsHtml } from '../admin/lib/roster.js';
 import { latestIssue, sendJournalIssue } from '../journal/lib/issue.js';
 import { markSent, upsertSubscriber, wasSent } from '../journal/lib/subscribers.js';
+import { isThrowawayEmail, THROWAWAY_EMAIL_MESSAGE } from '../_lib/throwaway-email.js';
 
 const SERVICE_LABELS = {
   'video-production': 'Video Production',
@@ -304,6 +305,11 @@ export default async function handler(req, res) {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email.trim())) {
       return res.status(400).json({ error: 'Please enter a valid email address.' });
+    }
+
+    if (isThrowawayEmail(email)) {
+      logSpam('throwaway-email', { email: email.trim(), customerName });
+      return res.status(400).json({ error: THROWAWAY_EMAIL_MESSAGE });
     }
 
     if (isJournal) {

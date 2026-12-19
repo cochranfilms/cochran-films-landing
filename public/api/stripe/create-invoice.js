@@ -22,6 +22,7 @@ const {
   setCors,
   validateServicesPayload,
 } = require('./stripe-package-shared');
+const { isThrowawayEmail, THROWAWAY_EMAIL_MESSAGE } = require('../_lib/throwaway-email');
 
 const DEFAULT_DAYS_UNTIL_DUE = 30;
 
@@ -467,6 +468,11 @@ export default async function handler(req, res) {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(customer.email)) {
       return res.status(400).json({ error: 'A valid email address is required.' });
+    }
+
+    if (isThrowawayEmail(customer.email)) {
+      console.warn('[invoice-spam] throwaway-email', { email: String(customer.email).trim() });
+      return res.status(400).json({ error: THROWAWAY_EMAIL_MESSAGE });
     }
 
     const validation = validateServicesPayload(services);
