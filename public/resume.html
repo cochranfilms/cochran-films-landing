@@ -28,8 +28,8 @@
   <link rel="apple-touch-icon" href="/C_Logo.png">
   <!-- cf:head -->
   <link rel="preload" href="/assets/fonts/poppins-800.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/cf-chrome.css?v=8d05f570">
-  <link rel="stylesheet" href="/css/cf.css?v=65dd5cba">
+  <link rel="stylesheet" href="/css/cf-chrome.css?v=f34574b1">
+  <link rel="stylesheet" href="/css/cf.css?v=bcb60836">
   <script type="module" src="/js/cf.js?v=95560cd4"></script>
 <!-- /cf:head -->
   <style>
@@ -57,12 +57,15 @@
     .cx-cards--two, .cx-skills, .cx-built { grid-template-columns: minmax(0, 1fr); }
     .cx-me .cx-cue { left: -14px; bottom: -26px; width: 170px; height: 184px; }
   }
+  @page { margin: 14mm; }
   @media print {
+    html, body { background: #fff !important; }
+    .cx-hero h1 small, .cx-hero h1 em, .cx-hero__lead { color: #000 !important; }
     .cx-head, .cx-menu, .cx-foot, .cx-guide, .cx-close, .cx-logos, .cx-skip, .cx-go, .cx-cue, .cx-card__mark, #portfolio-highlights, #real-estate-content, .cx-built .cx-web { display: none !important; }
     .cx-page, .cx-page * { color: #000 !important; background: none !important; box-shadow: none !important; }
     .cx-sec, .cx-hero { min-height: 0; padding: 14px 0 !important; }
     .cx-hero__in { display: block; } .cx-me { display: none; } .cx-hero h1 { font-size: 30px; }
-    .cx-title { font-size: 21px; } .cx-jobs-list > li { grid-template-columns: 150px 1fr; padding: 11px 0; break-inside: avoid; }
+    .cx-hero h1 small { display: none !important; } .cx-title { font-size: 21px; } h2 { break-after: avoid; text-align: left !important; } h2 + p { text-align: left !important; margin-inline: 0 !important; } .cx-jobs-list > li { grid-template-columns: 150px 1fr; padding: 11px 0; break-inside: avoid; }
     .cx-chips { gap: 2px 14px; } .cx-chips li { padding: 0; } .cx-page { font-size: 13px; }
   }
   </style>

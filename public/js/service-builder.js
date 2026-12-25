@@ -537,7 +537,6 @@
         const emptyEl = document.getElementById('catalogSearchEmpty');
 
         let visibleCount = 0;
-        const visibleCategories = new Set();
         searchUsesOwnText = isSearchActive && [...serviceNodes].some((item) => serviceMatchesSearch(item, true));
 
         serviceNodes.forEach((item) => {
@@ -550,14 +549,20 @@
           item.classList.toggle('hidden', !shouldShow);
           if (shouldShow) {
             visibleCount += 1;
-            visibleCategories.add(itemCategory);
           }
         });
 
         sectionHeaders.forEach((header) => {
           const headerCategory = header.dataset.category;
+          // While searching, a heading stays only if something under it matched.
+          let node = header.nextElementSibling;
+          let hasMatch = false;
+          while (node && !node.classList.contains('service-section-header')) {
+            if (node.classList.contains('service-item') && !node.classList.contains('hidden')) { hasMatch = true; break; }
+            node = node.nextElementSibling;
+          }
           const shouldShow = isSearchActive
-            ? visibleCategories.has(headerCategory)
+            ? hasMatch
             : effectiveCategory === 'all' || headerCategory === effectiveCategory;
           header.style.display = shouldShow ? '' : 'none';
           header.classList.toggle('hidden', !shouldShow);

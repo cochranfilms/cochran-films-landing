@@ -346,6 +346,8 @@ a.cx-tile:hover .cx-tile__go .cx-icon { transform: translateX(5px); }
   .cx-hero--page .cx-lens-wrap { max-width: 460px; }
   .cx-hero--page { min-height: 0; }
   .cx-tile, .cx-tile--wide { grid-column: span 3; }
+  .cx-tile:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 300px; }
+  .cx-tile--gold:last-child:nth-child(odd) .cx-cue { width: 46%; right: 4%; }
   .cx-cards, .cx-cards--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cx-host, .cx-host--right { grid-template-columns: 260px minmax(0, 1fr); gap: 20px 30px; }
   .cx-host--right { grid-template-columns: minmax(0, 1fr) 260px; }

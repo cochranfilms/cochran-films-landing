@@ -184,6 +184,16 @@
     }
   }
 
+  // The jobs make the page taller. If you came in on a link to a spot below them, go back to that spot.
+  var touched = false;
+  ["wheel", "touchstart", "keydown", "pointerdown"].forEach(function (name) {
+    window.addEventListener(name, function () { touched = true; }, { once: true, passive: true });
+  });
+  function backToSpot() {
+    var spot = !touched && location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (spot) spot.scrollIntoView({ block: "start", behavior: "instant" });
+  }
+
   function initOpportunities() {
     var root = document.querySelector("[data-opportunities]");
     if (!root) return;
@@ -193,6 +203,7 @@
 
     function show(body) {
       paintOpportunities(list, status, body && Array.isArray(body.jobs) ? body.jobs : []);
+      backToSpot();
     }
 
     fetch("/api/opportunities/preview", { headers: { Accept: "application/json" } })
