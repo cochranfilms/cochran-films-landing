@@ -14,11 +14,11 @@ import { FAST, KEYS, POSES, flat, pose, unflat } from './poses.js';
 
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 const FRAMES = {
-  full: { y: 2.46, d: 18, x: 0.12 },
-  roomy: { y: 2.62, d: 20.6, x: 0.1 },
-  guide: { y: 2.72, d: 15.4, x: 0.24 },
-  bust: { y: 3.0, d: 13.4, x: 0.3 },
-  face: { y: 2.72, d: 8.6, x: 0.1 },
+  full: { y: 2.54, d: 18.7, x: 0.12 },
+  roomy: { y: 2.7, d: 21.3, x: 0.1 },
+  guide: { y: 2.86, d: 15.6, x: 0.24 },
+  bust: { y: 3.16, d: 13.4, x: 0.3 },
+  face: { y: 2.88, d: 8.6, x: 0.1 },
 };
 
 let world = null;
@@ -251,9 +251,9 @@ export class Stage {
       const f = Math.min(1, this.enterT / 0.95);
       const wait = Number(this.el.dataset.cueDelay || 0);
       const g = Math.max(0, Math.min(1, (this.enterT - wait) / 0.8));
-      if (how === 'drop') { s.y += (1 - g) * (1 - g) * 7; if (g >= 1) { this.squash = 0.34; this.entered = true; } }
-      else if (how === 'rise') { const o = 1 - Math.pow(1 - g, 3); s.y -= (1 - o) * 5.2; if (g >= 1) { this.entered = true; } }
-      else if (how === 'pop') { const o = 1 - Math.pow(1 - g, 3); this.grow = 0.2 + 0.8 * o; s.y += Math.sin(g * Math.PI) * 0.9; this.spinIn = (1 - o) * -2.6; if (g >= 1) { this.entered = true; this.squash = 0.26; this.grow = 1; this.spinIn = 0; } }
+      if (how === 'drop') { this.air = (1 - g * g) * 7; if (g >= 1) { this.squash = 0.34; this.entered = true; } }
+      else if (how === 'rise') { const o = 1 - Math.pow(1 - g, 3); this.air = (o - 1) * 5.2; if (g >= 1) { this.entered = true; } }
+      else if (how === 'pop') { const o = 1 - Math.pow(1 - g, 3); this.grow = 0.2 + 0.8 * o; this.air = Math.sin(g * Math.PI) * 0.9; this.spinIn = (1 - o) * -2.6; if (g >= 1) { this.entered = true; this.squash = 0.26; this.grow = 1; this.spinIn = 0; } }
       else if (f >= 1) this.entered = true;
     }
     // Turned by hand, then settles back
@@ -273,7 +273,7 @@ export class Stage {
     const H = Math.round(this.h * dpr);
     if (world.w < W || world.h < H) { world.w = Math.max(world.w, W); world.h = Math.max(world.h, H); renderer.setSize(world.w, world.h, false); }
     if (this.canvas.width !== W || this.canvas.height !== H) { this.canvas.width = W; this.canvas.height = H; }
-    rig.apply(s, { reel: this.reel, slate: this.slate, shadow: this.shadow });
+    rig.apply(s, { reel: this.reel, slate: this.slate, shadow: this.shadow, air: this.entered ? 0 : this.air });
     rig.scene.scale.setScalar(this.grow || 1);
     const f = this.frame;
     const aspect = W / H;

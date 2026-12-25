@@ -1,13 +1,17 @@
 /** Every shape Cue is made of. Units: Cue stands about 4.6 tall with the floor at y = 0. */
 import {
-  BufferAttribute, BufferGeometry, CanvasTexture, CapsuleGeometry, CircleGeometry, CylinderGeometry, ExtrudeGeometry,
+  BufferAttribute, BufferGeometry, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, CircleGeometry, CylinderGeometry, ExtrudeGeometry,
   Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, Path, RepeatWrapping, RingGeometry, Shape,
-  SphereGeometry, SRGBColorSpace, TorusGeometry, Vector2, Vector3,
+  SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { LOGO_H, LOGO_PATH, LOGO_W } from './logo.js';
 
 export const GOLD = '#ffb200';
+
+/** Shades a shape as one smooth piece, and keeps an edge only where two faces turn more than `turn` radians. */
+const smooth = (geo, turn = 1) => toCreasedNormals(geo, turn);
 
 /* ——— Materials ——— */
 function grain() {
@@ -37,11 +41,11 @@ function grain() {
 
 export function materials() {
   const bump = grain();
-  const clay = (color, extra) => new MeshPhysicalMaterial({ color, roughness: 0.56, metalness: 0, clearcoat: 0.22, clearcoatRoughness: 0.55, bumpMap: bump, bumpScale: 0.55, ...extra });
+  const clay = (color, extra) => new MeshPhysicalMaterial({ color, roughness: 0.66, metalness: 0, clearcoat: 0.12, clearcoatRoughness: 0.6, sheen: 0.35, sheenRoughness: 0.6, sheenColor: '#7d7a7c', bumpMap: bump, bumpScale: 0.6, ...extra });
   return {
-    body: clay('#2e2c30'),
-    dark: clay('#201f22', { roughness: 0.62 }),
-    joint: clay('#29272b'),
+    body: clay('#343135'),
+    dark: clay('#262428', { roughness: 0.7 }),
+    joint: clay('#302d31'),
     gold: clay(GOLD, { roughness: 0.4, clearcoat: 0.5, clearcoatRoughness: 0.3, bumpScale: 0.25 }),
     blade: new MeshPhysicalMaterial({ color: '#ffb60a', emissive: '#ff9d00', emissiveIntensity: 0.2, roughness: 0.34, metalness: 0.1, clearcoat: 0.6, clearcoatRoughness: 0.25, flatShading: true, side: 2 }),
     bezel: new MeshPhysicalMaterial({ color: '#0c0b0d', roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.12 }),
@@ -98,9 +102,10 @@ export function reel(mats, r, depth, holes = 5) {
     h.absarc(Math.cos(a) * r * 0.56, Math.sin(a) * r * 0.56, r * 0.18, 0, Math.PI * 2, true);
     disc.holes.push(h);
   }
-  const geo = new ExtrudeGeometry(disc, { depth: 0.1, bevelEnabled: true, bevelSize: 0.07, bevelThickness: 0.07, bevelSegments: 5, curveSegments: 40 });
-  mesh(geo, mats.body, g, [0, 0, depth / 2 - 0.12]);
-  mesh(geo, mats.body, g, [0, 0, -depth / 2 + 0.02]);
+  const geo = new ExtrudeGeometry(disc, { depth: 0.1, bevelEnabled: true, bevelSize: 0.07, bevelThickness: 0.07, bevelSegments: 6, curveSegments: 72 });
+  const plate = smooth(geo, 0.9);
+  mesh(plate, mats.body, g, [0, 0, depth / 2 - 0.12]);
+  mesh(plate, mats.body, g, [0, 0, -depth / 2 + 0.02]);
   // The film itself, wound between the two plates. Gold shows through the holes.
   mesh(new CylinderGeometry(r * 0.86, r * 0.86, depth - 0.2, 56), mats.gold, g, null, [Math.PI / 2, 0, 0]);
   mesh(new CylinderGeometry(r * 0.17, r * 0.19, 0.12, 32), mats.gold, g, [0, 0, depth / 2 + 0.07], [Math.PI / 2, 0, 0]);
@@ -215,7 +220,7 @@ export function eye(mats) {
   const makeLid = () => {
     const h = new Group();
     mesh(half, mats.body, h);
-    const rim = mesh(new TorusGeometry(0.76, 0.062, 14, 48, Math.PI), mats.body, h, null, [Math.PI / 2, 0, 0]);
+    const rim = mesh(new TorusGeometry(0.765, 0.085, 18, 64, Math.PI), mats.body, h, null, [Math.PI / 2, 0, 0]);
     rim.scale.z = 1.5;
     lidGroup.add(h);
     return h;
@@ -233,11 +238,11 @@ export function hose(mats, count, r, len) {
     const f = i / 10;
     const y = -half + f * len;
     const edge = Math.min(f, 1 - f) * 2;
-    pts.push(new Vector2(r * (0.8 + 0.2 * Math.sqrt(Math.min(1, edge * 2.4))), y));
+    pts.push(new Vector2(r * (0.88 + 0.12 * Math.sqrt(Math.min(1, edge * 2.6))), y));
   }
   pts.unshift(new Vector2(0, -half));
   pts.push(new Vector2(0, half));
-  const geo = new LatheGeometry(pts, 24);
+  const geo = new LatheGeometry(pts, 32);
   const g = new Group();
   for (let i = 0; i < count; i += 1) mesh(geo, mats.joint, g);
   return g;
@@ -247,7 +252,7 @@ export function hose(mats, count, r, len) {
 export function hand(mats, mirror) {
   const g = new Group();
   const inner = new Group();
-  if (mirror) inner.scale.x = -1;
+  inner.scale.set(mirror ? -1.13 : 1.13, 1.13, 1.13);
   g.add(inner);
   const cuff = mesh(new TorusGeometry(0.17, 0.085, 14, 28), mats.body, inner, [0, 0.02, 0], [Math.PI / 2, 0, 0]);
   cuff.scale.z = 1.2;
@@ -336,15 +341,15 @@ export function shoe(mats) {
     const pts = [];
     for (let i = 0; i <= 40; i += 1) { const u = i / 40; pts.push(new Vector2(footWidth(u) * grow, (u - 0.32) * L * (1 + (grow - 1) * 0.5))); }
     for (let i = 40; i >= 0; i -= 1) { const u = i / 40; pts.push(new Vector2(-footWidth(u) * grow, (u - 0.32) * L * (1 + (grow - 1) * 0.5))); }
-    const geo = new ExtrudeGeometry(new Shape(pts), { depth: y1 - y0 - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 4, curveSegments: 8 });
+    const geo = new ExtrudeGeometry(new Shape(pts), { depth: y1 - y0 - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 5, curveSegments: 8 });
     geo.rotateX(Math.PI / 2);
-    mesh(geo, mat, g, [0, y1 - bevel, 0]);
+    mesh(smooth(geo, 0.9), mat, g, [0, y1 - bevel, 0]);
   };
-  slab(1.0, 0, 0.09, mats.gold, 0.03);
-  slab(1.04, 0.07, 0.2, mats.white, 0.04);
+  slab(1.0, 0, 0.1, mats.gold, 0.035);
+  slab(1.05, 0.08, 0.24, mats.white, 0.05);
   // Upper
-  const U = 56;
-  const V = 36;
+  const U = 72;
+  const V = 44;
   const pos = [];
   const uv = [];
   const idx = [];
@@ -371,14 +376,30 @@ export function shoe(mats) {
   upper.color.set('#ffffff');
   upper.side = 2;
   mesh(geo, upper, g);
-  // Collar, tongue and three fat laces
-  const collar = mesh(new TorusGeometry(0.19, 0.06, 14, 32), mats.dark, g, [0, 0.62, -0.13], [Math.PI / 2 - 0.12, 0, 0]);
-  collar.scale.set(0.98, 1.12, 1);
-  mesh(new CylinderGeometry(0.18, 0.2, 0.2, 28), mats.dark, g, [0, 0.55, -0.13]);
-  const lace = new CapsuleGeometry(0.034, 0.25, 6, 14);
-  [[0.49, 0.6], [0.58, 0.53], [0.67, 0.46]].forEach(([u], i) => {
-    mesh(lace, mats.white, g, [0, 0.185 + footHeight(u) + 0.005, (u - 0.32) * L], [0, 0.12 * (i % 2 ? 1 : -1), Math.PI / 2]);
-  });
+  // A point on the shoe: u from heel to toe, turn from one side (0) over the top to the other (1)
+  const on = (u, turn, out) => {
+    const an = turn * Math.PI;
+    const co = Math.cos(an);
+    const si = Math.sin(an);
+    const w = footWidth(u) * 0.96 + out;
+    return new Vector3(Math.sign(co) * Math.pow(Math.abs(co), 0.72) * w * (1 - 0.16 * si), 0.17 + Math.pow(si, 0.78) * footHeight(u) + out, (u - 0.32) * L * 0.985);
+  };
+  const strap = (u, from, r, mat, out, sweep = 0) => {
+    const pts = [];
+    for (let i = 0; i <= 12; i += 1) { const k = i / 12; pts.push(on(u + sweep * Math.pow(Math.abs(k * 2 - 1), 2), from + (1 - from * 2) * k, out)); }
+    const curve = new CatmullRomCurve3(pts);
+    mesh(new TubeGeometry(curve, 28, r, 12), mat, g);
+    [pts[0], pts[12]].forEach((q) => mesh(new SphereGeometry(r, 14, 10), mat, g, [q.x, q.y, q.z]));
+  };
+  // Padded collar, sock, tongue, three fat laces and the toe cap's raised edge
+  const collar = mesh(new TorusGeometry(0.2, 0.08, 18, 40), mats.white, g, [0, 0.53, -0.13], [Math.PI / 2 - 0.2, 0, 0]);
+  collar.scale.set(0.98, 1.16, 1.15);
+  const sock = mesh(new TorusGeometry(0.175, 0.085, 16, 36), mats.dark, g, [0, 0.65, -0.13], [Math.PI / 2 - 0.08, 0, 0]);
+  sock.scale.set(1, 1.08, 1);
+  mesh(new CylinderGeometry(0.19, 0.2, 0.22, 28), mats.dark, g, [0, 0.55, -0.13]);
+  mesh(new RoundedBoxGeometry(0.2, 0.2, 0.1, 6, 0.05), mats.white, g, [0, 0.6, 0.135], [-0.5, 0, 0]);
+  [0.5, 0.6, 0.7].forEach((u) => strap(u, 0.24, 0.041, mats.white, 0.018, -0.02));
+  strap(0.8, 0.06, 0.016, mats.white, 0.004, -0.09);
   return g;
 }
 
@@ -481,7 +502,7 @@ export function slateTexture({ title = 'COCHRAN FILMS', scene = '1', take = '1' 
 /* ——— Camera body ——— */
 export function cameraBody(mats) {
   const g = new Group();
-  const box = new RoundedBoxGeometry(2.36, 1.98, 1.72, 10, 0.36);
+  const box = new RoundedBoxGeometry(2.36, 2.02, 1.74, 14, 0.42);
   // A little puff, so no face is dead flat.
   const p = box.attributes.position;
   const v = new Vector3();
@@ -494,16 +515,15 @@ export function cameraBody(mats) {
     v.y += Math.sign(v.y) * 0.05 * Math.max(0, (1 - x * x) * (1 - z * z)) * (Math.abs(y) > 0.98 ? 1 : 0);
     p.setXYZ(i, v.x, v.y, v.z);
   }
-  box.computeVertexNormals();
-  mesh(box, mats.body, g);
+  mesh(smooth(box, 2), mats.body, g);
   // Hips
   mesh(new RoundedBoxGeometry(1.7, 0.34, 1.16, 6, 0.14), mats.dark, g, [0, -1.02, 0]);
   // Panel on the side: record button, logo, slot
   mesh(new RoundedBoxGeometry(0.08, 1.32, 1.12, 4, 0.035), mats.dark, g, [-1.185, 0, 0]);
-  const btn = mesh(new CylinderGeometry(0.1, 0.11, 0.13, 32), mats.gold, g, [-1.255, 0.46, 0.34], [0, 0, Math.PI / 2]);
-  mesh(new TorusGeometry(0.125, 0.026, 12, 32), mats.bezel, g, [-1.235, 0.46, 0.34], [0, Math.PI / 2, 0]);
-  const mark = logo(mats, 0.86);
-  mark.position.set(-1.225, -0.16, 0);
+  const btn = mesh(new CylinderGeometry(0.1, 0.11, 0.13, 32), mats.gold, g, [-1.255, 0.5, 0.34], [0, 0, Math.PI / 2]);
+  mesh(new TorusGeometry(0.125, 0.026, 12, 32), mats.bezel, g, [-1.235, 0.5, 0.34], [0, Math.PI / 2, 0]);
+  const mark = logo(mats, 0.78);
+  mark.position.set(-1.225, -0.07, 0.02);
   mark.rotation.y = -Math.PI / 2;
   g.add(mark);
   // Battery at the back
@@ -516,8 +536,7 @@ export function cameraBody(mats) {
     const k = 0.52 + 0.56 * f;
     hp.setXYZ(i, hp.getX(i), hp.getY(i) * k, hp.getZ(i) * k);
   }
-  horn.computeVertexNormals();
-  mesh(horn, mats.body, g, [1.66, 0.12, -0.2]);
+  mesh(smooth(horn, 1.1), mats.body, g, [1.66, 0.12, -0.2]);
   mesh(new RoundedBoxGeometry(0.05, 1.36, 1.16, 3, 0.02), mats.pupil, g, [2.075, 0.12, -0.2]);
   mesh(new RoundedBoxGeometry(0.2, 0.86, 0.78, 4, 0.07), mats.dark, g, [1.22, 0.12, -0.2]);
   return { group: g, btn };

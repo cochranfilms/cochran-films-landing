@@ -2,7 +2,9 @@
 import { Group, MathUtils, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, CanvasTexture, Quaternion, Vector3 } from 'three';
 import { cameraBody, eye, hand, hose, materials, reel, shoe, slate, slateTexture } from './parts.js';
 
-const HIP = 1.3;
+const HIP = 1.46;
+/** Shoes are modeled small and worn big. */
+const SHOE = 1.26;
 const Y = new Vector3(0, 1, 0);
 const a = new Vector3();
 const b = new Vector3();
@@ -42,26 +44,29 @@ export class Rig {
     this.body.add(cam.group);
     this.torso.add(this.body);
     // Reels
-    this.reelA = reel(mats, 0.86, 0.62);
+    this.reelA = reel(mats, 0.84, 0.72);
     this.reelA.position.set(-0.36, 1.78, -0.12);
-    this.reelB = reel(mats, 0.62, 0.54);
+    this.reelB = reel(mats, 0.62, 0.62);
     this.reelB.position.set(0.83, 1.55, -0.34);
     this.body.add(this.reelA, this.reelB);
     // Eye
     this.eye = eye(mats);
-    this.eye.group.position.set(0.1, 0.0, 0.9);
+    this.eye.group.position.set(0.1, 0.0, 0.91);
+    this.eye.group.scale.setScalar(1.05);
     this.body.add(this.eye.group);
     // Arms
-    this.armL = hose(mats, 6, 0.185, 0.36);
-    this.armR = hose(mats, 6, 0.185, 0.36);
+    this.armL = hose(mats, 6, 0.205, 0.36);
+    this.armR = hose(mats, 6, 0.205, 0.36);
     this.handL = hand(mats, true);
     this.handR = hand(mats, false);
     this.torso.add(this.armL, this.armR, this.handL.group, this.handR.group);
     // Legs
-    this.legL = hose(mats, 4, 0.215, 0.34);
-    this.legR = hose(mats, 4, 0.215, 0.34);
+    this.legL = hose(mats, 3, 0.25, 0.34);
+    this.legR = hose(mats, 3, 0.25, 0.34);
     this.shoeL = shoe(mats);
     this.shoeR = shoe(mats);
+    this.shoeL.scale.setScalar(SHOE);
+    this.shoeR.scale.setScalar(SHOE);
     this.root.add(this.legL, this.legR, this.shoeL, this.shoeR);
     // Slate
     this.slate = slate(mats);
@@ -119,7 +124,10 @@ export class Rig {
 
   /** s: a full pose, already sprung. extra: reel angle and the words on the board. */
   apply(s, extra) {
-    this.root.position.set(s.x, s.y, 0);
+    // air lifts all of Cue, feet too. y alone bobs the body over planted feet until it is high enough to leave the floor.
+    const air = extra.air || 0;
+    const lift = Math.max(0, s.y - 0.14);
+    this.root.position.set(s.x, s.y + air, 0);
     this.root.rotation.y = s.ry;
     const sq = 1 + s.sq;
     this.torso.position.y = HIP - (1 - sq) * 0.5;
@@ -142,10 +150,10 @@ export class Rig {
     this.arm(this.armR, this.handR, p2.set(1.14, 0.56, 0.14).clone(), s.R, false);
 
     const leg = (chain, foot, side, pitch, turn, sh) => {
-      sh.position.set(foot[0], foot[1] - s.y, foot[2]);
+      sh.position.set(foot[0], foot[1] + lift - s.y, foot[2]);
       sh.rotation.set(pitch, turn, 0, 'YXZ');
-      const ankle = a.set(0, 0.6, -0.13).applyEuler(sh.rotation).add(sh.position);
-      this.limb(chain, X.set(side * 0.47, HIP + 0.08, 0.02).clone(), ankle.clone(), Q.set(0, 0, 0.12 + Math.max(0, ankle.z) * 0.2 + Math.max(0, 0.7 - (HIP - ankle.y)) * 0.6), 0.34);
+      const ankle = a.set(0, 0.66 * SHOE, -0.13 * SHOE).applyEuler(sh.rotation).add(sh.position);
+      this.limb(chain, X.set(side * 0.47, HIP + 0.08, 0.02).clone(), ankle.clone(), Q.set(0, 0, 0.12 + Math.max(0, ankle.z) * 0.2 + Math.max(0, 0.62 - (HIP - ankle.y)) * 0.6), 0.34);
     };
     leg(this.legL, s.fl, -1, s.pl, s.tl, this.shoeL);
     leg(this.legR, s.fr, 1, s.pr, s.tr, this.shoeR);
@@ -162,7 +170,7 @@ export class Rig {
       if (this.slate.face.material.map !== tex) { this.slate.face.material.map = tex; this.slate.face.material.needsUpdate = true; }
     }
     this.floor.position.set(s.x, 0, 0);
-    const k = MathUtils.clamp(1 - Math.max(0, s.y) * 0.35, 0.3, 1);
+    const k = MathUtils.clamp(1 - (Math.max(0, s.y) + Math.abs(air)) * 0.35, 0, 1);
     this.blob.scale.set(k, k, 1);
     this.blob.material.opacity = (extra.shadow === undefined ? 1 : extra.shadow) * k;
   }
