@@ -4,9 +4,11 @@
  * The page underneath is complete without them. Anything that goes wrong here hands the section back as it was.
  */
 import { ACESFilmicToneMapping, BoxGeometry, Color, Mesh, MeshBasicMaterial, PCFShadowMap, PMREMGenerator, Scene, SRGBColorSpace, Texture, WebGLRenderer } from 'three';
+import lens from './lens.js';
 
 /* To take a scene out: delete its line here, its import, and the data-scene on its page. */
 const MAKERS = {
+  lens,
 };
 const mounts = new Set();
 const calm = matchMedia('(prefers-reduced-motion: reduce)');

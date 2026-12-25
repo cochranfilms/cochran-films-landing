@@ -147,6 +147,20 @@ body:has(> .cx-page) { margin: 0; background: var(--cx-ground); }
 .cx-stars .cx-icon { width: clamp(38px, 6vw, 68px); height: auto; fill: var(--cx-gold); color: var(--cx-gold); filter: drop-shadow(0 0 22px rgba(255, 178, 0, 0.55)); }
 @keyframes cx-draw { from { transform: scaleY(0); } to { transform: none; } }
 @keyframes cx-rise { from { transform: translateY(70px); } to { transform: none; } }
+/* Through the lens (js/scenes.js): the section holds still while you scroll through it. */
+.cx-scene { display: block; pointer-events: none; }
+.cx-3d .cx-pin:not(.is-flat) { height: 250vh; height: 250svh; }
+.cx-3d .cx-pin:not(.is-flat) .cx-pin__stick { position: sticky; top: 0; height: 100vh; height: 100svh; }
+.cx-3d .cx-pin:not(.is-flat) .cx-day { height: 100%; min-height: 0; }
+.cx-3d .cx-pin:not(.is-flat) .cx-day > img { animation: none; transform: none; }
+.cx-day > .cx-scene { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; visibility: hidden; }
+.cx-pin.is-live .cx-scene { visibility: visible; }
+.cx-pin.is-live .cx-day::before { opacity: var(--shade, 0); }
+.cx-pin.is-live .cx-day__copy { opacity: var(--rise, 0); transform: translateY(calc((1 - var(--rise, 0)) * 70px)); }
+@media (max-width: 760px) {
+  .cx-3d .cx-pin:not(.is-flat) { height: 180vh; height: 180svh; }
+  .cx-3d .cx-pin:not(.is-flat) .cx-day__copy { padding-bottom: 124px; }
+}
 @keyframes cx-zoom { from { transform: scale(1.14); } to { transform: none; } }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
