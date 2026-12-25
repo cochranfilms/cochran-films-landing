@@ -33,6 +33,8 @@ let star = null;
 /** The most a frame may cost, in ms, so there is always room left for the page itself. */
 const BUDGET = 6.5;
 const MOST = 2.4e6;
+/** The softest a scene starts out. It can still go lower if the device really needs it. */
+const LEAST = 0.74;
 
 /* ——— One renderer, one set of studio lights ——— */
 function open() {
@@ -120,7 +122,11 @@ class Mount {
     this.H = 0;
     this.fit = 1; // how much of the full sharpness this device can draw in time
     this.cost = 0; // ms a frame takes, measured before anyone saw it
+    this.most = 1; // the sharpest that has not been too much
+    this.tried = 0;
     this.slow = 0;
+    this.easy = 0;
+    this.eased = 0;
     this.pace = 16;
     this.due = 26;
     this.held = false; // whether its own canvas has a picture in it
@@ -163,8 +169,9 @@ class Mount {
   }
 
   /**
-   * Times the scene at its heaviest before anyone has seen it, and picks a size this device can draw with time to spare.
-   * Says no if even a small one would drop frames: the page keeps its pictures, and nothing ever changes under a visitor.
+   * Times the scene before anyone has seen it, to pick a size to start at. It is only a first guess: a graphics chip that has
+   * been resting answers slowly, so it gets woken up first, and a slow answer never turns a scene off or makes it blurry.
+   * keepUp() watches the real thing from there, both ways. Only a machine with no real graphics chip is turned away.
    */
   measure() {
     if (window.cxSoft && !window.cxProbe) return true;
@@ -179,18 +186,20 @@ class Mount {
       for (let i = 0; i < n; i += 1) { const t = performance.now(); this.render(W, H); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot); best = Math.min(best, performance.now() - t); }
       return best;
     };
+    const began = performance.now();
     time(0.5, 1);
+    while (performance.now() - began < 28) time(0.5, 1);
     const small = time(0.5, 3);
     const all = small > BUDGET * 2.4 ? small * 4 : time(1, 3);
     const each = Math.max(0, (all - small) / 0.75); // what the pixels cost at full size; the rest is the same at any size
     const base = Math.max(0, all - each);
     const room = Math.max(0.0001, BUDGET - base);
-    this.fit = Math.max(0.5, Math.min(1, Math.sqrt(room / Math.max(0.0001, each))));
+    this.fit = Math.max(LEAST, Math.min(1, Math.sqrt(room / Math.max(0.0001, each))));
     this.cost = base + each * this.fit * this.fit;
     if (star && star !== this) star.paint();
     if (this.fit < 1) this.size();
     this.act.tick(0, 0);
-    return this.cost < 15;
+    return small < 90;
   }
 
   size() {
@@ -210,6 +219,8 @@ class Mount {
 
   render(W, H) {
     const { renderer } = studio;
+    // Anything the scene draws for itself first, off to the side
+    this.act.before?.(renderer);
     renderer.setScissorTest(true);
     if (star === this || !star) { if (studio.w !== W || studio.h !== H) { studio.w = W; studio.h = H; renderer.setSize(W, H, false); } }
     // Borrowing the canvas for a moment. The scene on screen puts its own size back when it is drawn next.
@@ -258,20 +269,34 @@ class Mount {
   }
 
   /**
-   * The size was picked for this device, so this rarely has anything to do. If the device slows down anyway (it is hot, or
-   * busy with something else), the scene gets a little softer, once in a while. It is never taken away while someone looks.
+   * Keeps it smooth while someone is looking. A scene that falls behind gets a little softer. One that has had time to spare
+   * for a few seconds gets sharper again, up to the last size that was too much. It is never taken away while in view.
    */
   keepUp(raw, now) {
     this.pace = this.pace * 0.92 + raw * 0.08;
-    this.slow = raw > this.due ? this.slow + Math.min(3, raw / this.due) : Math.max(0, this.slow - 0.8);
-    if (this.slow < 45 || now - (this.eased || 0) < 2000) return;
+    const late = raw > this.due;
+    this.slow = late ? this.slow + Math.min(3, raw / this.due) : Math.max(0, this.slow - 0.8);
+    this.easy = late ? Math.max(0, this.easy - 900) : this.easy + raw;
+    const since = now - this.eased;
+    if (this.fit < this.most && this.easy > 1800 && since > 1800 && performance.now() - moved > 240) {
+      this.easy = 0;
+      this.eased = now;
+      this.tried = this.fit;
+      this.fit = Math.min(this.most, this.fit * 1.22);
+      this.size();
+      return;
+    }
+    if (this.slow < 45 || since < 1200) return;
     this.slow = 0;
+    this.easy = 0;
+    // It was fine until it got sharper, so that is as sharp as it goes.
+    if (this.tried && since < 6000) this.most = this.tried;
     this.eased = now;
     // A phone that is saving its battery runs at a steady 30 whatever it draws, and that is fine.
     const held = (t) => t > 30 && t < 37;
-    if (held(this.pace) && held(this.was || 0)) { this.due = 45; return; }
+    if (held(this.pace) && held(this.was || 0)) { this.due = 45; this.most = 1; return; }
     this.was = this.pace;
-    if (this.fit > 0.52) { this.fit = Math.max(0.5, this.fit * 0.78); this.size(); } else if (this.pace > 60) this.done = true;
+    if (this.fit > 0.52) { this.fit = Math.max(0.5, this.fit * 0.8); this.size(); } else if (this.pace > 75) this.done = true;
   }
 
   /** The section exactly as it is without 3D. What the visitor is looking at stays where it is. */
@@ -315,7 +340,7 @@ function loop(now) {
       let best = has || on[0];
       if (on.length > 1) { let most = has ? shown(has) * 1.2 : -1; for (const m of on) if (m !== has) { const n = shown(m); if (n > most) { most = n; best = m; } } }
       // Two at once only where there is time for both. Otherwise the smaller one holds still until it is its turn.
-      const both = on.length > 1 && (window.cxSoft || on.reduce((n, m) => n + m.cost, 0) < BUDGET * 1.5);
+      const both = on.length > 1 && (window.cxSoft || on.reduce((n, m) => n + m.cost, 0) < BUDGET * 2.2);
       for (const m of on) {
         if (m === best) continue;
         if (!both && !m.fresh) continue;

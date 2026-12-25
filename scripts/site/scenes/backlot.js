@@ -9,6 +9,8 @@ import { ball, box, brushed, FONT, grit, logo, paint, put, rod, type, weld } fro
 import { clamp, contact, dice, Mark, mix, smooth, tape } from './mark.js';
 
 const GAP = 13;
+/** How fast he walks on a phone, in units a second. A set is GAP away, so that is about two seconds of walking. */
+const STROLL = 7.4;
 const TAU = Math.PI * 2;
 const GOLD = '#ff9600';
 const rgb = (a, k = 1) => `rgba(${a},${k})`;
@@ -532,7 +534,14 @@ export default async function backlot({ el, canvas, phone, env, picture }) {
       const goal = where() * GAP;
       if (x < 0) x = goal;
       const steps = Math.max(1, Math.round(dt / 0.008));
-      for (let i = 0; i < steps && dt > 0; i += 1) { const h = dt / steps; v += ((goal - x) * 22 - v * 9) * h; x += v * h; }
+      // A thumb throws the page to the next set in a blink. He takes the time it takes to walk there, and only hurries when
+      // he is more than one set behind.
+      const pace = split ? STROLL + Math.max(0, Math.abs(goal - x) - GAP) * 0.9 : 1e3;
+      for (let i = 0; i < steps && dt > 0; i += 1) {
+        const h = dt / steps;
+        if (split) v += (clamp((goal - x) * 3.4, -pace, pace) - v) * (1 - Math.exp(-h * 7)); else v += ((goal - x) * 22 - v * 9) * h;
+        x += v * h;
+      }
       mark.at.x = x;
       mark.place();
       sun.position.set(x - 13, 11.5, 17);
@@ -594,7 +603,8 @@ export default async function backlot({ el, canvas, phone, env, picture }) {
         const turn = walking ? (dir ? -2.15 : 0.18) : 0;
         face += (turn - face) * (1 - Math.exp(-dt * 7));
         f.turn = face;
-        if (walking) f.t += dt * clamp(Math.abs(v) / 1.9 - 1, -0.4, 1.3);
+        // Quicker steps when the ground goes by quicker, so his feet stay with it
+        if (walking) f.t += dt * clamp(Math.abs(v) / 1.9 - 1, -0.4, split ? 1.9 : 1.3);
         if (now1 >= 0) {
           const s = sets[now1];
           while (s.script && cued < s.script.length && since > s.script[cued][0]) { walking = false; s.script[cued][1](f); cued += 1; }

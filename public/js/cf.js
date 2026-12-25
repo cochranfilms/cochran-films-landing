@@ -131,14 +131,15 @@ const calmly = async () => {
 };
 const lite = () => calm.matches || (navigator.connection && navigator.connection.saveData);
 function load() {
-  if (!loaded) loaded = import(/* cf:cue */'/js/cue.js?v=a7c17b2a'/* /cf:cue */).then(() => { window.CFCue.wear(outfit()); return window.CFCue.ready(); }).then(() => window.CFCue).catch(() => null);
+  if (!loaded) loaded = import(/* cf:cue */'/js/cue.js?v=bc5af4f0'/* /cf:cue */).then(() => { window.CFCue.wear(outfit()); return window.CFCue.ready(); }).then(() => window.CFCue).catch(() => null);
   return loaded;
 }
 function live(el) { return load().then((cue) => (cue ? cue.mount(el) : null)); }
 /** He goes back to being a picture, so nothing is spent on a Flare nobody can see. */
 function park(el) { if (el.cueStage) { window.CFCue.unmount(el); el.classList.remove('is-live'); } }
 /* While a phone is being scrolled Flare holds still, all but the one who walks down the page with you. The page glides,
-   and he picks up where he was as soon as it stops. The homepage film keeps its own Flare going (window.cxStar). */
+   and he picks up where he was as soon as it stops. The homepage film keeps its own Flare going (window.cxStar), and in a
+   scene that is moved by scrolling he is what the scrolling is for, so there he never stops. */
 if (touch.matches) {
   let held = false;
   /** @type {any} */
@@ -148,6 +149,7 @@ if (touch.matches) {
     const cue = window.CFCue;
     if (!cue || root.classList.contains('cx-opening')) return;
     clearTimeout(end);
+    if ([...cue.stages].some((s) => s.visible && s.el.closest('[data-scene]'))) { if (held) { held = false; cue.only(null); } from = scrollY; return; }
     end = setTimeout(() => { held = false; from = scrollY; cue.only(null); }, 130);
     if (held || Math.abs(scrollY - from) < 6) return;
     held = true;
@@ -170,7 +172,7 @@ if (scenes.length) {
   const close = new IntersectionObserver((rows) => rows.forEach((r) => {
     if (!r.isIntersecting) return;
     close.unobserve(r.target);
-    import(/* cf:scenes */'/js/scenes.js?v=cc8a611b'/* /cf:scenes */).then((m) => m.mount(r.target)).catch(() => r.target.classList.add('is-flat'));
+    import(/* cf:scenes */'/js/scenes.js?v=47aa2c1d'/* /cf:scenes */).then((m) => m.mount(r.target)).catch(() => r.target.classList.add('is-flat'));
   }), { rootMargin: '220% 0px' });
   const watch = () => opened.then(() => scenes.forEach((el) => close.observe(el)));
   if (document.readyState === 'complete') watch(); else addEventListener('load', watch);
