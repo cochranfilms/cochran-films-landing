@@ -122,11 +122,14 @@ function footer(bandName) {
  * the way back from paying. This runs before anything is painted so the page never flashes first. If the film has not
  * started after three seconds of looking at the page, the page just shows.
  */
-/** The Three.js file Flare and the scenes share. Its name changes when it does. */
-const three = () => readFileSync(join(PUB, 'js/cue.js'), 'utf8').match(/\.\/(three-[A-Z0-9]+\.js)/)[1];
+/** Every Three.js file Flare needs before he can start, and nothing a scene loads later. Their names change when they do. */
+const three = (file = 'cue.js', all = []) => {
+  for (const [, f] of readFileSync(join(PUB, 'js', file), 'utf8').matchAll(/(?:from|import)"\.\/(three-[A-Z0-9]+\.js)"/g)) if (!all.includes(f)) { all.push(f); three(f, all); }
+  return all;
+};
 
 function opening() {
-  const js = `(function(d,h){try{var n=performance.getEntriesByType('navigation')[0],t=n?n.type:'navigate';if(window.top!==window||/^\\/checkout/.test(location.pathname)||t==='back_forward'||(t!=='reload'&&d.referrer.indexOf(location.origin+'/')===0))return;h.classList.add('cx-opening');window.cxOpenAt=performance.now();['/js/open.js?v=${hash('js/open.js')}'].concat(matchMedia('(prefers-reduced-motion:reduce)').matches?[]:['/js/${three()}','/js/cue.js?v=${hash('js/cue.js')}']).forEach(function(u){var l=d.createElement('link');l.rel='modulepreload';l.href=u;d.head.appendChild(l)});var go=function(){setTimeout(function(){if(!window.cxOpenOn)h.classList.remove('cx-opening')},3000)};if(d.hidden)d.addEventListener('visibilitychange',go,{once:true});else go()}catch(e){h.classList.remove('cx-opening')}})(document,document.documentElement)`;
+  const js = `(function(d,h){try{var n=performance.getEntriesByType('navigation')[0],t=n?n.type:'navigate';if(window.top!==window||/^\\/checkout/.test(location.pathname)||t==='back_forward'||(t!=='reload'&&d.referrer.indexOf(location.origin+'/')===0))return;h.classList.add('cx-opening');window.cxOpenAt=performance.now();['/js/open.js?v=${hash('js/open.js')}'].concat(matchMedia('(prefers-reduced-motion:reduce)').matches?[]:[${three().map((f) => `'/js/${f}',`).join('')}'/js/cue.js?v=${hash('js/cue.js')}']).forEach(function(u){var l=d.createElement('link');l.rel='modulepreload';l.href=u;d.head.appendChild(l)});var go=function(){setTimeout(function(){if(!window.cxOpenOn)h.classList.remove('cx-opening')},3000)};if(d.hidden)d.addEventListener('visibilitychange',go,{once:true});else go()}catch(e){h.classList.remove('cx-opening')}})(document,document.documentElement)`;
   return `<script>${js}</script>`;
 }
 

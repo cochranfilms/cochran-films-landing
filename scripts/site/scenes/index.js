@@ -16,6 +16,10 @@ const MAKERS = {
   prints,
   room,
 };
+/* Meet Flare. Only that page has these, so only that page downloads them. */
+const DAY = {
+  firstlight: () => import('./firstlight.js'),
+};
 const mounts = new Set();
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let studio = null;
@@ -98,7 +102,9 @@ class Mount {
   async start() {
     const s = open();
     const phone = Math.min(innerWidth, screen.width) < 760;
-    this.act = await MAKERS[this.el.dataset.scene]({ el: this.el, canvas: this.canvas, picture, env: s.env, renderer: s.renderer, phone, wake: kick, fall: () => this.fall() });
+    const { scene } = this.el.dataset;
+    const make = MAKERS[scene] || (await DAY[scene]()).default;
+    this.act = await make({ el: this.el, canvas: this.canvas, picture, env: s.env, renderer: s.renderer, phone, wake: kick, fall: () => this.fall() });
     if (this.gone) { this.act.off?.(); return; }
     this.cap = Math.min(devicePixelRatio || 1, this.act.cap || 2);
     this.act.textures?.forEach((t) => s.renderer.initTexture(t));
@@ -205,7 +211,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) kick
 calm.addEventListener('change', () => { if (calm.matches) [...mounts].forEach((m) => m.fall()); });
 
 export function mount(el) {
-  if (el.cxScene || !MAKERS[el.dataset.scene]) return el.cxScene;
+  if (el.cxScene || !(MAKERS[el.dataset.scene] || DAY[el.dataset.scene])) return el.cxScene;
   const m = new Mount(el);
   el.cxScene = m;
   mounts.add(m);

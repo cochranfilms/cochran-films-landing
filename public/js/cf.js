@@ -116,7 +116,7 @@ const cues = $$('.cx-cue[data-cue]');
 let loaded = null;
 const lite = () => calm.matches || (navigator.connection && navigator.connection.saveData);
 function load() {
-  if (!loaded) loaded = import(/* cf:cue */'/js/cue.js?v=d2fc9d4b'/* /cf:cue */).then(() => { window.CFCue.wear(outfit()); return window.CFCue.ready(); }).then(() => window.CFCue).catch(() => null);
+  if (!loaded) loaded = import(/* cf:cue */'/js/cue.js?v=de704fa5'/* /cf:cue */).then(() => { window.CFCue.wear(outfit()); return window.CFCue.ready(); }).then(() => window.CFCue).catch(() => null);
   return loaded;
 }
 function live(el) { return load().then((cue) => (cue ? cue.mount(el) : null)); }
@@ -134,7 +134,7 @@ if (scenes.length) {
   const close = new IntersectionObserver((rows) => rows.forEach((r) => {
     if (!r.isIntersecting) return;
     close.unobserve(r.target);
-    import(/* cf:scenes */'/js/scenes.js?v=c4b9f82c'/* /cf:scenes */).then((m) => m.mount(r.target)).catch(() => r.target.classList.add('is-flat'));
+    import(/* cf:scenes */'/js/scenes.js?v=366e8630'/* /cf:scenes */).then((m) => m.mount(r.target)).catch(() => r.target.classList.add('is-flat'));
   }), { rootMargin: '600px 0px' });
   const watch = () => scenes.forEach((el) => close.observe(el));
   if (document.readyState === 'complete') watch(); else addEventListener('load', watch);
@@ -462,11 +462,13 @@ const stir = () => {
 };
 if (!lite()) { ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((n) => addEventListener(n, stir, { passive: true })); stir(); }
 
-/* ——— Meet Flare: a button for everything Flare does ——— */
+/* ——— Meet Flare: a button for everything Flare does. Each part with data-meet directs the Flare standing in it. ——— */
 $$('[data-meet]').forEach((page) => {
   const el = $('.cx-cue[data-cue]', page);
   const img = $('img', el);
   const press = (attr, on) => $$(`[${attr}]`, page).forEach((b) => b.setAttribute('aria-pressed', String(on(b))));
+  // The part with the jackets has a picture of every outfit, for when there is no 3D to dress.
+  const wardrobe = page.dataset.meet === 'wear';
   page.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -474,17 +476,16 @@ $$('[data-meet]').forEach((page) => {
     const act = b.dataset.do;
     if (act) {
       const once = act === 'snap' || act === 'spin';
-      press('data-do', (x) => x === b);
+      if (!wardrobe) press('data-do', (x) => x === b);
+      if (!s && wardrobe) return;
       if (!s) { img.src = `/assets/flare/${once ? 'proud' : act}.webp`; return; }
       if (once) { s.pose('stand'); if (act === 'snap') setTimeout(() => s.snap(), 180); else { s.spin -= Math.PI * 2; s.hop(1); } } else { s.pose(act); if (act !== 'sleep' && act !== 'walk') s.hop(0.35); }
     } else if (b.dataset.jacket) { dress({ jacket: b.dataset.jacket }); if (s) { s.spin -= Math.PI * 2; } }
     else if (b.hasAttribute('data-shades')) dress({ shades: !outfit().shades });
   });
-  const paint = () => { const o = outfit(); press('data-jacket', (b) => b.dataset.jacket === o.jacket); press('data-shades', () => o.shades); };
+  const paint = () => { const o = outfit(); if (wardrobe && !el.cueStage) img.src = `/assets/premiere/${o.jacket}${o.shades ? '-shades' : ''}.webp`; press('data-jacket', (b) => b.dataset.jacket === o.jacket); press('data-shades', () => o.shades); };
   document.addEventListener('cf:look', paint);
   paint();
-  // Without the 3D there is nothing to dress.
-  if (lite()) $('.cx-meet__wear', page).hidden = true;
 });
 $$('[data-replay]').forEach((b) => b.addEventListener('click', () => { scrollTo(0, 0); location.reload(); }));
 
