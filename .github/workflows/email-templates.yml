@@ -1,0 +1,41 @@
+name: Email templates
+
+# Keeps the designs in Resend (Templates) the same as the ones the site sends. It only saves templates: it never emails anyone.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "public/api/_lib/email/**"
+      - "public/assets/email/**"
+      - ".github/workflows/email-templates.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: email-templates
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The pictures of Flare live on the site, so the templates wait until they are up.
+      - name: Wait for the pictures
+        run: |
+          for f in public/assets/email/*; do
+            url="https://www.cochranfilms.com/assets/email/$(basename "$f")"
+            for i in $(seq 1 30); do
+              code=$(curl -s -o /dev/null -w "%{http_code}" "$url" || true)
+              [ "$code" = "200" ] && break
+              [ "$i" = "30" ] && { echo "Not live: $url ($code)"; exit 1; }
+              sleep 10
+            done
+          done
+      - name: Save the templates in Resend
+        run: node scripts/emails/push-resend-templates.mjs
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}

@@ -17,6 +17,23 @@ const LOGO = `${SITE}/assets/email/cochran-films-logo-white.png`;
 const PHONE = '(470) 420-2169';
 const PHONE_TEL = '+14704202169';
 const STUDIO_EMAIL = 'info@cochranfilms.com';
+/** Flare opens every email, in a pose that says what it is about. Pictures: /assets/email/flare-<template>.jpg */
+const FLARE = {
+  'contact-studio': 'Flare on a call, telling you someone reached out',
+  'contact-confirmation': 'Flare with a hand to his ear, listening',
+  'journal-new-subscriber': 'Flare waving hello',
+  'roster-studio': 'Flare with both arms open, introducing someone',
+  'roster-confirmation': 'Flare cheering with both hands up',
+  'package-invoice': 'Flare holding a clapperboard that says Your invoice',
+  'subscription-invoice': 'Flare pointing down at your plan',
+  'payment-receipt': 'Flare giving a thumbs up',
+  'payment-failed': 'Flare with his hands over his mouth',
+  'invoice-overdue': 'Flare with a hand on his chin, thinking',
+  'package-studio': 'Flare getting to work',
+  'payment-studio': 'Flare standing proud with his hands on his hips',
+  'journal-issue': 'Flare sitting down with something to read',
+  'journal-unsubscribed': 'Flare heading out for a walk',
+};
 const ADDRESS = 'Cochran Films LLC · Douglasville, GA 30134';
 
 const C = {
@@ -91,10 +108,12 @@ function preheader(text) {
 
 /**
  * A whole email. `label` sits in the header beside the logo ("Invoice", "Project inquiry").
+ * `flare` is the template's key: it picks the picture under the header (see FLARE).
  * `footerNote` explains why the person got it; the journal passes its unsubscribe line.
  */
-function emailDocument({ title, preheaderText, label, body, footerNote = '', footerLinks = '' }) {
-  const links = footerLinks || `<a href="${SITE}" style="color:${C.soft};text-decoration:underline;">cochranfilms.com</a>&nbsp;&nbsp;·&nbsp;&nbsp;<span style="color:${C.soft};white-space:nowrap;">${PHONE}</span>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="mailto:${STUDIO_EMAIL}" style="color:${C.soft};text-decoration:underline;">${STUDIO_EMAIL}</a>`;
+function emailDocument({ title, preheaderText, label, flare, body, footerNote = '', footerLinks = '' }) {
+  if (!FLARE[flare]) throw new Error(`No picture of Flare for the "${flare}" email.`);
+  const links = footerLinks || `<a href="${SITE}" style="color:${C.soft};text-decoration:underline;">cochranfilms.com</a> &nbsp;·&nbsp; <span style="color:${C.soft};white-space:nowrap;">${PHONE}</span> &nbsp;·&nbsp; <a href="mailto:${STUDIO_EMAIL}" style="color:${C.soft};text-decoration:underline;">${STUDIO_EMAIL}</a>`;
   return `<!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 ${head(title)}
@@ -114,6 +133,11 @@ ${preheader(preheaderText)}
           <td valign="middle" align="right" style="font-family:${FONT};font-size:11px;line-height:16px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#b5b5ba;">${label}</td>
         </tr>
       </table>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" bgcolor="${C.ink}" style="background-color:${C.ink};padding:0;font-size:0;line-height:0;">
+      <img class="cf-img" src="${SITE}/assets/email/flare-${flare}.jpg" width="600" height="220" alt="${FLARE[flare]}" style="display:block;width:100%;max-width:600px;height:auto;border:0;color:#b5b5ba;font-family:${FONT};font-size:14px;line-height:20px;">
     </td>
   </tr>
   <tr><td height="3" bgcolor="${C.gold}" style="height:3px;line-height:3px;font-size:0;background-color:${C.gold};">&nbsp;</td></tr>
@@ -221,9 +245,9 @@ function smallNote(text, margin = '0 0 28px') {
 /** The big number on money emails. `tone` is gold (due), red (failed/overdue) or green (paid). */
 function amountPanel({ label, amount, sub, tone = 'gold' }) {
   const wash = tone === 'red' ? C.redWash : tone === 'green' ? C.greenWash : C.goldWash;
-  const edge = tone === 'red' ? C.red : tone === 'green' ? C.green : C.gold;
+  const edge = tone === 'red' ? '#f3c7c2' : tone === 'green' ? '#b5e3cd' : '#f5d98a';
   const labelColor = tone === 'red' ? C.red : tone === 'green' ? C.green : C.goldText;
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${wash}" style="margin:0 0 24px;background-color:${wash};border-radius:14px;border-left:4px solid ${edge};">
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${wash}" style="margin:0 0 24px;background-color:${wash};border:1px solid ${edge};border-radius:14px;border-collapse:separate;">
     <tr><td style="padding:22px 24px;">
       <p style="margin:0 0 6px;font-family:${FONT};font-size:12px;line-height:16px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:${labelColor};">${label}</p>
       <p class="cf-amount" style="margin:0;font-family:${FONT};font-size:40px;line-height:46px;font-weight:800;letter-spacing:-1px;color:${C.text};">${amount}</p>
@@ -248,10 +272,10 @@ function servicesTable({ totalLabel = 'Total', totalVar = 'total_amount' } = {})
   </table>{{/services_html}}`;
 }
 
-/** A quoted message (the client's own words) with a gold rule. */
+/** A quoted message (the client's own words) on a soft gold card. */
 function messageBlock(htmlVar) {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 28px;">
-    <tr><td style="border-left:3px solid ${C.gold};padding:4px 0 4px 18px;font-family:${FONT};font-size:15px;line-height:24px;color:${C.body};word-break:break-word;">{{{${htmlVar}}}}</td></tr>
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.goldWash}" style="margin:0 0 28px;background-color:${C.goldWash};border-radius:14px;border-collapse:separate;">
+    <tr><td style="padding:18px 22px;font-family:${FONT};font-size:15px;line-height:24px;color:${C.body};word-break:break-word;">{{{${htmlVar}}}}</td></tr>
   </table>`;
 }
 

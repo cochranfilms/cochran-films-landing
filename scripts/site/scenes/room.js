@@ -1,6 +1,7 @@
 /**
- * The screening room. A small private theater built around the page's own video. The video is the screen: it keeps its
- * controls and its sound, and this only listens to it. Whatever it shows lights the room.
+ * The screening room. A small private theater built around the film on the page. The film is a YouTube player: it keeps its
+ * controls and its sound, and this only hears whether it is playing and how far along it is (cf:film, from js/cf.js). The
+ * light in the room comes from real frames of that film, kept in one tiny strip.
  * The camera sits in the back row, and its lens is set so the room's screen lands exactly on the video's edges.
  */
 import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, PerspectiveCamera, PlaneGeometry, Points, Scene, ShaderMaterial, SRGBColorSpace, Vector3 } from 'three';
@@ -9,12 +10,16 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 /* One unit is half the height of the screen. */
 const FAR = 6.5;
 const HALF = 16 / 9;
+/** The strip of frames: how many, how big, and how far into the film each one starts. */
+const FW = 64;
+const FH = 36;
+const STARTS = [0, 0.1, 0.375, 0.625];
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
 const GLSL = `precision highp float; uniform sampler2D show; uniform float house; uniform float beam; uniform float glow; uniform float time; uniform vec3 lamp;
   vec3 seen(vec2 at, float lod){ return textureLod(show, clamp(at / vec2(${(HALF * 2).toFixed(5)}, 2.) + .5, .03, .97), lod).rgb; }
   uniform float words; // how high the words start: light stays low enough behind them to read
-  vec3 held(vec3 c, float y, float most, float calm){ float cap = mix(most, calm, smoothstep(words - .10, words + .02, y)); return cap * (1. - exp(-c / cap)); }
+  vec3 held(vec3 c, float y, float most, float calm){ float cap = mix(most, calm, smoothstep(words - .34, words + .30, y)); float l = max(max(c.r, c.g), max(c.b, 1e-4)); return c * (cap * (1. - exp(-l / cap)) / l); }
   float grain(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }`;
 
 /** The walls, the ceiling, the floor, and every bit of light on them. */
@@ -75,8 +80,7 @@ const SEAT_F = `${GLSL} varying vec3 vN; varying vec3 vW; varying vec3 vO;
   }`;
 
 export default async function room({ el, canvas, phone, wake }) {
-  const video = el.querySelector('video');
-  const film = video.parentElement;
+  const film = el.querySelector('.cx-film');
   /* What is on the screen, 16 dots by 9 */
   const eye = document.createElement('canvas');
   eye.width = 16;
@@ -89,11 +93,26 @@ export default async function room({ el, canvas, phone, wake }) {
   show.minFilter = LinearMipmapLinearFilter;
   show.magFilter = LinearFilter;
   show.generateMipmaps = true;
-  const look = (from, how) => { try { pen.globalAlpha = how; pen.drawImage(from, 0, 0, 16, 9); show.needsUpdate = true; } catch { /* the room keeps its last colors */ } };
-  const poster = new Image();
-  poster.src = video.getAttribute('poster');
-  await poster.decode().catch(() => {});
-  if (video.readyState > 1 && video.currentTime > 0) look(video, 1); else look(poster, 1);
+  const strip = new Image();
+  strip.src = '/assets/video/reel-light.webp';
+  await strip.decode().catch(() => {});
+  /* Each cut is a new part of a new frame, and the camera inside it drifts a little, the way the film itself does. */
+  const cut = { n: 0, x: 0, y: 0, w: FW, vx: 0, till: 0 };
+  let along = 0; // how far into the film, 0 to 1
+  const look = (how) => {
+    const w = cut.w;
+    const h = (w * 9) / 16;
+    try { pen.globalAlpha = how; pen.drawImage(strip, cut.n * FW + clamp(cut.x, 0, FW - w), clamp(cut.y, 0, FH - h), w, h, 0, 0, 16, 9); show.needsUpdate = true; } catch { /* the room keeps its last colors */ }
+  };
+  const next2 = (t) => {
+    cut.n = STARTS.filter((s) => along >= s).length - 1;
+    cut.w = 30 + Math.random() * 30;
+    cut.x = Math.random() * (FW - cut.w);
+    cut.y = Math.random() * (FH - (cut.w * 9) / 16);
+    cut.vx = (Math.random() - 0.5) * 5;
+    cut.till = t + 1.4 + Math.random() * 2.6;
+  };
+  look(1);
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(40, 1, 0.1, 30);
@@ -131,22 +150,22 @@ export default async function room({ el, canvas, phone, wake }) {
   dust.renderOrder = 4;
   scene.add(walls, seats, light, dust);
 
-  /* The video says what the room does. */
+  /* The film says what the room does. */
   let house = 1;
   let houseV = 0;
   let struck = 0; // how long the projector has been on
   let lastLook = 0;
-  let ended = video.ended;
-  let on = !video.paused && !video.ended;
-  const started = () => { ended = false; if (!on) struck = 0; on = true; wake(); };
-  const stopped = () => { on = false; ended = video.ended; wake(); };
-  const over = () => { on = false; ended = true; wake(); };
-  const jumped = () => { if (video.readyState > 1) { look(video, 1); wake(); again = true; } };
-  let again = false;
-  const HEARS = [['play', started], ['playing', started], ['pause', stopped], ['ended', over], ['seeked', jumped]];
-  HEARS.forEach(([e, f]) => video.addEventListener(e, f));
+  let ended = false;
+  let on = false;
+  const heard = (e) => {
+    const { state, at: now, of } = e.detail;
+    if (of > 0) along = clamp(now / of);
+    if (state === 'playing') { ended = false; if (!on) struck = 0; on = true; } else if (state === 'ended') { on = false; ended = true; } else if (state === 'paused') on = false;
+    wake();
+  };
+  el.addEventListener('cf:film', heard);
   el.prepend(canvas);
-  let begun = on || (video.currentTime > 0 && !ended);
+  let begun = false;
 
   return {
     scene, camera, cap: 1.5, textures: [show], watch: el,
@@ -165,7 +184,11 @@ export default async function room({ el, canvas, phone, wake }) {
       walls.scale.set(right - left, top - bottom, 1);
       light.position.copy(walls.position);
       light.scale.copy(walls.scale);
-      u.words.value = top - (el.querySelector('.cx-top').lastElementChild.getBoundingClientRect().bottom - c.top) / unit;
+      const words = el.querySelector('.cx-top');
+      u.words.value = top - (words.lastElementChild.getBoundingClientRect().bottom - c.top) / unit;
+      // The ceiling meets the back wall above the words, so all of them sit together on the wall over the screen.
+      const over = top - (words.getBoundingClientRect().top - c.top) / unit;
+      u.box.value.y = Math.max(1.3, over + Math.max(0.1, (top - over) * 0.42));
       u.px.value = Math.max(1.4, dpr * 1.5);
       // Three rows, each one a step up from the one in front, filling the space under the screen
       const room = -bottom - 1;
@@ -187,7 +210,7 @@ export default async function room({ el, canvas, phone, wake }) {
       houseV += ((goal - house) * 9 - houseV * 5.4) * dt;
       house = clamp(house + houseV * dt, 0, 1.06);
       struck += dt;
-      if (on && now - lastLook > 0.1 && video.readyState > 1) { lastLook = now; look(video, 0.7); }
+      if (on && now - lastLook > 0.066) { if (now > cut.till) next2(now); cut.x += cut.vx * Math.min(0.2, now - lastLook); lastLook = now; look(0.6); }
       // The lamp catches: two soft tries, then it holds
       const s = struck;
       const strike = on ? (s < 0.12 ? 0 : s < 0.3 ? 0.5 * (1 - (s - 0.12) / 0.18) : s < 0.5 ? 0.12 : clamp(0.12 + (s - 0.5) / 0.9)) * (0.985 + 0.015 * Math.sin(now * 47)) : begun && !ended ? 0.34 : 0;
@@ -198,12 +221,12 @@ export default async function room({ el, canvas, phone, wake }) {
       u.beam.value = b;
       u.glow.value = g;
       u.time.value += dt;
-      const fresh = again;
-      again = false;
       light.visible = dust.visible = b > 0.002;
-      return on || moved || fresh;
+      return on || moved;
     },
-    off() { HEARS.forEach(([e, f]) => video.removeEventListener(e, f)); },
+    /** The heaviest it gets: the beam on, with everything it lights. */
+    peak() { u.beam.value = 1; light.visible = true; dust.visible = true; },
+    off() { el.removeEventListener('cf:film', heard); },
     uniforms: u,
   };
 }

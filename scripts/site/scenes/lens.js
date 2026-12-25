@@ -101,12 +101,13 @@ function engraving(size) {
   return t;
 }
 
-export default async function lens({ el, canvas, picture, env, phone }) {
+export default async function lens({ el, canvas, picture, env, phone, rest }) {
   const stick = el.querySelector('.cx-pin__stick');
   const section = el.querySelector('.cx-day');
   const img = section.querySelector('img');
   const map = await picture(img.getAttribute('src'));
   await document.fonts.load('700 40px Inter').catch(() => {});
+  await rest();
   map.wrapS = MirroredRepeatWrapping;
   map.wrapT = MirroredRepeatWrapping;
   const RATIO = map.image.width / map.image.height;
@@ -131,7 +132,9 @@ export default async function lens({ el, canvas, picture, env, phone }) {
   turn(threads(1.0, 1.35, -3.9, -5.2, 18, 0.02), black);
 
   // The front ring slopes in toward the glass, with its writing.
+  await rest();
   const words = engraving(phone ? 1024 : 2048);
+  await rest();
   const cone = new LatheGeometry([new Vector2(1.62, -0.16), new Vector2(1.2, -0.6)], 160);
   const pos = cone.attributes.position;
   const uv = cone.attributes.uv;
@@ -221,7 +224,7 @@ export default async function lens({ el, canvas, picture, env, phone }) {
   }
 
   /* The room on the other side */
-  const print = photo(map, phone ? 22 : 40);
+  const print = photo(map, phone ? 16 : 32);
   print.uniforms.ratio.value = RATIO;
   print.uniforms.texel.value = map.image.height;
   const wall = new Mesh(new PlaneGeometry(3, 3), print);
@@ -252,6 +255,8 @@ export default async function lens({ el, canvas, picture, env, phone }) {
     print.uniforms.dim.value = 0.75 + 0.25 * smooth(0.45, 0.8, p);
     glow.intensity = 0.8 + 6 * smooth(0.42, 0.72, p);
     ring.rotation.y = p * 1.5;
+    // A piece of glass behind the camera has nothing left to show
+    panes.forEach((m) => { m.visible = camera.position.z > m.position.z - 0.45; });
     panes.forEach((m, i) => m.material.uniforms.sway.value.set(lean.x * 0.12 + (p - 0.2) * (i % 2 ? 0.5 : -0.4), lean.y * 0.1 + p * 0.3));
     section.style.setProperty('--shade', smooth(0.74, 0.96, p).toFixed(3));
     section.style.setProperty('--rise', smooth(0.86, 1, p).toFixed(3));
@@ -292,13 +297,12 @@ export default async function lens({ el, canvas, picture, env, phone }) {
       this.shown = at;
       return true;
     },
+    /** The heaviest moment of the ride: every piece of glass in view and the photo at its softest. */
+    peak() { camera.position.z = 0.6; pose(0.17); this.shown = NaN; },
     off() {
       stick.removeEventListener('pointermove', move);
       section.style.removeProperty('--shade');
       section.style.removeProperty('--rise');
-      // Give back the extra scroll without moving what the visitor is looking at.
-      const before = el.getBoundingClientRect();
-      requestAnimationFrame(() => { const lost = before.height - el.getBoundingClientRect().height; if (lost > 0 && before.top < 0) scrollBy({ top: -Math.min(lost, -before.top), behavior: 'instant' }); });
     },
   };
 }

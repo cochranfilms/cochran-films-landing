@@ -120,7 +120,8 @@ function footer(bandName) {
 /**
  * The opening film plays when someone arrives from outside or reloads, not on clicks between our own pages, and never on
  * the way back from paying. This runs before anything is painted so the page never flashes first. If the film has not
- * started after three seconds of looking at the page, the page just shows.
+ * started after three seconds of looking at the page, the page just shows. Phones fetch the film as a video (/assets/open/)
+ * in the outfit this visitor picked, and leave the 3D for later.
  */
 /** Every Three.js file Flare needs before he can start, and nothing a scene loads later. Their names change when they do. */
 const three = (file = 'cue.js', all = []) => {
@@ -129,7 +130,8 @@ const three = (file = 'cue.js', all = []) => {
 };
 
 function opening() {
-  const js = `(function(d,h){try{var n=performance.getEntriesByType('navigation')[0],t=n?n.type:'navigate';if(window.top!==window||/^\\/checkout/.test(location.pathname)||t==='back_forward'||(t!=='reload'&&d.referrer.indexOf(location.origin+'/')===0))return;h.classList.add('cx-opening');window.cxOpenAt=performance.now();['/js/open.js?v=${hash('js/open.js')}'].concat(matchMedia('(prefers-reduced-motion:reduce)').matches?[]:[${three().map((f) => `'/js/${f}',`).join('')}'/js/cue.js?v=${hash('js/cue.js')}']).forEach(function(u){var l=d.createElement('link');l.rel='modulepreload';l.href=u;d.head.appendChild(l)});var go=function(){setTimeout(function(){if(!window.cxOpenOn)h.classList.remove('cx-opening')},3000)};if(d.hidden)d.addEventListener('visibilitychange',go,{once:true});else go()}catch(e){h.classList.remove('cx-opening')}})(document,document.documentElement)`;
+  const film = `var c=matchMedia('(pointer:coarse) and (max-width:640px) and (orientation:portrait)').matches,q=c||matchMedia('(pointer:coarse) and (max-height:480px)').matches,o={};if(q&&!calm){try{o=JSON.parse(localStorage.getItem('cf-flare-v1')||'{}')||{}}catch(e){}window.cxFilm=!c||o.rest||(navigator.connection&&navigator.connection.saveData)?Promise.resolve(null):fetch('/assets/open/'+(/^(black|gold|carpet)$/.test(o.jacket)?o.jacket:'cream')+(o.shades?'-shades':'')+'.mp4?v=${hash('assets/open/cream.mp4')}').then(function(r){return r.ok?r.blob():null}).catch(function(){return null})}`;
+  const js = `(function(d,h){try{var n=performance.getEntriesByType('navigation')[0],t=n?n.type:'navigate';if(window.top!==window||/^\\/checkout/.test(location.pathname)||t==='back_forward'||(t!=='reload'&&d.referrer.indexOf(location.origin+'/')===0))return;h.classList.add('cx-opening');window.cxOpenAt=performance.now();var calm=matchMedia('(prefers-reduced-motion:reduce)').matches;${film}['/js/open.js?v=${hash('js/open.js')}'].concat(calm||q?[]:[${three().map((f) => `'/js/${f}',`).join('')}'/js/cue.js?v=${hash('js/cue.js')}']).forEach(function(u){var l=d.createElement('link');l.rel='modulepreload';l.href=u;d.head.appendChild(l)});var go=function(){setTimeout(function(){if(!window.cxOpenOn)h.classList.remove('cx-opening')},3000)};if(d.hidden)d.addEventListener('visibilitychange',go,{once:true});else go()}catch(e){h.classList.remove('cx-opening')}})(document,document.documentElement)`;
   return `<script>${js}</script>`;
 }
 
@@ -171,7 +173,7 @@ export function run(check) {
   const names = new Set([...js.matchAll(/icon\('([a-z0-9-]+)'/g)].map((m) => m[1]));
   for (const m of js.matchAll(/^ {2}\['([a-z0-9-]+)', /gm)) names.add(m[1]);
   const set = `{ ${[...names].sort().map((n) => `'${n}': '${paths(n)}'`).join(', ')} }`;
-  const next = js.replace(/\/\* cf:icons \*\/[\s\S]*?\/\* \/cf:icons \*\//, () => `/* cf:icons */${set}/* /cf:icons */`).replace(/\/\* cf:cue \*\/[\s\S]*?\/\* \/cf:cue \*\//, () => `/* cf:cue */'/js/cue.js?v=${hash('js/cue.js')}'/* /cf:cue */`).replace(/\/\* cf:scenes \*\/[\s\S]*?\/\* \/cf:scenes \*\//, () => `/* cf:scenes */'/js/scenes.js?v=${hash('js/scenes.js')}'/* /cf:scenes */`).replace(/\/\* cf:open \*\/[\s\S]*?\/\* \/cf:open \*\//, () => `/* cf:open */'/js/open.js?v=${hash('js/open.js')}'/* /cf:open */`);
+  const next = js.replace(/\/\* cf:icons \*\/[\s\S]*?\/\* \/cf:icons \*\//, () => `/* cf:icons */${set}/* /cf:icons */`).replace(/\/\* cf:cue \*\/[\s\S]*?\/\* \/cf:cue \*\//, () => `/* cf:cue */'/js/cue.js?v=${hash('js/cue.js')}'/* /cf:cue */`).replace(/\/\* cf:scenes \*\/[\s\S]*?\/\* \/cf:scenes \*\//, () => `/* cf:scenes */'/js/scenes.js?v=${hash('js/scenes.js')}'/* /cf:scenes */`).replace(/\/\* cf:meet \*\/[\s\S]*?\/\* \/cf:meet \*\//, () => `/* cf:meet */['/js/meet.js?v=${hash('js/meet.js')}', '/css/cf-meet.css?v=${hash('css/cf-meet.css')}']/* /cf:meet */`).replace(/\/\* cf:open \*\/[\s\S]*?\/\* \/cf:open \*\//, () => `/* cf:open */'/js/open.js?v=${hash('js/open.js')}'/* /cf:open */`);
   let n = 0;
   if (next !== js) { n += 1; if (!check) writeFileSync(jsFile, next); }
   for (const file of pages(PUB)) {

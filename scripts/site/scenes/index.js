@@ -28,11 +28,19 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let studio = null;
 let running = false;
 let last = 0;
+/** The scene the visitor is looking at. It has the real 3D canvas; any other one on screen shows a picture of itself. */
+let star = null;
+/** The most a frame may cost, in ms, so there is always room left for the page itself. */
+const BUDGET = 6.5;
+const MOST = 2.4e6;
 
 /* ——— One renderer, one set of studio lights ——— */
 function open() {
   if (studio) return studio;
   const canvas = document.createElement('canvas');
+  canvas.className = 'cx-scene';
+  canvas.setAttribute('aria-hidden', 'true');
+  canvas.style.pointerEvents = 'none';
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !window.cxSoft });
   renderer.setPixelRatio(1);
   renderer.setClearColor(0x000000, 0);
@@ -44,6 +52,24 @@ function open() {
   studio = { renderer, canvas, w: 0, h: 0, env: softboxes(renderer) };
   return studio;
 }
+
+/* ——— Getting ready. Building a scene takes work, so it is done in small pieces while nobody is scrolling. ——— */
+let moved = 0;
+addEventListener('scroll', () => { moved = performance.now(); }, { passive: true });
+const pause = (ms) => new Promise((go) => { setTimeout(go, ms); });
+const idle = () => new Promise((go) => { if (window.requestIdleCallback) requestIdleCallback(() => go(), { timeout: 300 }); else setTimeout(go, 24); });
+/** Waits for a quiet moment. Someone who is nearly there waits less, and nobody waits forever. */
+async function quiet(el) {
+  for (let i = 0; i < 40; i += 1) {
+    const r = el.getBoundingClientRect();
+    const close = r.top < innerHeight * 1.5 && r.bottom > -innerHeight * 0.5;
+    if (performance.now() - moved > (close ? 90 : 180) || (close && i > 14)) break;
+    await pause(60);
+  }
+  await idle();
+}
+/** One at a time, in the order they come up. */
+let line = Promise.resolve();
 
 /** A dark room with a few big soft lights: what every shiny thing in the scenes reflects. */
 function softboxes(renderer) {
@@ -92,10 +118,14 @@ class Mount {
     this.h = 0;
     this.W = 0;
     this.H = 0;
-    this.step = 0;
+    this.fit = 1; // how much of the full sharpness this device can draw in time
+    this.cost = 0; // ms a frame takes, measured before anyone saw it
     this.slow = 0;
     this.pace = 16;
-    this.due = 24;
+    this.due = 26;
+    this.held = false; // whether its own canvas has a picture in it
+    this.born = 0;
+    /* The scene's own canvas. It takes the taps and the drags, and holds the picture while another scene has the 3D. */
     this.canvas = document.createElement('canvas');
     this.canvas.className = 'cx-scene';
     this.canvas.setAttribute('aria-hidden', 'true');
@@ -103,91 +133,174 @@ class Mount {
   }
 
   async start() {
+    const { el } = this;
+    await quiet(el);
+    if (this.gone) return;
     const s = open();
     const phone = Math.min(innerWidth, screen.width) < 760;
-    const { scene } = this.el.dataset;
+    const { scene } = el.dataset;
     const make = MAKERS[scene] || (await DAY[scene]()).default;
-    this.act = await make({ el: this.el, canvas: this.canvas, picture, env: s.env, renderer: s.renderer, phone, wake: kick, fall: () => this.fall() });
+    this.act = await make({ el, canvas: this.canvas, picture, env: s.env, renderer: s.renderer, phone, wake: kick, rest: () => quiet(el), fall: () => this.fall() });
     if (this.gone) { this.act.off?.(); return; }
     this.cap = Math.min(devicePixelRatio || 1, this.act.cap || 2);
-    this.act.textures?.forEach((t) => s.renderer.initTexture(t));
-    if (s.renderer.compileAsync) await Promise.race([s.renderer.compileAsync(this.act.scene, this.act.camera), new Promise((go) => setTimeout(go, 3000))]);
+    for (const t of this.act.textures || []) { await quiet(el); if (this.gone) return; s.renderer.initTexture(t); }
+    if (s.renderer.compileAsync) await Promise.race([s.renderer.compileAsync(this.act.scene, this.act.camera), pause(3000)]);
+    await quiet(el);
     if (this.gone) { this.act.off?.(); return; }
-    this.sizer = new ResizeObserver(() => this.size());
-    this.sizer.observe(this.canvas);
     this.size();
-    this.eye = new IntersectionObserver((rows) => { this.seen = rows[rows.length - 1].isIntersecting; kick(); }, { rootMargin: '4% 0px' });
-    this.eye.observe(this.act.watch || this.canvas);
     this.act.tick(0, 0);
+    if (!this.measure()) { this.fall(); return; }
     this.draw();
     this.live = true;
-    this.el.classList.add('is-live');
-    this.el.dispatchEvent(new CustomEvent('scene:live'));
+    this.born = performance.now();
+    el.classList.add('is-live');
+    el.dispatchEvent(new CustomEvent('scene:live'));
+    this.sizer = new ResizeObserver(() => this.size());
+    this.sizer.observe(this.canvas);
+    this.eye = new IntersectionObserver((rows) => { this.seen = rows[rows.length - 1].isIntersecting; this.fresh = this.seen; if (!this.seen && this.done) this.fall(); kick(); }, { rootMargin: '4% 0px' });
+    this.eye.observe(this.act.watch || this.canvas);
     kick();
+  }
+
+  /**
+   * Times the scene at its heaviest before anyone has seen it, and picks a size this device can draw with time to spare.
+   * Says no if even a small one would drop frames: the page keeps its pictures, and nothing ever changes under a visitor.
+   */
+  measure() {
+    if (window.cxSoft && !window.cxProbe) return true;
+    const gl = studio.renderer.getContext();
+    const dot = new Uint8Array(4);
+    this.act.peak?.();
+    // Reading one dot back makes the graphics chip finish, so the clock is honest.
+    const time = (k, n) => {
+      const W = Math.max(1, Math.round(this.W * k));
+      const H = Math.max(1, Math.round(this.H * k));
+      let best = 1e9;
+      for (let i = 0; i < n; i += 1) { const t = performance.now(); this.render(W, H); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot); best = Math.min(best, performance.now() - t); }
+      return best;
+    };
+    time(0.5, 1);
+    const small = time(0.5, 3);
+    const all = small > BUDGET * 2.4 ? small * 4 : time(1, 3);
+    const each = Math.max(0, (all - small) / 0.75); // what the pixels cost at full size; the rest is the same at any size
+    const base = Math.max(0, all - each);
+    const room = Math.max(0.0001, BUDGET - base);
+    this.fit = Math.max(0.5, Math.min(1, Math.sqrt(room / Math.max(0.0001, each))));
+    this.cost = base + each * this.fit * this.fit;
+    if (star && star !== this) star.paint();
+    if (this.fit < 1) this.size();
+    this.act.tick(0, 0);
+    return this.cost < 15;
   }
 
   size() {
     const w = Math.max(1, this.canvas.clientWidth);
     const h = Math.max(1, this.canvas.clientHeight);
-    const dpr = Math.max(0.6, this.cap * [1, 0.8, 0.62, 0.48][this.step]);
+    const dpr = Math.max(0.5, Math.min(this.cap, Math.sqrt(MOST / (w * h))) * this.fit);
     const W = Math.round(w * dpr);
     const H = Math.round(h * dpr);
     if (W === this.W && H === this.H && w === this.w) return;
     Object.assign(this, { w, h, W, H, dpr });
-    this.canvas.width = W;
-    this.canvas.height = H;
     this.act.size(w, h, dpr);
     this.stale = true;
+    // A canvas goes blank when its size changes, so the new picture is drawn before the browser can show the empty one.
+    if (this.live) { this.act.tick(0, last / 1000); if (star === this) this.paint(); else this.draw(); }
     kick();
   }
 
-  draw() {
-    const { renderer, canvas } = studio;
-    // The drawing surface only ever grows, so two scenes on screen at once don't keep remaking it.
-    if (this.W > studio.w || this.H > studio.h) {
-      studio.w = Math.max(studio.w, this.W);
-      studio.h = Math.max(studio.h, this.H);
-      renderer.setSize(studio.w, studio.h, false);
-    }
+  render(W, H) {
+    const { renderer } = studio;
     renderer.setScissorTest(true);
-    renderer.setViewport(0, 0, this.W, this.H);
-    renderer.setScissor(0, 0, this.W, this.H);
+    if (star === this || !star) { if (studio.w !== W || studio.h !== H) { studio.w = W; studio.h = H; renderer.setSize(W, H, false); } }
+    // Borrowing the canvas for a moment. The scene on screen puts its own size back when it is drawn next.
+    else if (W > studio.w || H > studio.h) { studio.w = Math.max(W, studio.w); studio.h = Math.max(H, studio.h); renderer.setSize(studio.w, studio.h, false); star.stale = true; }
+    renderer.setViewport(0, 0, W, H);
+    renderer.setScissor(0, 0, W, H);
     renderer.toneMappingExposure = this.act.exposure || 1;
     renderer.render(this.act.scene, this.act.camera);
-    this.ctx.globalCompositeOperation = 'copy';
-    this.ctx.drawImage(canvas, 0, studio.h - this.H, this.W, this.H, 0, 0, this.W, this.H);
+  }
+
+  /** Straight to the screen. */
+  paint() {
+    this.render(this.W, this.H);
+    if (studio.canvas.style.opacity !== this.canvas.style.opacity) studio.canvas.style.opacity = this.canvas.style.opacity;
+    // The picture underneath has done its job
+    if (this.held) { this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height); this.held = false; }
     this.stale = false;
   }
 
-  /**
-   * Keeps it smooth: a scene that falls behind is drawn with fewer pixels, and one that is still behind at the bottom
-   * gives the section back. A phone that is saving its battery runs at a steady 30 whatever it draws, and that is fine.
-   */
-  keepUp(raw) {
-    this.pace = this.pace * 0.92 + raw * 0.08;
-    this.slow = raw > this.due ? this.slow + Math.min(4, raw / this.due) : Math.max(0, this.slow - 0.7);
-    if (this.slow < 30) return;
-    this.slow = 0;
-    const held = (t) => t > 30 && t < 37;
-    if (held(this.pace) && held(this.was || 0)) { this.due = 45; this.step = 0; } else if (this.step < 3) this.step += 1; else if (this.pace > 48) { this.fall(); return; }
-    this.was = this.pace;
-    this.size();
+  /** A picture of the scene in its own canvas, for when it does not have the 3D one. */
+  draw() {
+    const { W, H } = this;
+    // While another scene is on screen this one fits inside its canvas, which then never has to change size.
+    const k = star && star !== this && star.seen ? Math.min(1, studio.w / W, studio.h / H) : 1;
+    const w = Math.max(1, Math.floor(W * k));
+    const h = Math.max(1, Math.floor(H * k));
+    this.render(w, h);
+    if (this.canvas.width !== W || this.canvas.height !== H) { this.canvas.width = W; this.canvas.height = H; }
+    this.ctx.globalCompositeOperation = 'copy';
+    this.ctx.drawImage(studio.canvas, 0, studio.h - h, w, h, 0, 0, W, H);
+    this.held = true;
+    if (star && star !== this) star.stale = true;
+    this.stale = star === this;
   }
 
-  /** Today's section, exactly as it was. */
+  /** Takes over the 3D canvas. The scene that had it leaves a picture behind, all before the next frame is shown. */
+  lead() {
+    const was = star;
+    if (was === this) return;
+    if (was && was.live && was.seen) was.draw();
+    star = this;
+    this.canvas.after(studio.canvas);
+    this.paint();
+    // Someone who got here before it was ready sees it come up, not pop in
+    if (performance.now() - this.born < 400) studio.canvas.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' });
+  }
+
+  /**
+   * The size was picked for this device, so this rarely has anything to do. If the device slows down anyway (it is hot, or
+   * busy with something else), the scene gets a little softer, once in a while. It is never taken away while someone looks.
+   */
+  keepUp(raw, now) {
+    this.pace = this.pace * 0.92 + raw * 0.08;
+    this.slow = raw > this.due ? this.slow + Math.min(3, raw / this.due) : Math.max(0, this.slow - 0.8);
+    if (this.slow < 45 || now - (this.eased || 0) < 2000) return;
+    this.slow = 0;
+    this.eased = now;
+    // A phone that is saving its battery runs at a steady 30 whatever it draws, and that is fine.
+    const held = (t) => t > 30 && t < 37;
+    if (held(this.pace) && held(this.was || 0)) { this.due = 45; return; }
+    this.was = this.pace;
+    if (this.fit > 0.52) { this.fit = Math.max(0.5, this.fit * 0.78); this.size(); } else if (this.pace > 60) this.done = true;
+  }
+
+  /** The section exactly as it is without 3D. What the visitor is looking at stays where it is. */
   fall() {
     if (this.gone) return;
     this.gone = true;
+    const { el } = this;
     mounts.delete(this);
     this.sizer?.disconnect();
     this.eye?.disconnect();
     this.act?.off?.();
-    this.el.classList.remove('is-live');
-    this.el.classList.add('is-flat');
+    if (star === this) { star = null; studio.canvas.remove(); }
+    const root = document.documentElement;
+    const mark = el.nextElementSibling || el;
+    const before = mark.getBoundingClientRect().top;
+    const past = el.getBoundingClientRect().top < 0;
+    root.style.overflowAnchor = 'none';
+    el.classList.remove('is-live');
+    el.classList.add('is-flat');
     this.canvas.remove();
-    this.el.dispatchEvent(new CustomEvent('scene:flat'));
+    const lost = before - mark.getBoundingClientRect().top;
+    if (past && Math.abs(lost) > 1) scrollBy({ top: -lost, behavior: 'instant' });
+    requestAnimationFrame(() => { root.style.overflowAnchor = ''; });
+    el.dispatchEvent(new CustomEvent('scene:flat'));
   }
 }
+
+/** How much of a scene is on screen, in px. */
+const shown = (m) => { const r = m.canvas.getBoundingClientRect(); return Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top)); };
 
 function loop(now) {
   const raw = now - last;
@@ -195,15 +308,29 @@ function loop(now) {
   last = now;
   let any = false;
   if (!document.hidden) {
-    for (const m of mounts) {
-      if (!m.live || !m.seen) continue;
-      any = true;
+    const on = [...mounts].filter((m) => m.live && m.seen);
+    any = on.length > 0;
+    if (on.length) {
+      const has = star && on.includes(star) ? star : null;
+      let best = has || on[0];
+      if (on.length > 1) { let most = has ? shown(has) * 1.2 : -1; for (const m of on) if (m !== has) { const n = shown(m); if (n > most) { most = n; best = m; } } }
+      // Two at once only where there is time for both. Otherwise the smaller one holds still until it is its turn.
+      const both = on.length > 1 && (window.cxSoft || on.reduce((n, m) => n + m.cost, 0) < BUDGET * 1.5);
+      for (const m of on) {
+        if (m === best) continue;
+        if (!both && !m.fresh) continue;
+        const change = m.act.tick(m.fresh ? 0 : dt, now / 1000) !== false;
+        if (change || m.stale || m.fresh) m.draw();
+        m.fresh = false;
+      }
+      const m = best;
       const change = m.act.tick(dt, now / 1000) !== false;
-      if (change || m.stale) {
-        m.draw();
+      m.fresh = false;
+      if (star !== m) m.lead(); else if (change || m.stale) m.paint();
+      if (change) {
         // Flare reads this: while a scene is working, slow frames are the scene's to fix.
         window.cxBusy = now;
-        if (raw < 400) m.keepUp(raw);
+        if (raw < 400) m.keepUp(raw, now);
       }
     }
   }
@@ -219,7 +346,7 @@ export function mount(el) {
   el.cxScene = m;
   mounts.add(m);
   if (low(el)) { m.fall(); return m; }
-  m.start().catch((e) => { if (window.cxSoft) console.error(e); m.fall(); });
+  line = line.then(() => m.start()).catch((e) => { if (window.cxSoft) console.error(e); m.fall(); });
   return m;
 }
 /* A phone on its side has no room for words and a scene that holds still, so Flare's page shows its pictures there. */

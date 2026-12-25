@@ -107,12 +107,39 @@ body:has(> .cx-page) { margin: 0; background: var(--cx-ground); }
 }
 @keyframes cx-pop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
 
+/* ——— The studio in 35 seconds ——— */
+.cx-promo { position: relative; padding: clamp(40px, 5vw, 72px) 0; }
+.cx-promo__in { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(28px, 4.6vw, 68px); align-items: center; width: min(1240px, calc(100% - 64px)); }
+.cx-promo .cx-title { font-size: clamp(2rem, 3.7vw, 3.1rem); }
+.cx-promo .cx-lead { color: #1c1608; }
+.cx-promo .cx-film { box-shadow: 0 30px 70px -22px rgba(70, 34, 0, 0.62); }
+@media (max-width: 860px) {
+  .cx-promo__in { grid-template-columns: minmax(0, 1fr); gap: 26px; width: min(1240px, calc(100% - 40px)); }
+  .cx-promo__copy .cx-go { display: none; }
+  .cx-promo .cx-film { border-radius: 22px; }
+}
+
 /* ——— Logos ——— */
 .cx-logos { padding: clamp(36px, 5vw, 58px) 0; background: #fff; }
 .cx-logos p { margin-bottom: 26px; color: var(--cx-ink); font-weight: 700; text-align: center; }
 .cx-logos ul { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 26px clamp(22px, 2.9vw, 42px); }
 .cx-logos img { width: auto; height: 36px; max-width: 130px; object-fit: contain; }
 .cx-logos img.is-tall { height: 54px; }
+
+/* ——— Meet Flare, the film. Its place is kept here so nothing shifts; the rest is in cf-meet.css, which loads with it. ——— */
+.cx-who { padding-top: clamp(40px, 5vw, 64px); }
+.cx-who .cx-top { margin-bottom: clamp(26px, 3.4vw, 42px); }
+.mf { container-type: inline-size; position: relative; isolation: isolate; width: min(1160px, calc(100% - 64px)); margin-inline: auto; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 28px; background: #0b0a08; color: #fff; box-shadow: 0 50px 100px -40px rgba(60, 38, 0, 0.6), 0 0 0 1px rgba(255, 178, 0, 0.16); }
+.mf__glow { position: absolute; z-index: -1; left: 50%; top: 40%; width: 74%; aspect-ratio: 1; margin: -37% 0 0 -37%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 178, 0, 0.62), rgba(234, 118, 0, 0.26) 46%, rgba(234, 118, 0, 0)); }
+.mf .mf__flare { position: absolute; left: 50%; top: 9%; width: 36%; height: auto; aspect-ratio: 1; margin: 0; transform: translateX(-50%); }
+.mf__still { position: absolute; left: 6%; right: 6%; bottom: 13%; text-align: center; }
+.mf__title { font: 800 clamp(1.75rem, 5.2cqw, 3.7rem)/1.02 var(--cx-display); letter-spacing: -0.05em; }
+.mf__line { margin-top: 0.55em !important; color: rgba(255, 255, 255, 0.86); font-size: clamp(0.94rem, 1.75cqw, 1.24rem); font-weight: 500; line-height: 1.35; text-wrap: balance; }
+@media (max-width: 700px) {
+  .mf { width: calc(100% - 20px); aspect-ratio: 4 / 5; }
+  .mf .mf__flare { top: 13%; width: 62%; }
+  .mf__title { font-size: clamp(1.6rem, 8.6cqw, 2.4rem); }
+}
 
 /* ——— The story ——— */
 .cx-story { padding-bottom: 0; }
@@ -145,6 +172,7 @@ body:has(> .cx-page) { margin: 0; background: var(--cx-ground); }
 .cx-day__copy p { max-width: 52ch; margin: 18px auto 0; font-size: 1.15rem; }
 .cx-stars { display: flex; justify-content: center; gap: clamp(6px, 1.4vw, 14px); }
 .cx-stars .cx-icon { width: clamp(38px, 6vw, 68px); height: auto; fill: var(--cx-gold); color: var(--cx-gold); filter: drop-shadow(0 0 22px rgba(255, 178, 0, 0.55)); }
+@media (pointer: coarse) { .cx-stars .cx-icon { filter: none; } .cx-thread__line i { box-shadow: none; } }
 @keyframes cx-draw { from { transform: scaleY(0); } to { transform: none; } }
 @keyframes cx-rise { from { transform: translateY(70px); } to { transform: none; } }
 /* Through the lens (js/scenes.js): the section holds still while you scroll through it. */

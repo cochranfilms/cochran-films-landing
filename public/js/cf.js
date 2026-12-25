@@ -26,7 +26,8 @@ if (menu && toggle) {
     toggle.setAttribute('aria-expanded', String(open));
     $('.cx-hide', toggle).textContent = open ? 'Close the menu' : 'Open the menu';
     root.classList.toggle('cx-lock', open);
-    if (open) wake(menu);
+    clearTimeout(menu.cxT);
+    if (open) wake(menu); else menu.cxT = setTimeout(() => $$('.cx-cue', menu).forEach(park), 700);
   };
   toggle.addEventListener('click', () => set(!menu.classList.contains('is-open')));
   menu.addEventListener('click', (e) => { if (e.target.closest('a')) set(false); });
@@ -64,7 +65,8 @@ function iris(el) {
     Q[0] = Q[N];
     blades.forEach((b, i) => {
       const f = (p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`;
-      b.setAttribute('d', `M${f(P[i])}L${f(P[i + 1])}L${f(Q[i + 1])}A${R} ${R} 0 0 0 ${f(Q[i])}Z`);
+      // The two empty dots keep each blade's bounds the same as it turns, or the browser can skip a slice of it
+      b.setAttribute('d', `M-101 -101h0M101 101h0M${f(P[i])}L${f(P[i + 1])}L${f(Q[i + 1])}A${R} ${R} 0 0 0 ${f(Q[i])}Z`);
       const a = spin + ((i + 1.4) / N) * Math.PI * 2;
       const k = 0.5 + 0.5 * Math.cos(a + 2.2);
       b.setAttribute('fill', `rgb(${Math.round(20 + 34 * k)} ${Math.round(18 + 29 * k)} ${Math.round(14 + 20 * k)})`);
@@ -110,34 +112,86 @@ function dress(next) {
   if (window.CFCue) window.CFCue.wear(o);
   document.dispatchEvent(new CustomEvent('cf:look', { detail: o }));
 }
+/** Nothing heavy starts until the opening film is over. */
+const opened = root.classList.contains('cx-opening') ? new Promise((go) => { document.addEventListener('cf:opened', () => go(), { once: true }); setTimeout(go, 6500); }) : Promise.resolve();
 const cues = $$('.cx-cue[data-cue]');
 /* What a pointing Flare is there to point out, where the page doesn't say. */
 [['.cx-menu__end .cx-cue', '.cx-btn'], ['.cta-card .cx-cue', '.btn']].forEach(([who, what]) => $$(who).forEach((el) => { if (!el.dataset.aim) el.dataset.aim = what; }));
 let loaded = null;
+/* A phone or a tablet: the page is moved by hand, and every bit of the chip's time matters while it moves. */
+const touch = matchMedia('(pointer: coarse)');
+/* He starts a phone one notch softer than a desk, which nobody can see at that size and the phone can feel. */
+if (touch.matches) { try { if (!sessionStorage.getItem('cf-flare-level')) sessionStorage.setItem('cf-flare-level', /** @type {any} */ (navigator).deviceMemory <= 4 ? '2' : '1'); } catch { /* private window */ } }
+let moved = -1e4;
+addEventListener('scroll', () => { moved = performance.now(); }, { passive: true, capture: true });
+/** A moment when nobody is scrolling and the browser has nothing better to do. Waits up to a few seconds for one. */
+const calmly = async () => {
+  if (touch.matches) for (let i = 0; i < 40 && performance.now() - moved < 260; i += 1) await new Promise((go) => { setTimeout(go, 90); });
+  await new Promise((go) => { if (window.requestIdleCallback) requestIdleCallback(() => go(), { timeout: 500 }); else setTimeout(go, 40); });
+};
 const lite = () => calm.matches || (navigator.connection && navigator.connection.saveData);
 function load() {
   if (!loaded) loaded = import(/* cf:cue */'/js/cue.js?v=a7c17b2a'/* /cf:cue */).then(() => { window.CFCue.wear(outfit()); return window.CFCue.ready(); }).then(() => window.CFCue).catch(() => null);
   return loaded;
 }
 function live(el) { return load().then((cue) => (cue ? cue.mount(el) : null)); }
+/** He goes back to being a picture, so nothing is spent on a Flare nobody can see. */
+function park(el) { if (el.cueStage) { window.CFCue.unmount(el); el.classList.remove('is-live'); } }
+/* While a phone is being scrolled Flare holds still, all but the one who walks down the page with you. The page glides,
+   and he picks up where he was as soon as it stops. The homepage film keeps its own Flare going (window.cxStar). */
+if (touch.matches) {
+  let held = false;
+  /** @type {any} */
+  let end = 0;
+  let from = 0;
+  addEventListener('scroll', () => {
+    const cue = window.CFCue;
+    if (!cue || root.classList.contains('cx-opening')) return;
+    clearTimeout(end);
+    end = setTimeout(() => { held = false; from = scrollY; cue.only(null); }, 130);
+    if (held || Math.abs(scrollY - from) < 6) return;
+    held = true;
+    const walks = [...cue.stages].find((s) => s.visible && s.el.hasAttribute('data-walk'));
+    cue.only(window.cxStar || walks || {});
+  }, { passive: true });
+}
 /** Bring to life every Flare inside something that was hidden until now. */
 function wake(el) { if (!lite()) $$('.cx-cue[data-cue]', el).forEach(live); }
 if (!lite()) {
-  const near = new IntersectionObserver((rows) => rows.forEach((r) => { if (r.isIntersecting) { near.unobserve(r.target); live(r.target); } }), { rootMargin: '300px' });
-  const start = () => (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(() => cues.forEach((el) => { if (!el.closest('.cx-menu')) near.observe(el); }), { timeout: 1200 });
+  const near = new IntersectionObserver((rows) => rows.forEach((r) => { if (r.isIntersecting) { near.unobserve(r.target); calmly().then(() => live(r.target)); } }), { rootMargin: '300px' });
+  const start = () => opened.then(calmly).then(() => cues.forEach((el) => { if (!el.closest('.cx-menu, .cx-who')) near.observe(el); }));
   if (document.readyState === 'complete') start(); else addEventListener('load', start);
 }
 /* ——— The 3D scenes. Each one loads when it is close, and gives its section back as it was if it can't run. ——— */
 const scenes = lite() || !window.WebGL2RenderingContext ? [] : $$('[data-scene]');
 if (scenes.length) {
   root.classList.add('cx-3d');
+  // They come along well before they are needed, and are put together in the quiet moments between scrolls.
   const close = new IntersectionObserver((rows) => rows.forEach((r) => {
     if (!r.isIntersecting) return;
     close.unobserve(r.target);
-    import(/* cf:scenes */'/js/scenes.js?v=dbf590fd'/* /cf:scenes */).then((m) => m.mount(r.target)).catch(() => r.target.classList.add('is-flat'));
-  }), { rootMargin: '600px 0px' });
-  const watch = () => scenes.forEach((el) => close.observe(el));
+    import(/* cf:scenes */'/js/scenes.js?v=cc8a611b'/* /cf:scenes */).then((m) => m.mount(r.target)).catch(() => r.target.classList.add('is-flat'));
+  }), { rootMargin: '220% 0px' });
+  const watch = () => opened.then(() => scenes.forEach((el) => close.observe(el)));
   if (document.readyState === 'complete') watch(); else addEventListener('load', watch);
+}
+/* ——— Meet Flare, the homepage film. It comes along when it is close, and brings its own styles. ——— */
+const reel = $('[data-flare-film]');
+if (reel) {
+  const near = new IntersectionObserver((rows) => {
+    if (!rows.some((r) => r.isIntersecting)) return;
+    near.disconnect();
+    opened.then(calmly).then(() => {
+      const [js, css] = /* cf:meet */['/js/meet.js?v=2b9638f4', '/css/cf-meet.css?v=1b76ef09']/* /cf:meet */;
+      const look = document.createElement('link');
+      look.rel = 'stylesheet';
+      look.href = css;
+      const styled = new Promise((go, no) => { look.onload = go; look.onerror = no; });
+      document.head.append(look);
+      return Promise.all([import(js), styled]).then(([m]) => m.film({ box: reel, iris, live, lite, dress, outfit }));
+    }).catch(() => reel.classList.add('is-plain'));
+  }, { rootMargin: '900px 0px' });
+  near.observe(reel);
 }
 /* A clap of the board snaps the aperture behind it. */
 document.addEventListener('cue:clap', (e) => { const i = e.target.closest('[data-cue-scene]') && $('[data-iris]', e.target.closest('[data-cue-scene]')); if (i && i.cxIris) i.cxIris.snap(); });
@@ -155,7 +209,7 @@ let aimed = null;
 let letGo = 0;
 function besides(a) {
   const area = a.closest('.cx-menu, .cx-guide__panel, .cta-card, section');
-  const el = area && $$('.cx-cue[data-cue]', area).find((c) => !a.contains(c) && !c.contains(a) && !c.matches('[data-walk], [data-cue-total], [data-cue-rate]') && c.getClientRects().length);
+  const el = area && $$('.cx-cue[data-cue]', area).find((c) => !a.contains(c) && !c.contains(a) && !c.matches('[data-walk], [data-cue-total], [data-cue-rate], [data-star]') && c.getClientRects().length);
   if (!el) return null;
   const r = el.getBoundingClientRect();
   return r.bottom > 40 && r.top < innerHeight - 40 ? el : null;
@@ -255,20 +309,58 @@ $$('.cx-faq').forEach((list) => {
 /* ——— Films: a picture until you press play ——— */
 $$('[data-film]').forEach((b) => b.addEventListener('click', () => {
   const f = document.createElement('iframe');
-  f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.film}?rel=0&playsinline=1&autoplay=1${b.dataset.start ? `&start=${b.dataset.start}` : ''}`;
+  const box = b.parentElement;
+  const room = box.closest('[data-scene="room"]');
+  f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.film}?rel=0&playsinline=1&autoplay=1${b.dataset.start ? `&start=${b.dataset.start}` : ''}${room ? `&enablejsapi=1&origin=${encodeURIComponent(location.origin)}` : ''}`;
   f.title = b.dataset.title || 'Film';
   f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
   f.allowFullscreen = true;
-  b.parentElement.append(f);
+  if (room) hear(f, room);
+  box.append(f);
   b.remove();
   f.focus();
 }));
+/** Hears whether a YouTube player is playing, and how far along it is, so the room around it can follow. */
+function hear(f, room) {
+  const FROM = 'https://www.youtube-nocookie.com';
+  const film = { state: 'loading', at: 0, of: 0 };
+  let answered = false;
+  const share = () => room.dispatchEvent(new CustomEvent('cf:film', { detail: { ...film } }));
+  const send = (m) => { if (f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ id: 'cf-room', channel: 'widget', ...m }), FROM); };
+  addEventListener('message', (e) => {
+    if (e.source !== f.contentWindow || e.origin !== FROM) return;
+    let m = null;
+    try { m = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
+    if (!m || !m.event) return;
+    const info = m.info && typeof m.info === 'object' ? m.info : {};
+    const code = m.event === 'onStateChange' && typeof m.info === 'number' ? m.info : info.playerState;
+    if (typeof info.currentTime === 'number') film.at = info.currentTime;
+    if (typeof info.duration === 'number') film.of = info.duration;
+    if (typeof code === 'number') answered = true;
+    const state = code === 1 ? 'playing' : code === 2 ? 'paused' : code === 0 ? 'ended' : film.state;
+    if (state !== film.state || (state === 'playing' && film.of)) { film.state = state; share(); }
+  });
+  f.addEventListener('load', () => {
+    send({ event: 'listening' });
+    send({ event: 'command', func: 'addEventListener', args: ['onStateChange'] });
+    // Some browsers keep the player from answering. It was asked to play, so the lights go down either way.
+    setTimeout(() => { if (!answered) { film.state = 'playing'; share(); } }, 2500);
+  });
+}
+/* Our own video. Every button for it plays the same one, and the play button on the picture steps aside. */
 $$('[data-reel]').forEach((b) => b.addEventListener('click', () => {
-  const v = $('video', b.parentElement);
+  const box = b.dataset.reel ? $(`#${b.dataset.reel}`) : b.parentElement;
+  const v = $('video', box);
+  const face = $('button', box);
   v.controls = true;
   v.muted = false;
-  v.play();
-  b.remove();
+  if (v.ended) v.currentTime = 0;
+  const go = v.play();
+  if (go) go.catch(() => { /* the player's own button is there */ });
+  if (face) face.remove();
+  v.focus({ preventScroll: true });
+  const r = box.getBoundingClientRect();
+  if (r.top < 60 || r.bottom > innerHeight) box.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
 }));
 
 /* ——— Flare the guide ——— */
@@ -348,7 +440,11 @@ function guide() {
     box.classList.toggle('is-open', yes);
     panel.inert = !yes;
     btn.setAttribute('aria-expanded', String(yes));
-    if (yes) { if (!lite()) live($('.cx-guide__top .cx-cue', box)); $('.cx-guide__close', box).focus({ preventScroll: true }); tell('guide_open'); }
+    // Nobody sees him while the panel is shut
+    const inside = $('.cx-guide__top .cx-cue', box);
+    clearTimeout(inside.cxT);
+    if (!yes) inside.cxT = setTimeout(() => park(inside), 450);
+    if (yes) { if (!lite()) live(inside); $('.cx-guide__close', box).focus({ preventScroll: true }); tell('guide_open'); }
   };
   btn.addEventListener('click', () => open(true));
   $('.cx-guide__close', box).addEventListener('click', () => { open(false); btn.focus({ preventScroll: true }); });
@@ -430,7 +526,8 @@ const corner = guide();
 /** The Flare that should react to something: the one beside it, the big one on screen, or the one in the corner. */
 function flareNear(el) {
   const scene = el && el.closest && el.closest('[data-cue-scene], section, .modal-overlay');
-  const onScreen = (c) => { const r = c.getBoundingClientRect(); return c.cueStage && r.width > 1 && r.bottom > 60 && r.top < innerHeight - 60; };
+  // The one in the homepage film has a part to play and takes no other direction.
+  const onScreen = (c) => { const r = c.getBoundingClientRect(); return c.cueStage && !c.hasAttribute('data-star') && r.width > 1 && r.bottom > 60 && r.top < innerHeight - 60; };
   const pick = (scene && $$('.cx-cue[data-cue]', scene).find(onScreen)) || cues.find((c) => !c.closest('.cx-menu') && onScreen(c)) || (corner && corner.box.classList.contains('is-here') && corner.stage());
   return pick && pick.cueStage && !(corner && pick === corner.stage() && outfit().rest) ? pick.cueStage : null;
 }
@@ -506,7 +603,7 @@ $$('[data-replay]').forEach((b) => b.addEventListener('click', () => { scrollTo(
 
 /* ——— The opening. The line in <head> decides if this visit gets it (scripts/site/chrome.mjs). ——— */
 if (root.classList.contains('cx-opening')) {
-  import(/* cf:open */'/js/open.js?v=ddf6f496'/* /cf:open */)
+  import(/* cf:open */'/js/open.js?v=e7790a27'/* /cf:open */)
     .then((m) => m.open({ iris, live, lite, calm, corner, resting: outfit().rest }))
-    .catch(() => root.classList.remove('cx-opening'));
+    .catch(() => { root.classList.remove('cx-opening'); document.dispatchEvent(new CustomEvent('cf:opened')); });
 }

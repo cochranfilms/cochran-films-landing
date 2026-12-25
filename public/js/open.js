@@ -8,6 +8,10 @@
  *
  * Every frame is worked out from the time that has passed, so a slow phone sees fewer frames, never a longer film.
  * It waits for Flare up to WAIT, runs for ENDS seconds, and is gone within five seconds whatever happens.
+ *
+ * On a phone the same film is a short video, made from this one ahead of time (/assets/open/, one for each outfit). The
+ * phone's video chip plays it, the words sit on top as real type, and nothing heavy loads until it is over. If it is not
+ * ready in time, or the phone is saving its battery and won't play it, the still version shows instead.
  */
 const WAIT = 900;
 const LANDS = 0.62;
@@ -17,6 +21,9 @@ const FLASH = 2.55;
 const FLIES = 3.3;
 const ENDS = 4.05;
 const BLADES = 9;
+/* The phone's video: it starts this far in, and its frame is this much taller than it is wide. */
+const CUT_IN = 0.08;
+const TALL = 2.4;
 const TAU = Math.PI * 2;
 
 const clamp = (x) => Math.max(0, Math.min(1, x));
@@ -57,13 +64,14 @@ export async function open({ iris, live, lite, calm, corner, resting }) {
   box.className = 'cx-open';
   const gone = () => { box.remove(); root.classList.remove('cx-opening'); };
   try {
-    if (calm.matches || resting) { await still(box, gone); return; }
-    await film(box, gone, began, { iris, live, lite, corner });
+    if (calm.matches || resting) await still(box, gone);
+    else if (window.cxFilm) { if (!(await pocket(box, gone, began, { iris, corner }))) await still(box, gone); } else await film(box, gone, began, { iris, live, lite, corner });
   } catch (e) {
     if (window.CFCue) window.CFCue.only(null);
     document.querySelectorAll('.is-waiting').forEach((el) => el.classList.remove('is-waiting'));
     gone();
   }
+  document.dispatchEvent(new CustomEvent('cf:opened'));
 }
 
 /** Less motion, or Flare is off the clock: the name and a still, then the page. */
@@ -75,6 +83,174 @@ async function still(box, gone) {
   box.classList.add('is-leaving');
   await after(320);
   gone();
+}
+
+/** Where the lens is headed: the page's own lens, a big Flare with no lens around him, or his corner. */
+function landing(corner) {
+  const onScreen = (el) => { const r = el.getBoundingClientRect(); return r.width > 40 && r.top > -r.height * 0.3 && r.bottom < innerHeight + r.height * 0.45; };
+  const home = [...document.querySelectorAll('main .cx-lens')].find(onScreen) || null;
+  const homeCue = home ? home.querySelector('.cx-cue[data-cue]') : [...document.querySelectorAll('main .cx-cue[data-cue]')].find(onScreen) || null;
+  const spot = () => {
+    // A Flare with no lens around it: land so the two pictures of Flare lie exactly on top of each other.
+    if (!home && homeCue) { const r = homeCue.getBoundingClientRect(); const w = (Math.min(r.height, r.width / 0.9)) / 0.92; return { x: r.left + r.width / 2, y: r.top + r.height / 2 - w * 0.065, w }; }
+    if (home) { const r = home.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; }
+    if (corner) { const r = corner.box.getBoundingClientRect(); const k = r.width / 112; return { x: r.left + 56 * k, y: r.bottom - 49 * k, w: 118 * k }; }
+    return { x: innerWidth / 2, y: innerHeight / 2, w: 120 };
+  };
+  return { home, homeCue, spot };
+}
+
+/** Nine blades around a hole of radius r, out past the corners of the screen. */
+function shutter(g, W, H, at, r, spin, alpha) {
+  const R = Math.hypot(W, H) * 1.25;
+  if (r > R * 0.9 || alpha <= 0) return null;
+  const p = Array.from({ length: BLADES + 1 }, (_, i) => { const a = spin + (i / BLADES) * TAU; return [Math.cos(a) * r, Math.sin(a) * r, a]; });
+  const swing = TAU / BLADES / 2 + Math.PI / 2;
+  const end = (i) => { const a = p[i][2] - TAU / BLADES + swing; return [p[i][0] + Math.cos(a) * R, p[i][1] + Math.sin(a) * R]; };
+  g.save();
+  g.globalAlpha = alpha;
+  g.translate(at.x, at.y);
+  g.lineJoin = 'round';
+  for (let i = 0; i < BLADES; i += 1) {
+    const a = end(i);
+    const b = end(i + 1);
+    const k = 0.5 + 0.5 * Math.cos(p[i][2] + 2.4);
+    g.beginPath();
+    g.moveTo(p[i][0], p[i][1]);
+    g.lineTo(p[i + 1][0], p[i + 1][1]);
+    g.lineTo(b[0], b[1]);
+    g.lineTo(a[0], a[1]);
+    g.closePath();
+    g.fillStyle = `rgb(${11 + 20 * k | 0},${10 + 17 * k | 0},${8 + 12 * k | 0})`;
+    g.fill();
+    g.strokeStyle = g.fillStyle;
+    g.lineWidth = 1;
+    g.stroke();
+  }
+  g.strokeStyle = 'rgba(255,178,0,.75)';
+  g.lineWidth = 2;
+  g.beginPath();
+  for (let i = 1; i <= BLADES; i += 1) { const b = end(i); g.moveTo(p[i - 1][0], p[i - 1][1]); g.lineTo(p[i][0], p[i][1]); g.lineTo(b[0], b[1]); }
+  g.stroke();
+  g.restore();
+  return p;
+}
+
+/** The phone's version. Says false if the video can't play, before anything has been shown. */
+async function pocket(box, gone, began, { iris, corner }) {
+  const reel = await Promise.race([window.cxFilm, after(Math.max(60, 1050 - (performance.now() - began)))]);
+  if (!reel) return false;
+  box.classList.add('cx-open--pocket');
+  box.innerHTML = HTML.replace('<canvas', '<video class="cx-open__film" muted playsinline disablepictureinpicture disableremoteplayback aria-hidden="true"></video><canvas');
+  document.body.append(box);
+  const $ = (s) => box.querySelector(s);
+  const reelEl = $('video');
+  const url = URL.createObjectURL(reel);
+  const clean = () => { reelEl.removeAttribute('src'); reelEl.load(); URL.revokeObjectURL(url); };
+  const bail = () => { clean(); box.replaceChildren(); box.classList.remove('cx-open--pocket'); return false; };
+  const lens = $('.cx-open__lens');
+  const canvas = $('canvas');
+  const flare = $('.cx-cue');
+  const img = $('.cx-cue img');
+  const W = innerWidth;
+  const H = innerHeight;
+  // The lens in the video lands exactly where the page draws its own
+  const k = Math.max(1, H / (W * TALL));
+  const size = W * 0.9 * k;
+  const from = { x: W / 2, y: H * 0.43, w: size };
+  Object.assign(reelEl.style, { width: `${W * k}px`, height: `${W * TALL * k}px`, left: `${(W - W * k) / 2}px`, top: `${0.43 * (H - W * TALL * k)}px` });
+  box.style.setProperty('--words', `${from.y + size / 2}px`);
+  Object.assign(lens.style, { width: `${size}px`, height: `${size}px`, opacity: '0' });
+  iris($('.cx-iris'));
+  $('.cx-iris').cxIris.set(0.84);
+  box.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+
+  const { home, homeCue, spot } = landing(corner);
+  img.src = homeCue ? homeCue.querySelector('img').currentSrc || homeCue.querySelector('img').src : '/assets/flare/wave.webp';
+  img.decode().catch(() => {});
+  reelEl.muted = true;
+  reelEl.src = url;
+  // Autoplay is refused when a phone saves its battery. The still version covers that.
+  const on = await Promise.race([reelEl.play().then(() => true, () => false), after(700).then(() => false)]);
+  if (!on) return bail();
+  box.classList.add('is-on');
+
+  /* The words and the flash, handed to the browser in one go so nothing has to run while the film does. */
+  const now = reelEl.currentTime + CUT_IN;
+  const at = (t) => (t - now) * 1000;
+  const words = [...box.querySelectorAll('.cx-open__words b')].map((el, i) => {
+    const [a, b] = [[0.3, UNFOLDS], [UNFOLDS + 0.06, FLASH], [FLASH + 0.02, FLIES + 0.22]][i];
+    const d = b - a;
+    return el.animate([
+      { opacity: 0, transform: 'translateY(44px) scale(0.86)', easing: 'cubic-bezier(0.2, 1.4, 0.4, 1)' },
+      { opacity: 1, transform: 'none', offset: Math.min(0.9, 0.34 / d) },
+      { opacity: 1, transform: 'none', offset: i === 2 ? 1 - 0.22 / d : 0.999 },
+      { opacity: 0, transform: i === 2 ? 'translateY(24px)' : 'none' },
+    ], { delay: at(a), duration: d * 1000, fill: 'both' });
+  });
+  const flash = $('.cx-open__flash').animate([{ opacity: 1 }, { opacity: 1, offset: 0.12, easing: 'cubic-bezier(0.1, 0.7, 0.3, 1)' }, { opacity: 0 }], { delay: at(FLASH - 0.03), duration: 530, fill: 'forwards' });
+
+  /* It runs by itself until it is time to land, or until someone has seen enough. */
+  await new Promise((go) => {
+    const end = () => { removeEventListener('keydown', key); go(); };
+    const key = (e) => { if (['Escape', 'Enter', ' ', 'Tab'].includes(e.key)) end(); };
+    addEventListener('keydown', key);
+    $('.cx-open__skip').addEventListener('click', end);
+    reelEl.addEventListener('ended', end);
+    setTimeout(end, at(FLIES));
+  });
+  $('.cx-open__skip').hidden = true;
+  if (flash.playState !== 'finished') flash.cancel();
+  words.slice(0, 2).forEach((a) => a.cancel());
+
+  /* The landing: one picture that flies home, and the blades that open the page up behind it. */
+  if (home) home.classList.add('is-waiting');
+  if (homeCue) { homeCue.removeAttribute('data-cue-enter'); homeCue.classList.add('is-waiting'); }
+  const T = (ENDS - FLIES) * 1000;
+  const to = spot();
+  const place = (f) => { const x = mix(from.x, to.x, f); const y = mix(from.y, to.y, f) - Math.sin(f * Math.PI) * H * 0.05; return { x, y, s: mix(1, to.w / size, f) }; };
+  const STEPS = 24;
+  lens.animate(Array.from({ length: STEPS + 1 }, (_, i) => { const p = place(both(clamp((i / STEPS) / 0.9))); return { transform: `translate3d(${p.x - size / 2}px, ${p.y - size / 2}px, 0) scale(${p.s})` }; }), { duration: T, fill: 'forwards' });
+  lens.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 130, fill: 'forwards' });
+  if (!home) for (const el of [$('.cx-lens__ring'), $('.cx-iris')]) el.animate([{ opacity: 1 }, { opacity: 1, offset: 0.35 }, { opacity: 0, offset: 0.75 }, { opacity: 0 }], { duration: T, fill: 'forwards' });
+  const dpr = Math.min(devicePixelRatio || 1, 1.5);
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  const g = canvas.getContext('2d');
+  g.scale(dpr, dpr);
+  const far = Math.hypot(W, H);
+  await new Promise((done) => {
+    const start = performance.now();
+    const limit = setTimeout(done, T + 500);
+    const tick = () => {
+      const t = (performance.now() - start) / 1000;
+      const f = place(both(clamp(t / (T / 1000) / 0.9)));
+      if (t >= T / 1000) { clearTimeout(limit); done(); return; }
+      const k2 = part(t, 0.04, T / 1000 - 0.06);
+      const r = to.w * 0.4 * f.s + far * 1.05 * k2 * k2 * (3 - 2 * k2);
+      g.clearRect(0, 0, W, H);
+      const p = shutter(g, W, H, f, r, 0.3 + k2 * 1.2, part(t, 0, 0.13));
+      if (t > 0.13) reelEl.style.visibility = 'hidden';
+      if (p) {
+        g.save();
+        g.globalCompositeOperation = 'destination-out';
+        g.translate(f.x, f.y);
+        g.beginPath();
+        p.slice(0, BLADES).forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](q[0], q[1]));
+        g.fill();
+        g.restore();
+      }
+      requestAnimationFrame(tick);
+    };
+    tick();
+  });
+  if (home) home.classList.remove('is-waiting');
+  if (homeCue) homeCue.classList.remove('is-waiting');
+  if (!homeCue && corner) corner.arrive();
+  flare.remove();
+  gone();
+  clean();
+  return true;
 }
 
 async function film(box, gone, began, { iris, live, lite, corner }) {
@@ -115,30 +291,22 @@ async function film(box, gone, began, { iris, live, lite, corner }) {
 
   // Flare comes along as soon as the 3D is ready. Until then the stills play the same part.
   let actor = null;
+  /** Where he looks, until he is told otherwise. A moving mouse still catches his eye. */
+  const eyes = (x, y) => { if (actor) { actor.at = [x, y]; actor.glance = 9; } };
   await painted();
   if (!lite()) {
     const ready = live(flare).then((s) => {
       if (!s || !window.CFCue.able()) return;
-      s.gaze = [0, 0];
       s.warm();
       window.CFCue.only(s);
       actor = s;
+      eyes(0, 0);
     });
     await Promise.race([ready, after(Math.max(0, WAIT - (performance.now() - began)))]);
   }
   box.classList.add('is-on');
 
-  // Where the lens is headed
-  const onScreen = (el) => { const r = el.getBoundingClientRect(); return r.width > 40 && r.top > -r.height * 0.3 && r.bottom < innerHeight + r.height * 0.45; };
-  const home = [...document.querySelectorAll('main .cx-lens')].find(onScreen) || null;
-  const homeCue = home ? home.querySelector('.cx-cue[data-cue]') : [...document.querySelectorAll('main .cx-cue[data-cue]')].find(onScreen) || null;
-  const spot = () => {
-    // A Flare with no lens around it: land so the two pictures of Flare lie exactly on top of each other.
-    if (!home && homeCue) { const r = homeCue.getBoundingClientRect(); const w = (Math.min(r.height, r.width / 0.9)) / 0.92; return { x: r.left + r.width / 2, y: r.top + r.height / 2 - w * 0.065, w }; }
-    if (home) { const r = home.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; }
-    if (corner) { const r = corner.box.getBoundingClientRect(); const k = r.width / 112; return { x: r.left + 56 * k, y: r.bottom - 49 * k, w: 118 * k }; }
-    return { x: innerWidth / 2, y: innerHeight / 2, w: 120 };
-  };
+  const { home, homeCue, spot } = landing(corner);
 
   /** The set behind the lens: dark, warm in the middle, with the light turning slowly round. */
   function set(t, at) {
@@ -170,41 +338,7 @@ async function film(box, gone, began, { iris, live, lite, corner }) {
     }
   }
 
-  /** Nine blades around a hole of radius r, out past the corners of the screen. */
-  function blades(at, r, spin, alpha) {
-    const R = Math.hypot(W, H) * 1.25;
-    if (r > R * 0.9 || alpha <= 0) return;
-    const p = Array.from({ length: BLADES + 1 }, (_, i) => { const a = spin + (i / BLADES) * TAU; return [Math.cos(a) * r, Math.sin(a) * r, a]; });
-    const swing = TAU / BLADES / 2 + Math.PI / 2;
-    const end = (i) => { const a = p[i][2] - TAU / BLADES + swing; return [p[i][0] + Math.cos(a) * R, p[i][1] + Math.sin(a) * R]; };
-    g.save();
-    g.globalAlpha = alpha;
-    g.translate(at.x, at.y);
-    g.lineJoin = 'round';
-    for (let i = 0; i < BLADES; i += 1) {
-      const a = end(i);
-      const b = end(i + 1);
-      const k = 0.5 + 0.5 * Math.cos(p[i][2] + 2.4);
-      g.beginPath();
-      g.moveTo(p[i][0], p[i][1]);
-      g.lineTo(p[i + 1][0], p[i + 1][1]);
-      g.lineTo(b[0], b[1]);
-      g.lineTo(a[0], a[1]);
-      g.closePath();
-      g.fillStyle = `rgb(${11 + 20 * k | 0},${10 + 17 * k | 0},${8 + 12 * k | 0})`;
-      g.fill();
-      g.strokeStyle = g.fillStyle;
-      g.lineWidth = 1;
-      g.stroke();
-    }
-    g.strokeStyle = 'rgba(255,178,0,.75)';
-    g.lineWidth = 2;
-    g.beginPath();
-    for (let i = 1; i <= BLADES; i += 1) { const b = end(i); g.moveTo(p[i - 1][0], p[i - 1][1]); g.lineTo(p[i][0], p[i][1]); g.lineTo(b[0], b[1]); }
-    g.stroke();
-    g.restore();
-    return p;
-  }
+  const blades = (at, r, spin, alpha) => shutter(g, W, H, at, r, spin, alpha);
 
   /** Little blades fly out when the mane opens. */
   const bits = Array.from({ length: 27 }, (_, i) => ({ a: (i / 27) * TAU + ((i * 7) % 5) * 0.05, v: 0.62 + ((i * 13) % 9) / 11, s: 0.5 + ((i * 5) % 7) / 8, c: ['#ffb200', '#ea7600', '#fbeed6'][i % 3], r: (i % 2 ? 1 : -1) * (2 + (i % 4)) }));
@@ -232,11 +366,11 @@ async function film(box, gone, began, { iris, live, lite, corner }) {
   // Flare's part, in order
   const cast = (name, img) => () => { if (actor) actor.pose(name); if (img) flare.querySelector('img').src = `/assets/flare/${img}.webp`; };
   const script = [
-    [LANDS, () => { if (actor) actor.squash = 0.34; }],
+    [LANDS, () => { if (actor) { actor.entered = true; actor.squash = 0.34; } }],
     [UNFOLDS, () => { cast('stand', 'cheer')(); if (actor) actor.hop(0.75); }],
-    [UNFOLDS + 0.3, () => { if (actor) actor.gaze = [-0.95, 0.1]; }],
-    [UNFOLDS + 0.62, () => { if (actor) actor.gaze = [0.9, 0.05]; }],
-    [SNAPS, () => { if (actor && !skipped) { actor.gaze = [0, 0]; actor.snap(); } }],
+    [UNFOLDS + 0.3, () => eyes(-0.95, 0.1)],
+    [UNFOLDS + 0.62, () => eyes(0.9, 0.05)],
+    [SNAPS, () => { if (actor && !skipped) { eyes(0, 0); actor.snap(); } }],
     [FLASH + 0.05, () => {
       // Everything the page needs gets made behind the flash.
       if (home) home.classList.add('is-waiting');
@@ -268,7 +402,7 @@ async function film(box, gone, began, { iris, live, lite, corner }) {
     // The drop, and the shutter, follow the film's clock
     if (actor) {
       const d = part(t, 0.14, LANDS);
-      actor.lift = d < 1 ? (1 - d * d) * 6 : 0;
+      if (t < LANDS) { actor.entered = false; actor.enterT = 0; actor.air = (1 - d * d) * 6; }
       if (!skipped && actor.snapT !== undefined && t < FLIES) actor.snapT = Math.max(actor.snapT, t - SNAPS - 0.02);
     } else flare.style.transform = t < LANDS ? `translateY(${-(1 - part(t, 0.14, LANDS) ** 2) * 160}%)` : '';
 
@@ -341,9 +475,8 @@ async function film(box, gone, began, { iris, live, lite, corner }) {
   const cue = window.CFCue;
   if (home) home.classList.remove('is-waiting');
   if (homeCue) homeCue.classList.remove('is-waiting');
-  if (homeCue && actor) { const s = await live(homeCue); if (s) { actor.gaze = null; s.takeOver(actor); } }
+  if (homeCue && actor) { const s = await live(homeCue); if (s) { actor.glance = 0; s.takeOver(actor); } }
   if (cue) { cue.unmount(flare); cue.only(null); }
   if (!homeCue && corner) corner.arrive();
   gone();
-  document.dispatchEvent(new CustomEvent('cf:opened'));
 }

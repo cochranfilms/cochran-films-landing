@@ -12,10 +12,10 @@ const PITCH = WIDE * 2 + 0.115;
 const SECTION = [[/tpain/, 'iheart'], [/shawnta/, 'shawnta'], [/house|drone|kitchen/, 'realestate'], [/ball/, 'civic'], [/./, 'production']];
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
-const VERTEX = `attribute vec2 film; attribute vec3 side; varying vec2 vF; varying vec3 vN; varying vec3 vV; varying float vK;
-  uniform float lift; uniform float mid; uniform vec3 P; uniform vec3 T; uniform vec3 U; uniform vec3 Z; uniform float grow; uniform vec3 push;
+const VERTEX = `attribute vec2 film; varying vec2 vF; varying vec3 vN; varying vec3 vV; varying float vK;
+  uniform float lift; uniform float mid; uniform vec3 P; uniform vec3 T; uniform vec3 U; uniform vec3 Z;
   void main(){ vF = film; vec3 q = position; vec3 n = normal; float d = film.x - mid; float k = lift * smoothstep(${(PITCH * 0.98).toFixed(3)}, ${(WIDE * 0.92).toFixed(3)}, abs(d));
-    vec3 flatq = P + T * d + U * film.y; q = mix(q, flatq, k * .9) + Z * k * .62; n = normalize(mix(n, Z, k)); q = mix(q, flatq + Z * .62 + (q - flatq - Z * .62) + (T * d + U * film.y) * .13, k); q += side * (grow - 1.) * film.y + push; vK = k;
+    vec3 flatq = P + T * d + U * film.y; q = mix(q, flatq, k * .9) + Z * k * .62; n = normalize(mix(n, Z, k)); q = mix(q, flatq + Z * .62 + (q - flatq - Z * .62) + (T * d + U * film.y) * .13, k); vK = k;
     vec4 p = modelViewMatrix * vec4(q, 1.); vV = -p.xyz; vN = normalMatrix * n; gl_Position = projectionMatrix * p; }`;
 
 const FILM = `precision highp float; varying vec2 vF; varying vec3 vN; varying vec3 vV; varying float vK;
@@ -51,10 +51,6 @@ const FILM = `precision highp float; varying vec2 vF; varying vec3 vN; varying v
     gl_FragColor = vec4(gl_FragColor.rgb * solid, solid);
   }`;
 
-/** Soft light spilling round the film, and the soft shadow it drops on the wall behind. */
-const HALO = `precision highp float; varying vec2 vF; uniform vec3 tint; uniform float power; uniform float stop;
-  void main(){ float y = abs(vF.y); float a = exp(-y * y * 3.6) * smoothstep(1., .55, y); float m = mix(.45, 1., exp(-vF.x * vF.x * .035)); a *= power * m * smoothstep(stop, stop - 1.5, vF.x); gl_FragColor = vec4(tint * a, a * (tint.r > .1 ? .0 : 1.)); }`;
-
 function edgePrint() {
   const W = 1024; const H = 32;
   const c = document.createElement('canvas');
@@ -81,7 +77,7 @@ function edgePrint() {
   return t;
 }
 
-export default async function ribbon({ el, canvas, picture, phone, renderer }) {
+export default async function ribbon({ el, canvas, phone, renderer, rest }) {
   const pics = [...el.querySelectorAll('.cx-wall__tilt img')];
   const N = pics.length;
   /* All the pictures on one sheet */
@@ -92,12 +88,15 @@ export default async function ribbon({ el, canvas, picture, phone, renderer }) {
   sheet.height = ch * 4;
   const pen = sheet.getContext('2d');
   const bits = await Promise.all(pics.map(async (img) => createImageBitmap(await (await fetch(img.getAttribute('src'))).blob())));
-  bits.forEach((b, i) => { pen.drawImage(b, (i % 4) * cw, sheet.height - (Math.floor(i / 4) + 1) * ch, cw, ch); b.close(); });
+  // A few at a time, so the page never waits for them
+  for (let i = 0; i < bits.length; i += 1) { if (i % 3 === 0) await rest(); const b = bits[i]; pen.drawImage(b, (i % 4) * cw, sheet.height - (Math.floor(i / 4) + 1) * ch, cw, ch); b.close(); }
   const atlas = new CanvasTexture(sheet);
   atlas.colorSpace = SRGBColorSpace;
   atlas.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   await document.fonts.load('800 25px Inter').catch(() => {});
+  await rest();
   const ink = edgePrint();
+  await rest();
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(30, 2, 0.1, 60);
@@ -127,7 +126,7 @@ export default async function ribbon({ el, canvas, picture, phone, renderer }) {
   };
   const from = -zero * long;
   const count = (SEG + 1) * (ACROSS + 1);
-  const at = { position: new Float32Array(count * 3), normal: new Float32Array(count * 3), side: new Float32Array(count * 3), film: new Float32Array(count * 2) };
+  const at = { position: new Float32Array(count * 3), normal: new Float32Array(count * 3), film: new Float32Array(count * 2) };
   const index = [];
   for (let i = 0; i <= SEG; i += 1) {
     const s = from + (i / SEG) * long;
@@ -139,7 +138,6 @@ export default async function ribbon({ el, canvas, picture, phone, renderer }) {
       const cup = (1 - y * y) * 0.05;
       [p.x + U.x * y + Z.x * cup, p.y + U.y * y + Z.y * cup, p.z + U.z * y + Z.z * cup].forEach((v, k) => { at.position[o * 3 + k] = v; });
       [Z.x - U.x * y * -0.1, Z.y - U.y * y * -0.1, Z.z - U.z * y * -0.1].forEach((v, k) => { at.normal[o * 3 + k] = v; });
-      [U.x, U.y, U.z].forEach((v, k) => { at.side[o * 3 + k] = v; });
       at.film[o * 2] = s; at.film[o * 2 + 1] = y;
       if (i < SEG && j < ACROSS) { const a = o; const b = o + ACROSS + 1; index.push(a, b, a + 1, b, b + 1, a + 1); }
     }
@@ -147,17 +145,12 @@ export default async function ribbon({ el, canvas, picture, phone, renderer }) {
   const geo = new BufferGeometry();
   geo.setAttribute('position', new BufferAttribute(at.position, 3));
   geo.setAttribute('normal', new BufferAttribute(at.normal, 3));
-  geo.setAttribute('side', new BufferAttribute(at.side, 3));
   geo.setAttribute('film', new BufferAttribute(at.film, 2));
   geo.setIndex(index);
 
   const shared = { lift: { value: 1 }, mid: { value: 0 }, P: { value: new Vector3() }, T: { value: new Vector3() }, U: { value: new Vector3() }, Z: { value: new Vector3() } };
   const skin = (fragmentShader, extra) => new ShaderMaterial({ vertexShader: VERTEX, fragmentShader, side: DoubleSide, transparent: true, premultipliedAlpha: true, toneMapped: false, uniforms: { ...shared, ...extra } });
-  const film = new Mesh(geo, skin(FILM, { atlas: { value: atlas }, ink: { value: ink }, run: { value: 0 }, hover: { value: -99 }, focus: { value: -99 }, grow: { value: 1 }, push: { value: new Vector3() } }));
-  const shade = new Mesh(geo, skin(HALO, { tint: { value: new Vector3(0, 0, 0) }, power: { value: 0.62 }, grow: { value: 1.75 }, stop: { value: TWIST - 0.7 }, push: { value: new Vector3(0.35, -0.6, -0.9) } }));
-  const glow = new Mesh(geo, skin(HALO, { tint: { value: new Vector3(1, 0.56, 0.16) }, power: { value: 0.34 }, grow: { value: 1.9 }, stop: { value: TWIST - 0.5 }, push: { value: new Vector3(0, 0, -0.25) } }));
-  [shade, glow].forEach((m, i) => { m.material.depthWrite = false; m.renderOrder = i; m.frustumCulled = false; scene.add(m); });
-  film.renderOrder = 3;
+  const film = new Mesh(geo, skin(FILM, { atlas: { value: atlas }, ink: { value: ink }, run: { value: 0 }, hover: { value: -99 }, focus: { value: -99 } }));
   film.frustumCulled = false;
   scene.add(film);
 

@@ -55,6 +55,8 @@ html.cx-lock, html.cx-lock body { overflow: hidden; }
 
 /* ——— Header ——— */
 .cx-head { position: sticky; top: 0; z-index: 900; height: var(--cx-head); background: rgba(11, 10, 8, 0.9); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); border-bottom: 1px solid rgba(255, 255, 255, 0.09); font-family: var(--cx-body); }
+/* Blurring what passes under the header is work a phone has to do again on every frame of a scroll. */
+@media (pointer: coarse) { .cx-head { background: #0e0c09; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 .cx-head__in { display: flex; align-items: center; gap: 24px; width: min(1340px, calc(100% - 40px)); height: 100%; margin-inline: auto; }
 .cx-head__logo { display: block; flex: none; line-height: 0; }
 .cx-head__logo img { display: block; width: auto; height: 40px; }
@@ -127,14 +129,16 @@ html.cx-lock, html.cx-lock body { overflow: hidden; }
 .cx-foot__talk .cx-icon { color: var(--cx-gold); }
 .cx-foot__social { display: flex; gap: 10px; margin-top: 16px; }
 .cx-foot__social a { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 50%; color: #fff; }
-.cx-foot__social a:hover { border-color: var(--cx-gold); background: var(--cx-gold); color: #000; }
+/* Black on gold. Named with the footer so the footer's own gold link color can't paint the icon out. */
+.cx-foot .cx-foot__social a:is(:hover, :focus-visible) { border-color: var(--cx-gold); background: var(--cx-gold); color: #000; }
+.cx-foot .cx-foot__social a:is(:hover, :focus-visible) .cx-icon { color: #000; }
 .cx-foot__end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; margin-top: 44px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.14); font-size: 15px; }
 .cx-foot__end p { margin: 0; }
 .cx-foot__end ul { display: flex; flex-wrap: wrap; gap: 0 20px; }
 
 /* ——— Flare the guide: the small one that follows you down the page ——— */
 .cx-guide { position: fixed; right: 18px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 800; font-family: var(--cx-body); }
-.cx-guide__btn { position: relative; display: block; width: 112px; height: 122px; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; transform: translateY(160%); visibility: hidden; transition: transform 0.55s cubic-bezier(0.3, 1.35, 0.5, 1), visibility 0s 0.55s; -webkit-tap-highlight-color: transparent; }
+.cx-guide__btn { position: relative; display: block; width: 112px; height: 122px; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; transform: translateY(280%); visibility: hidden; transition: transform 0.55s cubic-bezier(0.3, 1.35, 0.5, 1), visibility 0s 0.55s; -webkit-tap-highlight-color: transparent; }
 .cx-guide.is-here .cx-guide__btn { transform: none; visibility: visible; transition: transform 0.55s cubic-bezier(0.3, 1.35, 0.5, 1); }
 .cx-guide__btn::before { content: ''; position: absolute; left: 7px; bottom: 0; width: 98px; height: 98px; border-radius: 50%; background: radial-gradient(circle at 50% 36%, #ffd36e, var(--cx-gold) 62%); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34), 0 0 0 4px #fff, 0 0 0 5px rgba(18, 16, 11, 0.12); }
 .cx-guide__btn .cx-cue { position: absolute; left: 1px; bottom: 3px; width: 110px; height: 119px; cursor: pointer; }
@@ -238,6 +242,10 @@ html.cx-lock, html.cx-lock body { overflow: hidden; }
 .cx-open { position: fixed; inset: 0; z-index: 20000; overflow: hidden; visibility: hidden; color: #fff; font-family: var(--cx-body); touch-action: none; -webkit-user-select: none; user-select: none; }
 .cx-open.is-on, .cx-open--still { visibility: visible; }
 .cx-open__set { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cx-open__film { position: absolute; max-width: none; object-fit: fill; background: #0b0a08; pointer-events: none; }
+.cx-open--pocket .cx-open__words b { transform-origin: 50% 60%; }
+.cx-open--pocket .cx-lens__ring { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 0 0 10px #1c1912, inset 0 0 0 11px rgba(255, 178, 0, 0.3); }
+.cx-open__skip[hidden] { display: none; }
 .cx-open__lens { position: absolute; left: 0; top: 0; will-change: transform; }
 .cx-open .cx-lens { position: relative; width: 100%; max-width: none; height: 100%; }
 .cx-open .cx-lens__ring { position: absolute; inset: 0; border-radius: 50%; background: #100e0a; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 0 0 10px #1c1912, inset 0 0 0 11px rgba(255, 178, 0, 0.3), 0 50px 120px rgba(0, 0, 0, 0.6), 0 0 130px rgba(255, 178, 0, 0.14); }

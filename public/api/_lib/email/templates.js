@@ -29,6 +29,7 @@ T['contact-studio'] = {
   fromName: 'Cochran Films Website',
   subject: 'New inquiry · {{service_interest}} · {{customer_name}}',
   html: L.emailDocument({
+    flare: 'contact-studio',
     title: 'New project inquiry',
     preheaderText: '{{customer_name}} sent a {{service_interest}} inquiry through cochranfilms.com.',
     label: 'New inquiry',
@@ -59,6 +60,7 @@ T['contact-confirmation'] = {
   fromName: 'Cochran Films',
   subject: 'We received your message, {{customer_first_name}}',
   html: L.emailDocument({
+    flare: 'contact-confirmation',
     title: 'We received your message',
     preheaderText: 'Thank you for reaching out. A producer will reply within 24 hours.',
     label: 'Message received',
@@ -89,6 +91,7 @@ T['journal-new-subscriber'] = {
   fromName: 'Cochran Films Website',
   subject: 'New journal subscriber · {{customer_email}}',
   html: L.emailDocument({
+    flare: 'journal-new-subscriber',
     title: 'New journal subscriber',
     preheaderText: '{{customer_email}} joined the Cochran Films journal list.',
     label: 'Journal',
@@ -115,6 +118,7 @@ T['roster-studio'] = {
   fromName: 'Cochran Films Website',
   subject: 'Crew roster request · {{roster_role}} · {{customer_name}}',
   html: L.emailDocument({
+    flare: 'roster-studio',
     title: 'Crew roster request',
     preheaderText: '{{customer_name}} ({{roster_role}}, {{roster_city}}) asked to join the freelance roster.',
     label: 'Crew roster',
@@ -145,6 +149,7 @@ T['roster-confirmation'] = {
   fromName: 'Cochran Films',
   subject: 'You are on the Cochran Films roster',
   html: L.emailDocument({
+    flare: 'roster-confirmation',
     title: 'You are on the roster',
     preheaderText: 'You are on the Cochran Films roster. Here is how jobs reach you.',
     label: 'Crew roster',
@@ -199,6 +204,7 @@ T['package-invoice'] = {
   fromName: 'Cochran Films',
   subject: 'Your Cochran Films invoice {{invoice_number}} · {{total_amount}}',
   html: L.emailDocument({
+    flare: 'package-invoice',
     title: 'Your invoice is ready',
     preheaderText: 'Your invoice for {{total_amount}} is ready. Pay securely online.',
     label: 'Invoice',
@@ -225,6 +231,7 @@ T['subscription-invoice'] = {
   fromName: 'Cochran Films',
   subject: '{{email_heading}} · {{subscription_name}}',
   html: L.emailDocument({
+    flare: 'subscription-invoice',
     title: 'Your plan invoice',
     preheaderText: '{{subscription_name}}: your invoice for {{total_amount}} is ready.',
     label: 'Monthly plan',
@@ -258,6 +265,7 @@ T['payment-receipt'] = {
   fromName: 'Cochran Films',
   subject: 'Payment received · {{total_amount}} · Cochran Films',
   html: L.emailDocument({
+    flare: 'payment-receipt',
     title: 'Payment confirmed',
     preheaderText: 'We received your payment of {{total_amount}}. Thank you.',
     label: 'Receipt',
@@ -286,6 +294,7 @@ T['payment-failed'] = {
   fromName: 'Cochran Films',
   subject: 'Action needed: your payment for invoice {{invoice_number}} did not go through',
   html: L.emailDocument({
+    flare: 'payment-failed',
     title: 'Payment could not be processed',
     preheaderText: 'Your payment of {{total_amount}} did not go through. You can retry in a minute.',
     label: 'Payment issue',
@@ -310,6 +319,7 @@ T['invoice-overdue'] = {
   fromName: 'Cochran Films',
   subject: 'Reminder: invoice {{invoice_number}} is past due',
   html: L.emailDocument({
+    flare: 'invoice-overdue',
     title: 'Your invoice is past due',
     preheaderText: 'A friendly reminder: invoice {{invoice_number}} for {{total_amount}} is past due.',
     label: 'Reminder',
@@ -336,6 +346,7 @@ T['package-studio'] = {
   fromName: 'Cochran Films Website',
   subject: '{{email_heading}} · {{customer_name}} · {{total_amount}}',
   html: L.emailDocument({
+    flare: 'package-studio',
     title: 'New service package',
     preheaderText: '{{email_intro}}',
     label: 'New checkout',
@@ -371,6 +382,7 @@ T['payment-studio'] = {
   fromName: 'Cochran Films Website',
   subject: 'Paid · {{total_amount}} · {{customer_name}}',
   html: L.emailDocument({
+    flare: 'payment-studio',
     title: 'Payment received',
     preheaderText: '{{email_intro}}',
     label: 'Payment',
@@ -418,11 +430,12 @@ T['journal-issue'] = {
   fromName: 'Cochran Films Journal',
   subject: '{{post_1_title}}',
   html: L.emailDocument({
+    flare: 'journal-issue',
     title: 'The Cochran Films journal',
     preheaderText: '{{post_1_title}}, and one essay from the week before. The Cochran Films journal.',
     label: 'The journal',
     footerNote: 'You joined the Cochran Films journal list on our blog. <a href="{{unsubscribe_url}}" style="color:#6e6e73;text-decoration:underline;">Unsubscribe</a> anytime, or reply to this letter. Studio field notes, not tax, legal, or financial advice.',
-    footerLinks: `<a href="${SITE}/blog/" style="color:#6e6e73;text-decoration:underline;">The journal</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="${SITE}/privacy-policy" style="color:#6e6e73;text-decoration:underline;">Privacy</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="{{unsubscribe_url}}" style="color:#6e6e73;text-decoration:underline;">Unsubscribe</a>`,
+    footerLinks: `<a href="${SITE}/blog/" style="color:#6e6e73;text-decoration:underline;">The journal</a> &nbsp;·&nbsp; <a href="${SITE}/privacy-policy" style="color:#6e6e73;text-decoration:underline;">Privacy</a> &nbsp;·&nbsp; <a href="{{unsubscribe_url}}" style="color:#6e6e73;text-decoration:underline;">Unsubscribe</a>`,
     body: [
       L.kicker('The journal · {{issue_date}}'),
       L.heading('Two essays. Then back to the work.'),
@@ -456,6 +469,7 @@ T['journal-unsubscribed'] = {
   fromName: 'Cochran Films Journal',
   subject: 'You are off the Cochran Films journal list',
   html: L.emailDocument({
+    flare: 'journal-unsubscribed',
     title: 'You are off the list',
     preheaderText: '{{subscriber_email}} will not receive another Cochran Films journal letter.',
     label: 'The journal',

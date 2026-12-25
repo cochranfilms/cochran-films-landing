@@ -337,8 +337,6 @@ export default async function premiere({ el, canvas, phone, env, wake }) {
       for (const k of ['--words', '--gold', '--s', '--at', '--floor']) stick.style.removeProperty(k);
       el.classList.remove('is-out');
       mark.off();
-      const before = el.getBoundingClientRect();
-      requestAnimationFrame(() => { const lost = before.height - el.getBoundingClientRect().height; if (lost > 0 && before.top < 0) scrollBy({ top: -Math.min(lost, -before.top), behavior: 'instant' }); });
     },
     went, pops, unroll: (x) => { going = true; out = x; },
   };
