@@ -1,8 +1,8 @@
 /**
- * Cue, the Cochran Films camera. Any element with data-cue becomes a stage:
+ * Flare, the Cochran Films character. Any element with data-cue becomes a stage, and the value is the cue Flare gets:
  *
- *   <div class="cue" data-cue="wave" data-cue-frame="full" data-cue-slate="Lights.|Camera.|1|1">
- *     <img class="cue__still" src="/assets/cue/wave.webp" alt="...">
+ *   <div class="cx-cue" data-cue="wave" data-cue-frame="full" data-cue-slate="Lights.|1|1">
+ *     <img src="/assets/flare/wave.webp" alt="...">
  *   </div>
  *
  * The still shows first and stays if 3D can't run or motion is turned off. One WebGL renderer draws every stage and
@@ -10,18 +10,24 @@
  */
 import { ACESFilmicToneMapping, Color, DirectionalLight, HemisphereLight, Mesh, MeshBasicMaterial, NeutralToneMapping, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, WebGLRenderer } from 'three';
 import { Rig } from './rig.js';
-import { FAST, KEYS, POSES, flat, pose, unflat } from './poses.js';
+import { FEEL, HOP, KEYS, POSES, SNAP, flat, hop, pose, snap, unflat } from './poses.js';
 
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 const FRAMES = {
-  full: { y: 2.54, d: 18.7, x: 0.12 },
-  roomy: { y: 2.7, d: 21.3, x: 0.1 },
-  guide: { y: 2.86, d: 15.6, x: 0.24 },
-  bust: { y: 3.16, d: 13.4, x: 0.3 },
-  face: { y: 2.88, d: 8.6, x: 0.1 },
+  full: { y: 2.5, d: 19.2, x: -0.04 },
+  roomy: { y: 2.5, d: 21.3, x: 0 },
+  guide: { y: 2.62, d: 16.6, x: 0.16 },
+  bust: { y: 3.02, d: 13.2, x: 0.1 },
+  face: { y: 3.05, d: 11.4, x: 0 },
 };
 
+/** What this visitor dressed Flare in. Set by cf.js from what they picked last time. */
+const look = { jacket: 'cream', shades: false };
+const lagRest = () => ({ mane: 0, maneV: 0, flare: 0, flareV: 0, ear: 0, earV: 0, tail: [0, 0, 0], tailV: [0, 0, 0], hang: [0, 0], hangV: [0, 0] });
+
 let world = null;
+/** While the opening plays, only its own stage is drawn. */
+let solo = null;
 const stages = new Set();
 const pointer = { x: innerWidth / 2, y: innerHeight * 0.4, at: 0 };
 let scrollV = 0;
@@ -85,7 +91,7 @@ function makeWorld() {
 export class Stage {
   constructor(el) {
     this.el = el;
-    this.name = el.dataset.cue || 'thumbs';
+    this.name = POSES[el.dataset.cue] ? el.dataset.cue : 'stand';
     this.home = this.name;
     this.frame = FRAMES[el.dataset.cueFrame] || FRAMES.full;
     this.turn = Number(el.dataset.cueTurn || 0);
@@ -98,7 +104,9 @@ export class Stage {
     this.vel = new Float32Array(KEYS.length);
     this.state = pose(this.name);
     this.t = Math.random() * 10;
-    this.reel = 0;
+    this.lag = lagRest();
+    this.was = null;
+    this.ripple = (i) => Math.sin(this.t * 1.25 + i * 0.7) * 0.035 + this.lag.maneV * 0.012 * Math.sin(i * 2.1);
     this.spin = 0;
     this.spinV = 0;
     this.nextBlink = 1.4 + Math.random() * 2;
@@ -146,12 +154,29 @@ export class Stage {
     kick();
   }
 
-  hop(power = 1) { this.vel[KEYS.findIndex((k) => k[0] === 'y')] += 5.6 * power; this.squash = 0.2; kick(); }
+  /** Picks up exactly where another stage left off, so one Flare can become another without a blink. */
+  takeOver(from) {
+    this.now.set(from.now);
+    this.vel.set(from.vel);
+    for (const k of ['t', 'poseT', 'lag', 'was', 'spin', 'spinV', 'blink', 'nextBlink', 'hopT', 'hopP', 'snapT', 'flashed', 'squash', 'ex', 'ey', 'nx', 'ny', 'bx']) this[k] = from[k];
+    this.entered = true;
+    this.air = 0;
+    this.draw(this.step(0));
+    kick();
+  }
+
+  /** Draws the parts that start out hidden once, so nothing stutters the first time they show. */
+  warm() { const s = pose('slate'); s.rec = 1; this.draw(s); this.draw(this.step(0)); }
+
+  hop(power = 1) { this.hopT = 0; this.hopP = power; kick(); }
+
+  /** Takes your picture. The page hears cue:clap at the moment of the flash. */
+  snap() { if (this.snapT === undefined) { this.snapT = 0; this.flashed = false; kick(); } }
 
   touch() {
     const { el } = this;
     let down = null;
-    const tricks = ['cheer', 'wave', 'thumbs', 'spin', 'clap'];
+    const tricks = ['snap', 'cheer', 'spin', 'thumbs', 'wave'];
     let n = 0;
     el.addEventListener('pointerdown', (e) => { if (e.button) return; down = { x: e.clientX, y: e.clientY, s: this.spin, moved: false }; });
     addEventListener('pointermove', (e) => {
@@ -173,9 +198,9 @@ export class Stage {
       if (!el.contains(e.target)) return;
       const trick = tricks[n % tricks.length];
       n += 1;
-      if (this.home === 'slate' && trick !== 'spin' && trick !== 'cheer') this.clap();
+      if (trick === 'snap') this.snap();
+      else if (this.home === 'slate' && trick !== 'spin' && trick !== 'cheer') this.clap();
       else if (trick === 'spin') { this.spin -= Math.PI * 2; this.hop(1); }
-      else if (trick === 'clap') this.clap();
       else { this.pose(trick, 2200); this.hop(0.8); }
       el.dispatchEvent(new CustomEvent('cue:tap', { bubbles: true, detail: { trick } }));
     };
@@ -192,40 +217,45 @@ export class Stage {
     const h = dt / sub;
     for (let n = 0; n < sub; n += 1) {
       for (let i = 0; i < now.length; i += 1) {
-        const fast = FAST.has(i);
-        const k = fast ? 190 : 92;
-        const d = fast ? 24 : 12.2;
+        const [k, d] = FEEL[i];
         vel[i] += ((goal[i] - now[i]) * k - vel[i] * d) * h;
         now[i] += vel[i] * h;
       }
     }
     const s = unflat(now, this.state);
     const { t } = this;
-    // Breathing
-    const br = Math.sin(t * 1.9);
-    s.sq += br * 0.011;
-    s.lz += Math.sin(t * 0.83) * 0.012;
-    s.L.p[1] += br * 0.02;
-    s.R.p[1] += Math.sin(t * 1.9 + 0.7) * 0.02;
+    // Breathing: chest up, shoulders after it, head last
+    const br = Math.sin(t * 1.75);
+    s.sq += br * 0.012;
+    s.hx -= Math.sin(t * 1.75 - 0.6) * 0.012;
+    s.flare += Math.sin(t * 1.75 - 0.9) * 0.014;
+    s.L.p[1] += Math.sin(t * 1.75 - 0.4) * 0.02;
+    s.R.p[1] += Math.sin(t * 1.75 - 0.7) * 0.02;
     const { anim } = POSES[this.name];
     if (anim) {
-      const mix = Math.min(1, this.poseT * 2.4);
+      const mix = Math.min(1, this.poseT * 5);
       const before = flat(s, new Float32Array(KEYS.length));
-      anim(s, t);
+      anim(s, t, this.poseT);
       if (mix < 1) { const after = flat(s, new Float32Array(KEYS.length)); for (let i = 0; i < after.length; i += 1) after[i] = before[i] + (after[i] - before[i]) * mix; unflat(after, s); }
     }
-    // Looks at you
+    // Looks at you: the eyes get there first, then the head, then the shoulders
     if (this.look) {
-      const idle = performance.now() - pointer.at > 3200;
-      const gx = idle ? Math.sin(t * 0.7) * 0.55 : Math.max(-1, Math.min(1, (pointer.x - this.cx) / (innerWidth * 0.42)));
-      const gy = idle ? Math.sin(t * 0.43 + 1) * 0.35 : Math.max(-1, Math.min(1, (this.cy - pointer.y) / (innerHeight * 0.5)));
-      this.ex = (this.ex || 0) + (gx - (this.ex || 0)) * Math.min(1, dt * 7);
-      this.ey = (this.ey || 0) + (gy - (this.ey || 0)) * Math.min(1, dt * 7);
+      const idle = this.gaze || performance.now() - pointer.at > 3200;
+      if (this.gaze) this.at = this.gaze;
+      else if (idle) {
+        this.glance = (this.glance || 0) - dt;
+        if (this.glance < 0) { this.glance = 1.1 + Math.random() * 2.2; this.at = Math.random() < 0.45 ? [0, 0] : [Math.random() * 1.3 - 0.65, Math.random() * 0.7 - 0.3]; }
+      }
+      const gx = idle ? (this.at || [0, 0])[0] : Math.max(-1, Math.min(1, (pointer.x - this.cx) / (innerWidth * 0.42)));
+      const gy = idle ? (this.at || [0, 0])[1] : Math.max(-1, Math.min(1, (this.cy - pointer.y) / (innerHeight * 0.5)));
+      const near = (key, to, rate) => { this[key] = (this[key] || 0) + (to - (this[key] || 0)) * (1 - Math.exp(-dt * rate)); return this[key]; };
       const own = 1 - Math.min(1, Math.abs(this.target.gx) + Math.abs(this.target.gy)) * 0.75;
-      s.gx = Math.max(-1, Math.min(1, s.gx + this.ex * own));
-      s.gy = Math.max(-1, Math.min(1, s.gy + this.ey * own));
-      s.by += this.ex * 0.16 * own;
-      s.lx -= this.ey * 0.05 * own;
+      s.gx = Math.max(-1, Math.min(1, s.gx + near('ex', gx, 16) * own));
+      s.gy = Math.max(-1, Math.min(1, s.gy + near('ey', gy, 16) * own));
+      s.hy += near('nx', gx, 6) * 0.34 * own;
+      s.hx -= near('ny', gy, 6) * 0.17 * own;
+      s.hz -= this.nx * 0.05 * own;
+      s.by += near('bx', gx, 3) * 0.13 * own;
     }
     // Blinks
     this.nextBlink -= dt;
@@ -234,7 +264,7 @@ export class Stage {
       this.blink -= dt;
       const k = Math.sin(Math.max(0, Math.min(1, 1 - this.blink / 0.17)) * Math.PI);
       s.lid = Math.max(s.lid, s.lid + (1 - s.lid) * k);
-      s.pupil *= 1 - k * 0.4;
+      s.bh -= k * 0.18;
     }
     // The board claps
     if (this.clapT > 0) {
@@ -243,7 +273,14 @@ export class Stage {
       s.so = k > 0.36 ? 1 : k > 0.3 ? (k - 0.3) / 0.06 : 0;
       if (k <= 0.3 && !this.clapped) { this.clapped = true; this.squash = 0.1; this.blink = 0.15; this.el.dispatchEvent(new CustomEvent('cue:clap', { bubbles: true })); }
     } else this.clapped = false;
-    if (this.squash > 0) { this.squash -= dt; s.sq -= Math.max(0, this.squash) * 0.5; }
+    if (this.squash > 0) { this.squash -= dt; const k = Math.sin(Math.min(1, Math.max(0, this.squash / 0.34)) * Math.PI); s.sq -= k * 0.17; s.y -= k * 0.16; s.hx += k * 0.08; }
+    if (this.hopT !== undefined) { this.hopT += dt; hop(s, this.hopT, this.hopP); if (this.hopT > HOP) this.hopT = undefined; }
+    if (this.snapT !== undefined) {
+      this.snapT += dt;
+      snap(s, this.snapT);
+      if (!this.flashed && this.snapT > SNAP.flash) { this.flashed = true; this.el.dispatchEvent(new CustomEvent('cue:clap', { bubbles: true, detail: { flash: true } })); }
+      if (this.snapT > SNAP.ends) this.snapT = undefined;
+    }
     // Way in
     if (!this.entered && this.visible) {
       // Real seconds, not drawn ones, so a slow phone lands on time instead of leaving an empty stage.
@@ -263,8 +300,38 @@ export class Stage {
       this.spin += this.spinV * dt;
     }
     s.ry += this.spin + this.turn + (this.spinIn || 0);
-    this.reel += dt * 0.5 + Math.max(-0.5, Math.min(0.5, scrollV * 0.0045)) + Math.abs(this.spinV) * dt * 0.6;
+    this.trail(s, dt);
     return s;
+  }
+
+  /** Mane, ears, tail and tape have weight: they are pulled along by the body, late, and settle after it stops. */
+  trail(s, dt) {
+    const air = s.up + (this.entered ? 0 : this.air || 0) + (this.lift || 0);
+    const at = [s.x + s.lz * -2 + Math.sin(s.ry) * 0.4, s.y + air + s.sq * 1.6, s.ry + s.by + s.hy, s.hx + s.lx, s.hz + s.lz];
+    const { lag } = this;
+    if (!this.was || dt <= 0) { this.was = at; return; }
+    const h = Math.min(dt, 0.034);
+    const v = at.map((x, i) => Math.max(-9, Math.min(9, (x - this.was[i]) / Math.max(dt, 0.008))));
+    this.was = at;
+    const wind = Math.max(-3, Math.min(3, scrollV * 0.05));
+    const go = (key, push, k, d, max, i) => {
+      const o = i === undefined ? lag : lag[key];
+      const w = i === undefined ? lag : lag[`${key}V`];
+      const a = i === undefined ? key : i;
+      const b = i === undefined ? `${key}V` : i;
+      w[b] += (push - o[a] * k - w[b] * d) * h;
+      o[a] = Math.max(-max, Math.min(max, o[a] + w[b] * h));
+    };
+    for (let n = 0; n < 2; n += 1) {
+      go('mane', -v[2] * 5 - v[4] * 7 + wind * 3, 95, 8, 0.4);
+      go('flare', -v[1] * 3.4 - v[3] * 2, 120, 9, 0.24);
+      go('ear', -v[1] * 7 - v[3] * 3, 150, 9, 0.9);
+      go('tail', -v[0] * 7 - v[2] * 9, 46, 5.4, 0.7, 0);
+      go('tail', -v[1] * 9 - wind * 4, 46, 5.4, 0.6, 1);
+      go('tail', v[2] * 2, 46, 5.4, 0.4, 2);
+      go('hang', -v[0] * 14 - v[2] * 6, 70, 3.2, 0.9, 0);
+      go('hang', -v[1] * 8, 70, 3.2, 0.7, 1);
+    }
   }
 
   draw(s) {
@@ -274,7 +341,7 @@ export class Stage {
     const H = Math.round(this.h * dpr);
     if (world.w < W || world.h < H) { world.w = Math.max(world.w, W); world.h = Math.max(world.h, H); renderer.setSize(world.w, world.h, false); }
     if (this.canvas.width !== W || this.canvas.height !== H) { this.canvas.width = W; this.canvas.height = H; }
-    rig.apply(s, { reel: this.reel, slate: this.slate, shadow: this.shadow, air: this.entered ? 0 : this.air });
+    rig.apply(s, { lag: this.lag, ripple: this.ripple, slate: this.slate, shadow: this.shadow, air: (this.entered ? 0 : this.air) + (this.lift || 0), jacket: this.el.dataset.cueJacket || look.jacket, shades: look.shades });
     rig.scene.scale.setScalar(this.grow || 1);
     const f = this.frame;
     const aspect = W / H;
@@ -282,9 +349,11 @@ export class Stage {
     const near = f.d < 16;
     const d = f.d * Math.max(1, need / aspect) * (near ? 1 : s.z);
     const x = f.x + (near ? 0 : s.cx);
+    // The camera operator tilts up a little with a jump.
+    const y = f.y + Math.max(0, s.up) * (near ? 0.75 : 0.45);
     camera.aspect = aspect;
-    camera.position.set(x, f.y + d * 0.055, d);
-    camera.lookAt(x, f.y, 0);
+    camera.position.set(x, y + d * 0.055, d);
+    camera.lookAt(x, y, 0);
     camera.updateProjectionMatrix();
     renderer.setScissorTest(true);
     renderer.setViewport(0, 0, W, H);
@@ -308,8 +377,8 @@ function loop(now) {
   lastY = scrollY;
   let any = false;
   if (!document.hidden) {
-    for (const s of stages) if (s.visible && s.w > 1) { any = true;
-      // A tiny Cue looks the same at half the frames, and a phone stays cool.
+    for (const s of stages) if (s.visible && s.w > 1 && (!solo || solo === s)) { any = true;
+      // A tiny Flare looks the same at half the frames, and a phone stays cool.
       s.owed = (s.owed || 0) + dt;
       s.wall = s.seenAt && !s.entered ? (now - s.seenAt) / 1000 : 0;
       if (!(s.w <= 190 && s.owed < 0.03)) s.seenAt = now;
@@ -346,5 +415,11 @@ addEventListener('pointermove', (e) => { pointer.x = e.clientX; pointer.y = e.cl
 addEventListener('pointerdown', (e) => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.at = performance.now(); }, { passive: true });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
 
-window.CFCue = { mount, unmount, stages, poses: Object.keys(POSES) };
+/** Puts a jacket or the shades on every Flare on the page. */
+export function wear(next) { Object.assign(look, next); if (calm.matches) stages.forEach((s) => s.draw(s.step(0))); kick(); }
+
+/** Draws one stage and lets the others wait. Call it with nothing to wake them all. */
+export function only(s) { solo = s || null; kick(); }
+
+window.CFCue = { mount, only, unmount, stages, wear, poses: Object.keys(POSES), make: makeWorld };
 window.dispatchEvent(new Event('cfcue'));

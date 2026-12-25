@@ -1,5 +1,5 @@
 /*
- * The page parts for cochranfilms.com. Loads after cf-chrome.css (fonts, colors, buttons, header, footer, Cue).
+ * The page parts for cochranfilms.com. Loads after cf-chrome.css (fonts, colors, buttons, header, footer, Flare).
  * Black and gold, big Poppins words, real pictures. Things move as you scroll where the browser can do it on its own,
  * and simply sit in place where it can't or where motion is turned off. Cards line up row by row. Nothing scrolls sideways.
  */
@@ -62,7 +62,7 @@ body:has(> .cx-page) { margin: 0; background: var(--cx-ground); }
 .cx-hero--page .cx-hero__in { grid-template-columns: minmax(0, 1fr) minmax(0, 520px); }
 .cx-hero--page h1 { font-size: clamp(2.6rem, 5.8vw, 5rem); line-height: 0.98; }
 
-/* The lens: dark blades that open onto gold, with Cue standing in front */
+/* The lens: dark blades that open onto gold, with Flare standing in front */
 .cx-lens-wrap { position: relative; width: 100%; max-width: 620px; margin-inline: auto; }
 .cx-hero--page .cx-lens-wrap { max-width: 520px; }
 .cx-lens { position: relative; width: 100%; max-width: 620px; aspect-ratio: 1; margin-inline: auto; }
@@ -81,7 +81,7 @@ body:has(> .cx-page) { margin: 0; background: var(--cx-ground); }
 }
 @keyframes cx-turn { to { transform: rotate(140deg); } }
 
-/* The places Cue can point at */
+/* The places Flare can point at */
 .cx-spots { position: absolute; inset: 0; pointer-events: none; }
 .cx-spot { position: absolute; display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 18px 0 14px; border-radius: 999px; background: #fff; color: var(--cx-ink); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42); font-size: 15.5px; font-weight: 750; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; pointer-events: auto; transition: background-color 0.16s, transform 0.2s; }
 .cx-spot:hover { background: var(--cx-gold); color: #000; transform: scale(1.05); }
@@ -303,7 +303,7 @@ a.cx-tile:hover .cx-tile__go .cx-icon { transform: translateX(5px); }
 .cx-faq details[open] summary .cx-icon { background: var(--cx-gold); transform: rotate(45deg); }
 .cx-faq details > p, .cx-faq details > div { padding: 0 50px 24px 0; }
 
-/* ——— Closing: gold sun, big words, Cue waving ——— */
+/* ——— Closing: gold sun, big words, Flare waving ——— */
 .cx-close { position: relative; isolation: isolate; overflow: hidden; background: var(--cx-gold); color: #1c1608; }
 .cx-close .cx-shell { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 30px; align-items: end; }
 .cx-close__copy { align-self: center; padding: clamp(72px, 10vw, 140px) 0; }
@@ -314,7 +314,7 @@ a.cx-tile:hover .cx-tile__go .cx-icon { transform: translateX(5px); }
 .cx-close::before { content: ''; position: absolute; right: -6%; bottom: -34%; z-index: -1; width: 62%; aspect-ratio: 1; border-radius: 50%; background: #ffc642; }
 .cx-close .cx-btn--quiet { border-color: rgba(0, 0, 0, 0.45); background: transparent; color: #000; }
 
-/* ——— Cue beside the words ——— */
+/* ——— Flare beside the words ——— */
 .cx-host { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 20px 44px; align-items: center; }
 .cx-host .cx-cue { width: 340px; height: 368px; }
 .cx-host--right { grid-template-columns: minmax(0, 1fr) 340px; }
@@ -354,7 +354,7 @@ a.cx-tile:hover .cx-tile__go .cx-icon { transform: translateX(5px); }
   .cx-host .cx-cue { width: 260px; height: 281px; }
 }
 @media (max-width: 860px) {
-  /* On a phone the line moves to the left edge, Cue walks down it, and everything hangs off it. */
+  /* On a phone the line moves to the left edge, Flare walks down it, and everything hangs off it. */
   .cx-thread__line { left: 22px; }
   .cx-thread__walk { left: 22px; bottom: 0; width: 84px; margin-left: -42px; }
   .cx-thread__walk .cx-cue { top: calc(50vh - 60px); width: 84px; height: 91px; }
@@ -501,7 +501,7 @@ html:not(.cx-js) .cx-view__picks { display: none; }
 .cx-scope__out .cx-go { margin-top: auto; padding-top: 24px; }
 .cx-scope__out .cx-btn { width: 100%; }
 
-/* ——— Contact: the words, Cue, and the form together ——— */
+/* ——— Contact: the words, Flare, and the form together ——— */
 .cx-talk { grid-template-columns: minmax(0, 1fr) minmax(0, 590px); align-items: start; }
 .cx-hero--talk { min-height: 0; }
 .cx-hero--talk .cx-hero__in { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); align-items: center; }
@@ -575,7 +575,7 @@ html:not(.cx-js) .cx-view__picks { display: none; }
 .cx-hero li.cx-spot { cursor: default; }
 .cx-tile--phone > img { box-sizing: border-box; height: 70%; padding: 20px 28px 0 45%; background: var(--cx-gold); }
 
-/* ——— Ask us: words and Cue on one side, the form on the other ——— */
+/* ——— Ask us: words and Flare on one side, the form on the other ——— */
 .cx-ask { overflow: hidden; }
 .cx-ask__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 580px); gap: clamp(30px, 5vw, 80px); align-items: center; }
 .cx-ask .cx-cue { width: 320px; height: 346px; margin: 6px 0 -40px -24px; }
@@ -640,3 +640,26 @@ html:not(.cx-js) .cx-view__picks { display: none; }
 
 @media (max-width: 1040px) { .cx-pay__in { grid-template-columns: minmax(0, 1fr); } .cx-pay__say .cx-cue { width: 240px; height: 259px; margin: 10px auto -30px; } }
 @media (max-width: 700px) { .cx-hero--short .cx-hero__in { grid-template-columns: minmax(0, 1fr); } .cx-hero--short .cx-cue { width: 200px; height: 216px; margin: 0 auto -30px; } }
+
+/* ——— Meet Flare ——— */
+.cx-meet__do, .cx-meet__wear { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; max-width: 600px; }
+.cx-meet__wear { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.cx-meet button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 13px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 999px; background: rgba(11, 10, 8, 0.5); color: #fff; font: 650 15px/1 var(--cx-body); cursor: pointer; transition: background-color 0.15s, border-color 0.15s, transform 0.2s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.cx-meet button:hover { border-color: #fff; }
+.cx-meet button:active { transform: scale(0.94); }
+.cx-meet button[aria-pressed='true'] { border-color: var(--cx-gold); background: var(--cx-gold); color: #000; }
+.cx-meet [data-jacket]::before { content: ''; width: 18px; height: 18px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45); }
+.cx-meet [data-jacket][aria-pressed='true']::before { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5); }
+.cx-jobs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.cx-jobs li { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 8px; padding: 0 26px 28px; overflow: hidden; border-radius: 32px; background: #fff; }
+.cx-jobs img { width: calc(100% + 52px); max-width: none; height: 280px; margin: 0 -26px 14px; box-sizing: border-box; padding: 18px 0 10px; object-fit: contain; background: radial-gradient(circle at 50% 44%, #ffd36e, var(--cx-gold) 62%); }
+.cx-jobs li:nth-child(even) img { background: radial-gradient(circle at 50% 44%, #3a2a10, var(--cx-ground) 70%); }
+.cx-jobs h3 { color: var(--cx-ink); font-size: 1.25rem; font-weight: 800; line-height: 1.25; letter-spacing: -0.025em; }
+.cx-jobs p { line-height: 1.55; }
+@media (max-width: 900px) { .cx-jobs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .cx-meet .cx-hero__in > :last-child { order: -1; }
+  .cx-meet .cx-lens-wrap { max-width: 300px; }
+}
+@media (max-width: 600px) { .cx-jobs { grid-template-columns: minmax(0, 1fr); } }
+.cx-meet__wear[hidden] { display: none; }

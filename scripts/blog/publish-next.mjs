@@ -138,7 +138,7 @@ copyFileSync(cover, join(blog, "assets/img/covers", `${post.slug}.jpg`));
 copyFileSync(cover, join(blog, "assets/img/og", `${post.slug}.jpg`));
 
 const sample = readFileSync(join(blog, "posts/one-cloud-for-the-whole-job.html"), "utf8");
-// The head links, header, footer, signup box and Cue all come from this post, so new posts match the rest.
+// The head links, header, footer, signup box and Flare all come from this post, so new posts match the rest.
 // scripts/site/chrome.mjs keeps the parts between the cf: marks up to date.
 function part(pattern, label) {
   const match = sample.match(pattern);

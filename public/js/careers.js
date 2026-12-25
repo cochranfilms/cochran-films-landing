@@ -267,6 +267,7 @@
         button.disabled = true;
         button.textContent = "Sending...";
       }
+      form.dispatchEvent(new CustomEvent("cf:work", { bubbles: true }));
       var loadedAt = Number(data.get("formLoadedAt")) || now;
       var wait = Math.max(0, 4000 - (now - loadedAt));
       window.setTimeout(function () {
@@ -305,6 +306,7 @@
           button.textContent = buttonLabel;
         }
         status.textContent = (error && error.message) || "Unable to send. Email info@cochranfilms.com.";
+        form.dispatchEvent(new CustomEvent("cf:oops", { bubbles: true }));
       });
       }, wait);
     });

@@ -585,6 +585,7 @@
         }
 
         if (emptyEl) {
+          if (isSearchActive && !visibleCount && emptyEl.hidden) document.dispatchEvent(new CustomEvent('cf:none'));
           emptyEl.hidden = !isSearchActive || visibleCount > 0;
         }
 
@@ -1241,7 +1242,7 @@
         }
         updateMobileBar(total);
         updateShareButton();
-        // Cue holds the total up on the clapperboard (js/cf.js).
+        // Flare holds the total up on the clapperboard (js/cf.js).
         document.dispatchEvent(new CustomEvent('cf:package', { detail: { total, count: selectedServicesList.length } }));
 
         const breakdown = document.getElementById('quoteBreakdown');
@@ -1630,6 +1631,8 @@
         const originalText = submitBtn ? submitBtn.innerHTML : '';
 
         invoiceCreateInFlight = true;
+        // Flare gets to work while the invoice is made (js/cf.js).
+        document.dispatchEvent(new CustomEvent('cf:work'));
 
         if (submitBtn) {
           submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating your invoice\u2026';
@@ -1677,6 +1680,7 @@
           window.location.href = '/checkout';
         } catch (error) {
           console.error('Invoice submission error:', error);
+          document.dispatchEvent(new CustomEvent('cf:oops'));
           showNotification(error.message || 'Unable to create invoice. Please contact us directly.', 'error');
           if (submitBtn) {
             submitBtn.innerHTML = originalText || '<i class="fas fa-file-invoice-dollar"></i> Email my invoice';

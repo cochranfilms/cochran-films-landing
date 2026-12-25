@@ -39,10 +39,10 @@ const brand = (n) => `<svg class="cx-icon" viewBox="0 0 24 24" aria-hidden="true
 const hash = (file) => createHash('sha256').update(readFileSync(join(PUB, file))).digest('hex').slice(0, 8);
 
 const NAV = [['Services', '/services'], ['Portfolio', '/portfolio'], ['Systems', '/systems'], ['Pricing', '/pricing'], ['Blog', '/blog/'], ['Contact', '/contact']];
-const MORE = [['Careers', '/careers'], ['Resume', '/resume']];
+const MORE = [['Careers', '/careers'], ['Resume', '/resume'], ['Meet Flare', '/flare']];
 const PORTAL = 'https://collaborate.cochranfilms.com/';
 
-const cue = (pose, alt, w, h, extra = '') => `<div class="cx-cue" data-cue="${pose[0]}"${extra}><img src="/assets/cue/${pose[1]}.webp" alt="${alt}" width="${w}" height="${h}" loading="lazy" decoding="async"></div>`;
+const cue = (pose, alt, w, h, extra = '') => `<div class="cx-cue" data-cue="${pose[0]}"${extra}><img src="/assets/flare/${pose[1]}.webp" alt="${alt}" width="${w}" height="${h}" loading="lazy" decoding="async"></div>`;
 
 function header(path) {
   const here = (href) => {
@@ -70,7 +70,7 @@ function header(path) {
     </ul>
     <ul class="cx-menu__small">${MORE.map(([t, h]) => `<li><a href="${h}"${here(h)}>${t}</a></li>`).join('')}<li><a href="${PORTAL}">Creator Portal</a></li><li><a href="tel:+14704202169">(470) 420-2169</a></li></ul>
   </nav>
-  <div class="cx-menu__end"><div><p>Know what you need?</p><a class="cx-btn cx-btn--sm cx-btn--ink" href="/pricing#serviceBuilder">Build a package</a></div>${cue(['pointL', 'point-left'], 'Cue, the Cochran Films camera, pointing at the button', 820, 820, ' data-cue-shadow="0" data-cue-touch="off"')}</div>
+  <div class="cx-menu__end"><div><p>Know what you need?</p><a class="cx-btn cx-btn--sm cx-btn--ink" href="/pricing#serviceBuilder">Build a package</a></div>${cue(['pointL', 'point-left'], 'Flare, the Cochran Films character, pointing at the button', 820, 820, ' data-cue-shadow="0" data-cue-touch="off"')}</div>
 </div>`;
 }
 
@@ -90,7 +90,7 @@ function band(name) {
   return `<section class="cx-band cx-gold" aria-labelledby="cx-band-title">
   <div class="cx-shell">
     <div class="cx-band__copy"><h2 id="cx-band-title">${b[0]}</h2><p>${b[1]}</p><div class="cx-band__go"><a class="cx-btn cx-btn--ink" href="${b[2]}">${b[3]} ${icon('arrow-right', 'cx-icon--go')}</a><a class="cx-btn cx-btn--quiet" href="/contact">Ask us first</a></div></div>
-    ${cue(['slate', 'slate'], 'Cue, the Cochran Films camera, holding up a clapperboard', 820, 820, ' data-cue-slate="Your\\nscene.|1|1"')}
+    ${cue(['slate', 'slate'], 'Flare, the Cochran Films character, holding up a clapperboard', 820, 820, ' data-cue-slate="Your\\nscene.|1|1"')}
   </div>
 </section>
 `;
@@ -98,7 +98,7 @@ function band(name) {
 
 const COLS = [
   ['Make something', [['Event video', '/event-videography-atlanta'], ['Podcasts', '/podcast-production-atlanta'], ['Print booth', '/event-photo-printing-atlanta'], ['Real estate', '/real-estate-media'], ['Atlanta videographer', '/videographer-atlanta'], ['Douglasville videographer', '/videographer-douglasville'], ['Build a package', '/pricing']]],
-  ['Studio', [['Services', '/services'], ['Portfolio', '/portfolio'], ['Systems', '/systems'], ['60/40 partnership', '/systems#partnership'], ['Blog', '/blog/'], ['Careers', '/careers'], ['Cody’s resume', '/resume']]],
+  ['Studio', [['Services', '/services'], ['Portfolio', '/portfolio'], ['Systems', '/systems'], ['60/40 partnership', '/systems#partnership'], ['Blog', '/blog/'], ['Careers', '/careers'], ['Cody’s resume', '/resume'], ['Meet Flare', '/flare']]],
   ['Our family', [['Creator Collective', 'https://www.creatorcollective.media/'], ['Course Creator Academy', 'https://coursecreatoracademy.org/'], ['Creator Portal', PORTAL], ['cochranfilms.studio', 'https://cochranfilms.studio'], ['Google reviews', 'https://maps.app.goo.gl/hdZVSuKzztsKMKo28']]],
 ];
 
@@ -119,11 +119,21 @@ function footer(bandName) {
 </footer>`;
 }
 
+/**
+ * The opening film plays when someone arrives from outside or reloads, not on clicks between our own pages, and never on
+ * the way back from paying. This runs before anything is painted so the page never flashes first. If the film has not
+ * started after three seconds of looking at the page, the page just shows.
+ */
+function opening() {
+  const js = `(function(d,h){try{var n=performance.getEntriesByType('navigation')[0],t=n?n.type:'navigate';if(window.top!==window||/^\\/checkout/.test(location.pathname)||t==='back_forward'||(t!=='reload'&&d.referrer.indexOf(location.origin+'/')===0))return;h.classList.add('cx-opening');window.cxOpenAt=performance.now();['/js/open.js?v=${hash('js/open.js')}'].concat(matchMedia('(prefers-reduced-motion:reduce)').matches?[]:'/js/cue.js?v=${hash('js/cue.js')}').forEach(function(u){var l=d.createElement('link');l.rel='modulepreload';l.href=u;d.head.appendChild(l)});var go=function(){setTimeout(function(){if(!window.cxOpenOn)h.classList.remove('cx-opening')},3000)};if(d.hidden)d.addEventListener('visibilitychange',go,{once:true});else go()}catch(e){h.classList.remove('cx-opening')}})(document,document.documentElement)`;
+  return `<script>${js}</script>`;
+}
+
 function head(kind) {
   const css = [`<link rel="preload" href="/assets/fonts/poppins-800.woff2" as="font" type="font/woff2" crossorigin>`, `<link rel="stylesheet" href="/css/cf-chrome.css?v=${hash('css/cf-chrome.css')}">`];
   const own = kind === 'blog' ? 'blog/assets/css/blog.css' : 'css/cf.css';
   css.push(`<link rel="stylesheet" href="/${own}?v=${hash(own)}">`);
-  return `${css.join('\n  ')}\n  <script type="module" src="/js/cf.js?v=${hash('js/cf.js')}"></script>`;
+  return `${css.join('\n  ')}\n  ${opening()}\n  <script type="module" src="/js/cf.js?v=${hash('js/cf.js')}"></script>`;
 }
 
 const between = (html, tag, make) => {
@@ -157,7 +167,7 @@ export function run(check) {
   const names = new Set([...js.matchAll(/icon\('([a-z0-9-]+)'/g)].map((m) => m[1]));
   for (const m of js.matchAll(/^ {2}\['([a-z0-9-]+)', /gm)) names.add(m[1]);
   const set = `{ ${[...names].sort().map((n) => `'${n}': '${paths(n)}'`).join(', ')} }`;
-  const next = js.replace(/\/\* cf:icons \*\/[\s\S]*?\/\* \/cf:icons \*\//, () => `/* cf:icons */${set}/* /cf:icons */`).replace(/\/\* cf:cue \*\/[\s\S]*?\/\* \/cf:cue \*\//, () => `/* cf:cue */'/js/cue.js?v=${hash('js/cue.js')}'/* /cf:cue */`);
+  const next = js.replace(/\/\* cf:icons \*\/[\s\S]*?\/\* \/cf:icons \*\//, () => `/* cf:icons */${set}/* /cf:icons */`).replace(/\/\* cf:cue \*\/[\s\S]*?\/\* \/cf:cue \*\//, () => `/* cf:cue */'/js/cue.js?v=${hash('js/cue.js')}'/* /cf:cue */`).replace(/\/\* cf:open \*\/[\s\S]*?\/\* \/cf:open \*\//, () => `/* cf:open */'/js/open.js?v=${hash('js/open.js')}'/* /cf:open */`);
   let n = 0;
   if (next !== js) { n += 1; if (!check) writeFileSync(jsFile, next); }
   for (const file of pages(PUB)) {

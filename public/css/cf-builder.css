@@ -1,6 +1,6 @@
 /*
  * The package builder on /pricing. The page and js/service-builder.js set the class names; this is the only styling for them.
- * White cards to pick from on the left, a black package that follows you on the right, and Cue holding the total.
+ * White cards to pick from on the left, a black package that follows you on the right, and Flare holding the total.
  */
 html.spb-modal-open { overflow: hidden; }
 .service-builder-section { padding: clamp(56px, 7vw, 92px) 0 clamp(70px, 9vw, 120px); background: var(--cx-paper); color: var(--cx-ink); font-family: var(--cx-body); scroll-margin-top: var(--cx-head); }

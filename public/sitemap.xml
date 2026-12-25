@@ -373,4 +373,11 @@
   <url><loc>https://www.cochranfilms.com/work/dickens-inaugural-ball</loc><lastmod>2026-09-25</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.cochranfilms.com/work/iheart-storytime</loc><lastmod>2026-09-25</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.cochranfilms.com/work/rice-way-challenge</loc><lastmod>2026-09-25</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url>
+    <loc>https://www.cochranfilms.com/flare</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+    <image:image><image:loc>https://www.cochranfilms.com/assets/og/flare-og.jpg</image:loc><image:title>Flare, the Cochran Films character</image:title></image:image>
+  </url>
 </urlset>

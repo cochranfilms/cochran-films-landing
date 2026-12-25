@@ -1,8 +1,11 @@
-/** Every shape Cue is made of. Units: Cue stands about 4.6 tall with the floor at y = 0. */
+/**
+ * Every shape Flare is made of. Flare is the Cochran Films character: a small film-set beast with a mane of real
+ * aperture blades and a boom mic for a tail. Units: about 4.9 tall with the floor at y = 0.
+ */
 import {
-  BufferAttribute, BufferGeometry, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, CircleGeometry, CylinderGeometry, ExtrudeGeometry,
-  Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, Path, RepeatWrapping, RingGeometry, Shape,
-  SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3,
+  BufferAttribute, BufferGeometry, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, Color, ConeGeometry, CylinderGeometry, DynamicDrawUsage, Euler, ExtrudeGeometry,
+  Group, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, Quaternion, RepeatWrapping, RingGeometry, Shape,
+  SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -12,6 +15,14 @@ export const GOLD = '#ffb200';
 
 /** Shades a shape as one smooth piece, and keeps an edge only where two faces turn more than `turn` radians. */
 const smooth = (geo, turn = 1) => toCreasedNormals(geo, turn);
+
+/** The jackets a visitor can pick: cloth, trim. */
+export const JACKETS = {
+  cream: ['#fbeed6', '#1d1a1c'],
+  black: ['#2a272b', '#ffb200'],
+  gold: ['#ffb200', '#1d1a1c'],
+  carpet: ['#c22f22', '#fbeed6'],
+};
 
 /* ——— Materials ——— */
 function grain() {
@@ -39,21 +50,39 @@ function grain() {
   return t;
 }
 
+
 export function materials() {
   const bump = grain();
-  const clay = (color, extra) => new MeshPhysicalMaterial({ color, roughness: 0.66, metalness: 0, clearcoat: 0.12, clearcoatRoughness: 0.6, sheen: 0.35, sheenRoughness: 0.6, sheenColor: '#7d7a7c', bumpMap: bump, bumpScale: 0.6, ...extra });
-  return {
-    body: clay('#343135'),
-    dark: clay('#262428', { roughness: 0.7 }),
-    joint: clay('#302d31'),
-    gold: clay(GOLD, { roughness: 0.4, clearcoat: 0.5, clearcoatRoughness: 0.3, bumpScale: 0.25 }),
-    blade: new MeshPhysicalMaterial({ color: '#ffb60a', emissive: '#ff9d00', emissiveIntensity: 0.2, roughness: 0.34, metalness: 0.1, clearcoat: 0.6, clearcoatRoughness: 0.25, flatShading: true, side: 2 }),
-    bezel: new MeshPhysicalMaterial({ color: '#0c0b0d', roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.12 }),
-    pupil: new MeshPhysicalMaterial({ color: '#060507', roughness: 0.5, envMapIntensity: 0.25 }),
-    glass: new MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.04, transparent: true, opacity: 0.1, clearcoat: 1, clearcoatRoughness: 0.03, depthWrite: false, envMapIntensity: 1.6 }),
-    white: clay('#f5f1ea', { roughness: 0.62, clearcoat: 0.12 }),
+  const clay = (color, extra) => new MeshPhysicalMaterial({ color, roughness: 0.62, metalness: 0, clearcoat: 0.14, clearcoatRoughness: 0.55, sheen: 0.3, sheenRoughness: 0.6, sheenColor: '#7d6a50', bumpMap: bump, bumpScale: 0.45, ...extra });
+  const mats = {
+    fur: clay('#ffb910', { sheen: 0, roughness: 0.6, clearcoat: 0.08 }),
+    muzzle: clay('#ffeccb'),
+    amber: clay('#dd7b00', { roughness: 0.6, clearcoat: 0.2, sheen: 0 }),
+    blade: clay('#272328', { roughness: 0.5, clearcoat: 0.45, clearcoatRoughness: 0.35, bumpScale: 0.15, sheenColor: '#8a7a60' }),
+    barrel: clay('#19171a', { roughness: 0.4, clearcoat: 0.7, clearcoatRoughness: 0.25, bumpScale: 0.12 }),
+    gold: clay(GOLD, { roughness: 0.38, clearcoat: 0.5, clearcoatRoughness: 0.3, bumpScale: 0.2 }),
+    jacket: clay(JACKETS.cream[0], { roughness: 0.78, clearcoat: 0 }),
+    trim: clay(JACKETS.cream[1], { roughness: 0.8, clearcoat: 0 }),
+    pants: clay('#262328', { roughness: 0.82, clearcoat: 0 }),
+    dark: clay('#1d1a1c', { roughness: 0.6 }),
+    white: clay('#fbf5ea'),
+    mic: clay('#efe3cd', { roughness: 0.95, clearcoat: 0, sheen: 0.9 }),
+    pad: clay('#ef8a00', { roughness: 0.7 }),
+    eye: new MeshPhysicalMaterial({ color: '#fffdf8', roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.06 }),
+    iris: new MeshPhysicalMaterial({ color: '#c65f00', roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05 }),
+    pupil: new MeshPhysicalMaterial({ color: '#0b090a', roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.04 }),
+    nose: new MeshPhysicalMaterial({ color: '#151214', roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.1 }),
+    lens: new MeshPhysicalMaterial({ color: '#141215', roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.5 }),
+    mouth: new MeshPhysicalMaterial({ color: '#4a130c', roughness: 0.8, side: 2 }),
+    tongue: new MeshPhysicalMaterial({ color: '#f0705a', roughness: 0.5, clearcoat: 0.4, side: 2 }),
+    tooth: new MeshPhysicalMaterial({ color: '#fffaf0', roughness: 0.3, clearcoat: 0.6, side: 2 }),
+    line: new MeshPhysicalMaterial({ color: '#2a1409', roughness: 0.7 }),
+    lamp: new MeshPhysicalMaterial({ color: '#8e130b', emissive: '#ff0800', emissiveIntensity: 0.1, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 }),
     glint: new MeshBasicMaterial({ color: '#ffffff', toneMapped: false }),
   };
+  let worn = 'cream';
+  mats.wear = (name) => { const j = JACKETS[name] ? name : 'cream'; if (j === worn) return; worn = j; mats.jacket.color.set(JACKETS[j][0]); mats.trim.color.set(JACKETS[j][1]); };
+  return mats;
 }
 
 const mesh = (geo, mat, parent, pos, rot) => {
@@ -91,317 +120,546 @@ export function logo(mats, height) {
   return m;
 }
 
-/* ——— Film reel ——— */
-export function reel(mats, r, depth, holes = 5) {
-  const g = new Group();
-  const disc = new Shape();
-  disc.absarc(0, 0, r - 0.07, 0, Math.PI * 2);
-  for (let i = 0; i < holes; i += 1) {
-    const a = (i / holes) * Math.PI * 2 + 0.3;
-    const h = new Path();
-    h.absarc(Math.cos(a) * r * 0.56, Math.sin(a) * r * 0.56, r * 0.18, 0, Math.PI * 2, true);
-    disc.holes.push(h);
+/* ——— The mane: two rings of aperture blades ——— */
+export const N = 9;
+const TAU = Math.PI * 2;
+
+/** One blade. It hangs from its pivot at the origin and sweeps up to a soft point. */
+function bladeShape(w, L, lean) {
+  const s = new Shape();
+  s.moveTo(w * 0.3, -0.02);
+  s.bezierCurveTo(w * 1.0, L * 0.26, w * 0.62 + lean * 0.2, L * 0.86, lean + 0.06, L * 0.985);
+  s.quadraticCurveTo(lean - 0.03, L * 1.02, lean - 0.02, L * 0.92);
+  s.bezierCurveTo(-w * 0.12 + lean * 0.2, L * 0.66, -w * 0.46, L * 0.4, -w * 0.4, 0.02);
+  s.quadraticCurveTo(0, -0.1, w * 0.3, -0.02);
+  return s;
+}
+/** The bright edge a real blade has where it was cut. */
+function bladeEdge(w, L, lean, r, z, from, to) {
+  const pts = bladeShape(w * 0.99, L * 0.995, lean).getPoints(18).slice(from, to).map((p) => new Vector3(p.x, p.y, z));
+  return new TubeGeometry(new CatmullRomCurve3(pts), 40, r, 8);
+}
+const _m = new Matrix4();
+const _q = new Quaternion();
+const _e = new Euler();
+const _p = new Vector3();
+const _s = new Vector3();
+
+export class Mane {
+  constructor(mats) {
+    this.group = new Group();
+    this.R = 1.07;
+    const plate = (shape, depth, bevel) => smooth(new ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 4, curveSegments: 14 }), 0.8);
+    const many = (geo, mat) => { const m = new InstancedMesh(geo, mat, N); m.instanceMatrix.setUsage(DynamicDrawUsage); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; this.group.add(m); return m; };
+    this.front = many(plate(bladeShape(1.0, 1.24, -0.42), 0.025, 0.03), mats.blade);
+    this.edge = many(bladeEdge(1.05, 1.265, -0.435, 0.022, 0.045, 3, 36), mats.gold);
+    this.cut = many(bladeEdge(1.0, 1.24, -0.42, 0.012, 0.052, 36, 49), mats.gold);
+    this.back = many(plate(bladeShape(1.12, 1.36, -0.46), 0.07, 0.06), mats.amber);
   }
-  const geo = new ExtrudeGeometry(disc, { depth: 0.1, bevelEnabled: true, bevelSize: 0.07, bevelThickness: 0.07, bevelSegments: 6, curveSegments: 72 });
-  const plate = smooth(geo, 0.9);
-  mesh(plate, mats.body, g, [0, 0, depth / 2 - 0.12]);
-  mesh(plate, mats.body, g, [0, 0, -depth / 2 + 0.02]);
-  // The film itself, wound between the two plates. Gold shows through the holes.
-  mesh(new CylinderGeometry(r * 0.86, r * 0.86, depth - 0.2, 56), mats.gold, g, null, [Math.PI / 2, 0, 0]);
-  mesh(new CylinderGeometry(r * 0.17, r * 0.19, 0.12, 32), mats.gold, g, [0, 0, depth / 2 + 0.07], [Math.PI / 2, 0, 0]);
-  mesh(new CylinderGeometry(r * 0.07, r * 0.07, 0.14, 20), mats.dark, g, [0, 0, depth / 2 + 0.08], [Math.PI / 2, 0, 0]);
-  return g;
+
+  /**
+   * shut: 0 a mane, 1 a closed shutter. flare: how proud it stands, 1 at rest. spin: turned as one, in radians.
+   * z: where the front ring sits. ripple(i): a little extra turn for each blade, so they never move as one plate.
+   */
+  set(shut, flare, spin, z, ripple) {
+    const { R } = this;
+    const k = shut * shut * (3 - 2 * shut);
+    for (let i = 0; i < N; i += 1) {
+      const w = ripple ? ripple(i) : 0;
+      // The front ring closes over the face, the way a real iris does: every blade turns on its own pin.
+      const a = (i / N) * TAU + spin + k * 0.9;
+      const turn = 0.72 - (flare - 1) * 1.3 + w * (1 - k) + k * 1.92;
+      _p.set(Math.cos(a) * R, Math.sin(a) * R, z + k * 0.03);
+      _q.setFromEuler(_e.set(-0.16 * (1 - k) - (flare - 1) * 0.35 * (1 - k) + 0.1 * k, 0.2 + 0.1 * k, 0));
+      const g = _qa.setFromAxisAngle(_z, a + turn - Math.PI / 2).multiply(_q);
+      const f = (1 - k) * (0.86 + (flare - 1) * 0.5) + k * 0.77;
+      _s.set((1 - k) * 0.9 + k * 1.25, f, 1);
+      _m.compose(_p, g, _s);
+      this.front.setMatrixAt(i, _m);
+      this.cut.setMatrixAt(i, _m);
+      // The outer edge tucks under its neighbour as the shutter closes.
+      _p.z -= k * 0.06;
+      this.edge.setMatrixAt(i, _m.compose(_p, g, _s));
+      // The big soft ring behind follows a beat later and half a step round.
+      const b = ((i - 0.16) / N) * TAU + spin - k * 0.1;
+      const bt = 0.66 - (flare - 1) * 1.45 + w * 1.3;
+      _p.set(Math.cos(b) * R * 0.98, Math.sin(b) * R * 0.98, -0.2);
+      _q.setFromEuler(_e.set(-0.2 - (flare - 1) * 0.5, 0.2, 0));
+      _qa.setFromAxisAngle(_z, b + bt - Math.PI / 2).multiply(_q);
+      const l = 0.96 + (flare - 1) * 0.55 - k * 0.12;
+      _s.set(0.98, l, 1);
+      _m.compose(_p, _qa, _s);
+      this.back.setMatrixAt(i, _m);
+    }
+    this.front.instanceMatrix.needsUpdate = true;
+    this.edge.instanceMatrix.needsUpdate = true;
+    this.cut.instanceMatrix.needsUpdate = true;
+    this.back.instanceMatrix.needsUpdate = true;
+  }
+}
+const _qa = new Quaternion();
+const _z = new Vector3(0, 0, 1);
+
+/** The lens barrel the blades are pinned in. It slides forward when they shut. */
+export function barrel(mats) {
+  const g = new Group();
+  const p = [[0.965, -0.3], [0.965, 0.02], [0.985, 0.06], [1.04, 0.07], [1.11, 0.05], [1.135, 0], [1.135, -0.05], [1.1, -0.07], [1.1, -0.1], [1.135, -0.12], [1.135, -0.17], [1.1, -0.19], [1.1, -0.3]].map(([r, y]) => new Vector2(r, y)).reverse();
+  const ring = mesh(smooth(new LatheGeometry(p, 90), 0.7), mats.barrel, g, null, [Math.PI / 2, 0, 0]);
+  ring.receiveShadow = true;
+  // The tally light. Red means Flare is on it.
+  const stalk = new Group();
+  stalk.position.set(0, 1.1, -0.06);
+  g.add(stalk);
+  const neck = [[0, -0.06, 0], [-0.03, 0.22, -0.02], [-0.02, 0.5, 0], [0.06, 0.76, 0.05]].map((q) => new Vector3(...q));
+  mesh(new TubeGeometry(new CatmullRomCurve3(neck), 24, 0.04, 12), mats.fur, stalk);
+  const head = new Group();
+  head.position.set(0.075, 0.8, 0.06);
+  head.rotation.z = -0.2;
+  head.scale.setScalar(1.35);
+  stalk.add(head);
+  mesh(new CylinderGeometry(0.135, 0.12, 0.09, 32), mats.barrel, head, [0, 0, 0]);
+  mesh(new TorusGeometry(0.132, 0.018, 10, 36), mats.gold, head, [0, 0.045, 0], [Math.PI / 2, 0, 0]);
+  const lamp = mesh(new SphereGeometry(0.122, 32, 18, 0, TAU, 0, Math.PI / 2), mats.lamp, head, [0, 0.045, 0]);
+  lamp.scale.y = 1.25;
+  const dot = new Mesh(new SphereGeometry(0.02, 10, 8), mats.glint);
+  dot.position.set(-0.045, 0.145, 0.07);
+  head.add(dot);
+  // Its glow, only there while it is on
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const x = c.getContext('2d');
+  const fade = x.createRadialGradient(64, 64, 2, 64, 64, 64);
+  [[0, 'rgba(255,70,40,.95)'], [0.25, 'rgba(255,40,20,.5)'], [1, 'rgba(255,20,0,0)']].forEach(([k, v]) => fade.addColorStop(k, v));
+  x.fillStyle = fade;
+  x.fillRect(0, 0, 128, 128);
+  const map = new CanvasTexture(c);
+  map.colorSpace = SRGBColorSpace;
+  const glow = new Sprite(new SpriteMaterial({ map, transparent: true, depthWrite: false, opacity: 0, toneMapped: false }));
+  glow.scale.setScalar(0.95);
+  glow.position.set(0, 0.12, 0.16);
+  head.add(glow);
+  mesh(new TorusGeometry(1.0, 0.016, 10, 90), mats.gold, g, [0, 0, 0.068]);
+  return { group: g, stalk, glow };
 }
 
-/* ——— The eye: a real aperture ——— */
-const BLADES = 7;
-const ARC = 6;
-export class Aperture {
-  constructor(mats, R) {
-    this.R = R;
-    const verts = BLADES * (ARC + 1) * 3 * 3;
-    this.geo = new BufferGeometry();
-    this.geo.setAttribute('position', new BufferAttribute(new Float32Array(verts), 3));
-    this.geo.setAttribute('uv', new BufferAttribute(new Float32Array((verts / 3) * 2), 2));
-    this.mesh = new Mesh(this.geo, mats.blade);
-    this.mesh.frustumCulled = false;
-    this.last = -1;
-    this.set(0.5);
+/* ——— The face ——— */
+/** The front of the face: round from the front, flat like a lens from the side, with a soft jaw. */
+const FX = 0.948;
+const FY = 0.936;
+function surface(x, y) {
+  const q = Math.min(1, Math.hypot(x / FX, y / FY));
+  return 0.78 * Math.pow(1 - q ** 3, 1 / 2.3) + 0.13 * Math.exp(-((x / 0.5) ** 2) - ((y + 0.36) / 0.34) ** 2);
+}
+export class Mouth {
+  constructor(mats) {
+    this.group = new Group();
+    this.U = 26;
+    const grid = (rows, mat) => {
+      const g = new BufferGeometry();
+      const cols = this.U + 1;
+      g.setAttribute('position', new BufferAttribute(new Float32Array(cols * (rows + 1) * 3), 3));
+      const idx = [];
+      for (let r = 0; r < rows; r += 1) for (let c = 0; c < this.U; c += 1) { const a = r * cols + c; idx.push(a, a + cols, a + 1, a + 1, a + cols, a + cols + 1); }
+      g.setIndex(idx);
+      const m = new Mesh(g, mat);
+      m.frustumCulled = false;
+      this.group.add(m);
+      return { g, rows, m };
+    };
+    this.inside = grid(8, mats.mouth);
+    this.tongue = grid(6, mats.tongue);
+    this.teeth = grid(4, mats.tooth);
+    this.lip = new Bendy(mats.line, this.U, 8, () => 0.026, this.group);
+    this.low = new Bendy(mats.line, this.U, 8, () => 0.02, this.group);
+    this.fangs = [0, 1].map(() => { const h = new Group(); const t = mesh(smooth(new LatheGeometry(Array.from({ length: 13 }, (_, i) => { const q = (i / 12) * Math.PI * 0.5; return new Vector2(Math.max(0, 0.056 * Math.cos(q) ** 0.8), -0.02 + 0.135 * Math.sin(q)); }), 24), 2), mats.tooth, h); t.scale.z = 0.62; this.group.add(h); return h; });
+    this.key = '';
   }
 
-  /** t: 0 stopped down, 1 wide open. */
-  set(t) {
-    if (Math.abs(t - this.last) < 0.002) return;
-    this.last = t;
-    const { R } = this;
-    const r = R * (0.1 + 0.62 * t);
-    const spin = 0.5 + (1 - t) * 1.1;
-    const p = this.geo.attributes.position;
-    const P = [];
-    const Q = [];
-    for (let i = 0; i <= BLADES; i += 1) {
-      const a = spin + (i / BLADES) * Math.PI * 2;
-      P.push([Math.cos(a) * r, Math.sin(a) * r]);
-    }
-    for (let i = 0; i < BLADES; i += 1) {
-      const [x, y] = P[i];
-      const [nx, ny] = P[i + 1];
-      const dx = nx - x;
-      const dy = ny - y;
-      const l = Math.hypot(dx, dy);
-      const ux = dx / l;
-      const uy = dy / l;
-      const b = nx * ux + ny * uy;
-      const k = -b + Math.sqrt(Math.max(0, b * b - (nx * nx + ny * ny) + R * R));
-      Q[i + 1] = Math.atan2(ny + uy * k, nx + ux * k);
-    }
-    Q[0] = Q[BLADES] - Math.PI * 2;
+  /** On the face's own surface, a hair in front of it. */
+  on(x, y, out) { return surface(x, y) + out; }
+
+  fill(part, x, top, bottom, out, bulge = 0) {
+    const p = part.g.attributes.position;
     let n = 0;
-    const put = (x, y, z) => { p.setXYZ(n, x, y, z); n += 1; };
-    const LOW = 0;
-    const HIGH = 0.085;
-    for (let i = 0; i < BLADES; i += 1) {
-      const a = P[i];
-      const b = P[i + 1];
-      let a0 = Q[i];
-      let a1 = Q[i + 1];
-      while (a1 < a0) a1 += Math.PI * 2;
-      while (a1 - a0 > Math.PI * 1.6) a0 += Math.PI * 2;
-      // Each blade tilts a little, so the next one tucks under it and every edge catches light.
-      const outer = [];
-      for (let k = 0; k <= ARC; k += 1) {
-        const f = k / ARC;
-        const q = a0 + (a1 - a0) * f;
-        outer.push([Math.cos(q) * R, Math.sin(q) * R, LOW + (HIGH - LOW) * f]);
+    for (let r = 0; r <= part.rows; r += 1) {
+      const f = r / part.rows;
+      for (let c = 0; c <= this.U; c += 1) {
+        const u = (c / this.U) * 2 - 1;
+        const X = x(u);
+        const y = top(u) + (bottom(u) - top(u)) * f;
+        p.setXYZ(n, X, y, this.on(X, y, out + bulge * Math.sin(Math.PI * f) * Math.sqrt(Math.max(0, 1 - u * u))));
+        n += 1;
       }
-      const A = [a[0], a[1], LOW];
-      const B = [b[0], b[1], HIGH];
-      for (let k = 0; k < ARC; k += 1) { put(...A); put(...outer[k]); put(...outer[k + 1]); }
-      put(...A); put(...outer[ARC]); put(...B);
     }
     p.needsUpdate = true;
-    this.geo.computeVertexNormals();
+    part.g.computeVertexNormals();
+  }
+
+  /** open 0 to 1, smile -1 to 1, wide 0.4 (an "ooh") to 1.2 (a grin), skew lifts one corner. */
+  set(open, smile, wide, skew) {
+    const o = Math.max(0, Math.min(1.15, open));
+    const key = `${o.toFixed(3)} ${smile.toFixed(3)} ${wide.toFixed(3)} ${skew.toFixed(3)}`;
+    if (key === this.key) return;
+    this.key = key;
+    const W = 0.53 * wide;
+    const y0 = -0.31 - 0.05 * Math.max(0, smile);
+    const edge = (u) => Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 2.6)), 0.62);
+    const x = (u) => u * W;
+    const up = (u) => y0 + smile * 0.2 * wide * u * u + skew * 0.07 * u - 0.012 * (1 - u * u);
+    const drop = 0.44 * o;
+    const down = (u) => up(u) - drop * edge(u) * (1 - 0.12 * Math.max(0, -smile));
+    const wideOpen = o > 0.03;
+    this.inside.m.visible = this.low.mesh.visible = wideOpen;
+    this.tongue.m.visible = o > 0.2;
+    this.teeth.m.visible = o > 0.12 && wide > 0.6;
+    if (wideOpen) {
+      this.fill(this.inside, x, up, down, 0.006);
+      if (o > 0.2) {
+        const tx = (u) => u * W * 0.62;
+        const lift = (u) => { const v = u * 0.62; return down(v) + 0.02; };
+        this.fill(this.tongue, tx, (u) => lift(u) + Math.min(0.2, drop * 0.46) * Math.pow(Math.max(0, 1 - u * u), 0.6), lift, 0.012, 0.03);
+      }
+      if (this.teeth.m.visible) {
+        const tw = 0.56;
+        this.fill(this.teeth, (u) => x(u * tw), (u) => up(u * tw) - 0.006, (u) => up(u * tw) - Math.min(0.105, drop * 0.36) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 6)), 0.5), 0.014, 0.012);
+      }
+    }
+    const line = (fn, b) => { for (let i = 0; i <= this.U; i += 1) { const u = (i / this.U) * 2 - 1; const X = x(u); const Y = fn(u); b.point(i, X, Y, this.on(X, Y, 0.012)); } b.done(); };
+    line(up, this.lip);
+    if (wideOpen) line(down, this.low);
+    // Two small fangs from below. They show even with the mouth shut.
+    this.fangs.forEach((f, i) => {
+      const u = (i ? 1 : -1) * 0.66;
+      const X = x(u);
+      const at = (wideOpen ? down(u) : up(u)) - 0.012;
+      f.position.set(X, at, this.on(X, at, 0.02));
+      f.rotation.set(-0.12, 0, (i ? 1 : -1) * 0.12);
+    });
   }
 }
 
-export function eye(mats) {
+function eyeball(mats) {
   const g = new Group();
-  // Housing
-  mesh(new TorusGeometry(0.79, 0.1, 20, 72), mats.dark, g, [0, 0, 0.02]);
-  mesh(new TorusGeometry(0.69, 0.055, 16, 72), mats.bezel, g, [0, 0, 0.07]);
-  const back = mesh(new CircleGeometry(0.7, 48), mats.pupil, g, [0, 0, 0.02]);
-  back.castShadow = false;
-  // Everything that moves with the gaze
-  const ball = new Group();
-  g.add(ball);
-  const ap = new Aperture(mats, 0.655);
-  ap.mesh.position.z = 0.07;
-  ap.mesh.receiveShadow = true;
-  ball.add(ap.mesh);
-  const pupil = mesh(new CircleGeometry(0.6, 48), mats.pupil, ball, [0, 0, 0.055]);
-  pupil.castShadow = false;
-  const glint = new Mesh(new CircleGeometry(0.115, 32), mats.glint);
-  glint.scale.set(0.82, 1.15, 1);
-  glint.position.set(0.2, 0.2, 0.34);
-  const glint2 = new Mesh(new CircleGeometry(0.045, 24), mats.glint);
-  glint2.position.set(-0.17, -0.2, 0.34);
-  ball.add(glint, glint2);
-  // Glass
-  const dome = new Mesh(new SphereGeometry(0.685, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), mats.glass);
-  dome.rotation.x = Math.PI / 2;
-  dome.scale.y = 0.62;
-  dome.renderOrder = 3;
-  g.add(dome);
-  // Lids: half shells that roll out of the body
-  const lidGroup = new Group();
-  lidGroup.scale.z = 0.72;
-  g.add(lidGroup);
-  const half = new SphereGeometry(0.76, 48, 20, 0, Math.PI * 2, 0, Math.PI / 2);
-  const makeLid = () => {
+  const r = 0.345;
+  const ball = mesh(new SphereGeometry(r, 40, 28), mats.eye, g);
+  ball.castShadow = false;
+  const look = new Group();
+  g.add(look);
+  const cap = (R, th, mat) => { const m = mesh(new SphereGeometry(R, 40, 14, 0, TAU, 0, th), mat, look, null, [Math.PI / 2, 0, 0]); m.castShadow = false; return m; };
+  cap(r * 1.012, 0.72, mats.iris);
+  const pupil = cap(r * 1.024, 0.6, mats.pupil);
+  const glint = new Mesh(new SphereGeometry(0.07, 16, 12), mats.glint);
+  glint.scale.z = 0.4;
+  glint.position.set(0.1, 0.13, 0.33);
+  const glint2 = new Mesh(new SphereGeometry(0.03, 12, 10), mats.glint);
+  glint2.scale.z = 0.4;
+  glint2.position.set(-0.085, -0.1, 0.342);
+  g.add(glint, glint2);
+  const lids = new Group();
+  g.add(lids);
+  const half = new SphereGeometry(r * 1.1, 36, 16, 0, TAU, 0, Math.PI / 2);
+  const lid = (lash) => { const h = new Group(); mesh(half, mats.fur, h); const rim = mesh(new TorusGeometry(r * 1.1, 0.024, 12, 44, Math.PI), lash ? mats.line : mats.fur, h, null, [Math.PI / 2, 0, 0]); rim.scale.z = 1.3; lids.add(h); return h; };
+  const upper = lid(true);
+  const lower = lid(false);
+  return { group: g, look, pupil, glint, glint2, lids, upper, lower };
+}
+
+export function face(mats) {
+  const g = new Group();
+  const shell = new SphereGeometry(1, 72, 56);
+  shell.rotateX(Math.PI / 2);
+  const sp = shell.attributes.position;
+  for (let i = 0; i < sp.count; i += 1) {
+    const x = sp.getX(i) * FX;
+    const y = sp.getY(i) * FY;
+    sp.setXYZ(i, x, y, sp.getZ(i) >= 0 ? surface(x, y) : sp.getZ(i) * 0.7);
+  }
+  shell.computeVertexNormals();
+  mesh(shell, mats.fur, g);
+  const eyes = [-1, 1].map((side) => {
+    const e = eyeball(mats);
+    e.group.position.set(side * 0.325, 0.25, 0.63);
+    e.group.rotation.y = side * 0.14;
+    e.group.scale.set(1, 1.1, 0.82);
+    g.add(e.group);
+    return e;
+  });
+  const brows = [-1, 1].map((side) => {
     const h = new Group();
-    mesh(half, mats.body, h);
-    const rim = mesh(new TorusGeometry(0.765, 0.085, 18, 64, Math.PI), mats.body, h, null, [Math.PI / 2, 0, 0]);
-    rim.scale.z = 1.5;
-    lidGroup.add(h);
+    h.position.set(side * 0.34, 0.7, 0.74);
+    const pts = [[-0.17, -0.02, -0.05], [-0.06, 0.012, 0.01], [0.06, 0.012, 0.01], [0.17, -0.02, -0.05]].map((p) => new Vector3(...p));
+    mesh(new TubeGeometry(new CatmullRomCurve3(pts), 18, 0.078, 14), mats.dark, h);
+    [pts[0], pts[3]].forEach((q) => mesh(new SphereGeometry(0.078, 16, 12), mats.dark, h, [q.x, q.y, q.z]));
+    g.add(h);
     return h;
-  };
-  const upper = makeLid();
-  const lower = makeLid();
-  return { group: g, ball, aperture: ap, upper, lower, lidGroup, glint, glint2 };
+  });
+  // A play button for a nose
+  const tri = new Shape();
+  const R = 0.15;
+  const at = (a, r) => [Math.sin(a) * r, Math.cos(a) * r];
+  const corners = [Math.PI / 3, Math.PI, -Math.PI / 3].map((a) => at(a, R));
+  const mid = (p, q, k) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k];
+  corners.forEach((c, i) => { const n = corners[(i + 1) % 3]; const p = corners[(i + 2) % 3]; const a = mid(c, p, 0.3); const b = mid(c, n, 0.3); if (!i) tri.moveTo(...a); else tri.lineTo(...a); tri.quadraticCurveTo(...c, ...b); });
+  tri.closePath();
+  const nose = mesh(smooth(new ExtrudeGeometry(tri, { depth: 0.05, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.075, bevelSegments: 8, curveSegments: 14 }), 1.2), mats.nose, g);
+  nose.scale.set(0.86, 0.68, 0.9);
+  const shine = new Mesh(new SphereGeometry(0.03, 12, 10), mats.glint);
+  shine.scale.set(1.7, 0.8, 0.3);
+  shine.position.set(-0.05, 0.055, 0.125);
+  nose.add(shine);
+  const mouth = new Mouth(mats);
+  g.add(mouth.group);
+  // Freckles, three a side, like the dots on a focus ring
+  const dots = new Group();
+  [-1, 1].forEach((s) => [[0.62, -0.1], [0.71, -0.17], [0.64, -0.24]].forEach(([x, y]) => { const m = new Mesh(new SphereGeometry(0.02, 10, 8), mats.line); m.userData.at = [s * x, y]; dots.add(m); }));
+  g.add(dots);
+  // Shades, for people who like them
+  const shades = new Group();
+  [-1, 1].forEach((s) => {
+    const l = new Shape();
+    l.moveTo(-0.27, 0.17); l.quadraticCurveTo(0, 0.23, 0.27, 0.17); l.bezierCurveTo(0.33, -0.02, 0.2, -0.27, 0.02, -0.27); l.bezierCurveTo(-0.2, -0.27, -0.33, -0.04, -0.27, 0.17);
+    const m = mesh(smooth(new ExtrudeGeometry(l, { depth: 0.02, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 4, curveSegments: 16 }), 0.9), mats.lens, shades, [s * 0.35, 0.25, 0], [0, s * 0.2, 0]);
+    m.scale.x = s;
+    const rim = new TubeGeometry(new CatmullRomCurve3(l.getPoints(14).map((p) => new Vector3(p.x * 1.05, p.y * 1.05, 0.02)), true), 60, 0.022, 8, true);
+    mesh(rim, mats.gold, shades, [s * 0.35, 0.25, 0], [0, s * 0.2, 0]).scale.x = s;
+    mesh(new CylinderGeometry(0.022, 0.022, 0.6, 10), mats.gold, shades, [s * 0.74, 0.34, -0.3], [Math.PI / 2, 0, s * 0.28]);
+  });
+  mesh(new TubeGeometry(new CatmullRomCurve3([new Vector3(-0.1, 0.27, 0.06), new Vector3(0, 0.31, 0.08), new Vector3(0.1, 0.27, 0.06)]), 14, 0.024, 8), mats.gold, shades);
+  shades.scale.setScalar(1.12);
+  shades.position.set(0, -0.03, 0.96);
+  shades.visible = false;
+  g.add(shades);
+  nose.position.set(0, -0.13, surface(0, -0.13) - 0.02);
+  nose.rotation.x = -0.04;
+  dots.children.forEach((d) => { const [x, y] = d.userData.at; d.position.set(x, y, surface(x, y)); });
+  return { group: g, eyes, brows, nose, mouth, shades };
 }
 
-/* ——— Bendy arms and legs ——— */
-export function hose(mats, count, r, len) {
-  const pts = [];
-  const half = len / 2;
-  for (let i = 0; i <= 10; i += 1) {
-    const f = i / 10;
-    const y = -half + f * len;
-    const edge = Math.min(f, 1 - f) * 2;
-    pts.push(new Vector2(r * (0.88 + 0.12 * Math.sqrt(Math.min(1, edge * 2.6))), y));
+/* ——— Soft limbs: one skin that bends, no joints to come apart ——— */
+export class Bendy {
+  constructor(mat, rings, sides, radius, parent) {
+    this.rings = rings;
+    this.sides = sides;
+    this.r = Array.from({ length: rings + 1 }, (_, i) => radius(i / rings));
+    this.pts = Array.from({ length: rings + 1 }, () => new Vector3());
+    const g = new BufferGeometry();
+    const count = (rings + 1) * (sides + 1) + 2;
+    g.setAttribute('position', new BufferAttribute(new Float32Array(count * 3), 3).setUsage(DynamicDrawUsage));
+    g.setAttribute('normal', new BufferAttribute(new Float32Array(count * 3), 3).setUsage(DynamicDrawUsage));
+    const uv = new Float32Array(count * 2);
+    const idx = [];
+    for (let i = 0; i <= rings; i += 1) for (let j = 0; j <= sides; j += 1) { const n = i * (sides + 1) + j; uv[n * 2] = (j / sides) * 2; uv[n * 2 + 1] = i / rings; }
+    for (let i = 0; i < rings; i += 1) for (let j = 0; j < sides; j += 1) { const a = i * (sides + 1) + j; const b = a + sides + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+    const c0 = count - 2;
+    const c1 = count - 1;
+    for (let j = 0; j < sides; j += 1) { idx.push(c0, j + 1, j); const k = rings * (sides + 1); idx.push(c1, k + j, k + j + 1); }
+    g.setAttribute('uv', new BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    this.geo = g;
+    this.mesh = new Mesh(g, mat);
+    this.mesh.castShadow = this.mesh.receiveShadow = true;
+    this.mesh.frustumCulled = false;
+    if (parent) parent.add(this.mesh);
+    this.n = new Vector3();
+    this.fat = 1;
   }
-  pts.unshift(new Vector2(0, -half));
-  pts.push(new Vector2(0, half));
-  const geo = new LatheGeometry(pts, 32);
+
+  point(i, x, y, z) { this.pts[i].set(x, y, z); }
+
+  /** Carries one frame along the line without twisting it, then wraps the skin round. */
+  done() {
+    const { pts, rings, sides, n } = this;
+    const P = this.geo.attributes.position;
+    const Q = this.geo.attributes.normal;
+    n.set(0.31, 0.12, 0.94);
+    for (let i = 0; i <= rings; i += 1) {
+      _t.copy(pts[Math.min(rings, i + 1)]).sub(pts[Math.max(0, i - 1)]).normalize();
+      n.addScaledVector(_t, -n.dot(_t));
+      if (n.lengthSq() < 1e-6) n.set(_t.y, -_t.x, 0.01);
+      n.normalize();
+      _b.crossVectors(_t, n);
+      const r = this.r[i] * this.fat;
+      for (let j = 0; j <= sides; j += 1) {
+        const a = (j / sides) * TAU;
+        const c = Math.cos(a);
+        const s = Math.sin(a);
+        const x = n.x * c + _b.x * s;
+        const y = n.y * c + _b.y * s;
+        const z = n.z * c + _b.z * s;
+        const k = i * (sides + 1) + j;
+        P.setXYZ(k, pts[i].x + x * r, pts[i].y + y * r, pts[i].z + z * r);
+        Q.setXYZ(k, x, y, z);
+      }
+    }
+    const e = P.count - 2;
+    P.setXYZ(e, pts[0].x, pts[0].y, pts[0].z);
+    P.setXYZ(e + 1, pts[rings].x, pts[rings].y, pts[rings].z);
+    _t.copy(pts[0]).sub(pts[1]).normalize();
+    Q.setXYZ(e, _t.x, _t.y, _t.z);
+    _t.copy(pts[rings]).sub(pts[rings - 1]).normalize();
+    Q.setXYZ(e + 1, _t.x, _t.y, _t.z);
+    P.needsUpdate = Q.needsUpdate = true;
+  }
+}
+const _t = new Vector3();
+const _b = new Vector3();
+
+/* ——— Body: a crew jacket, with the things a crew carries ——— */
+export function torso(mats) {
   const g = new Group();
-  for (let i = 0; i < count; i += 1) mesh(geo, mats.joint, g);
-  return g;
+  const p = [[0, -0.12], [0.34, -0.12], [0.56, -0.06], [0.655, 0.06], [0.7, 0.26], [0.69, 0.48], [0.62, 0.74], [0.5, 0.96], [0.36, 1.1], [0.2, 1.17], [0, 1.18]].map(([x, y]) => new Vector2(x, y));
+  const line = new CatmullRomCurve3(p.map((v) => new Vector3(v.x, v.y, 0))).getPoints(44).map((v) => new Vector2(Math.max(0, v.x), v.y));
+  const coat = mesh(new LatheGeometry(line, 56), mats.jacket, g);
+  coat.scale.z = 0.88;
+  // Shorts under the hem
+  const seat = mesh(new SphereGeometry(0.6, 40, 24), mats.pants, g, [0, -0.02, 0]);
+  seat.scale.set(1, 0.52, 0.9);
+  const hem = mesh(new TorusGeometry(0.625, 0.085, 18, 64), mats.trim, g, [0, 0.03, 0], [Math.PI / 2, 0, 0]);
+  hem.scale.set(1, 0.89, 1.15);
+  const collar = mesh(new TorusGeometry(0.4, 0.12, 18, 48), mats.trim, g, [0, 1.02, 0.02], [Math.PI / 2 + 0.12, 0, 0]);
+  collar.scale.set(1, 0.92, 1);
+  // Zip
+  const front = (y) => { let k = 0; while (k < line.length - 2 && line[k + 1].y < y) k += 1; const f = (y - line[k].y) / Math.max(1e-4, line[k + 1].y - line[k].y); return (line[k].x + (line[k + 1].x - line[k].x) * f) * 0.88; };
+  const zip = [0.06, 0.2, 0.36, 0.52, 0.68, 0.84, 0.95].map((y) => new Vector3(0, y, front(y) + 0.004));
+  mesh(new TubeGeometry(new CatmullRomCurve3(zip), 30, 0.03, 10), mats.gold, g);
+  mesh(new RoundedBoxGeometry(0.075, 0.13, 0.04, 3, 0.018), mats.gold, g, [0, 0.74, front(0.74) + 0.045], [0.35, 0, 0]);
+  // The Cochran Films C on the chest
+  const badge = logo(mats, 0.36);
+  badge.position.set(0.3, 0.62, front(0.62) - 0.035);
+  badge.rotation.set(-0.28, 0.46, 0);
+  g.add(badge);
+  // Gaffer tape on a clip: every set runs on it
+  const hang = new Group();
+  hang.position.set(-0.52, 0.0, 0.42);
+  g.add(hang);
+  mesh(new TorusGeometry(0.06, 0.016, 8, 24), mats.gold, hang, [0, -0.04, 0]);
+  const tape = new Group();
+  tape.position.y = -0.09;
+  hang.add(tape);
+  const rp = [[0.1, -0.075], [0.2, -0.075], [0.215, -0.06], [0.215, 0.06], [0.2, 0.075], [0.1, 0.075], [0.09, 0.06], [0.09, -0.06], [0.1, -0.075]].map(([x, y]) => new Vector2(x, y));
+  mesh(smooth(new LatheGeometry(rp, 44), 0.8), mats.dark, tape, [0, -0.19, 0], [Math.PI / 2, 0, 0]);
+  mesh(new CylinderGeometry(0.098, 0.098, 0.13, 32, 1, true), mats.gold, tape, [0, -0.19, 0], [Math.PI / 2, 0, 0]);
+  hang.rotation.y = -0.6;
+  return { group: g, coat, hang };
 }
 
-/* ——— Glove ——— */
+/* ——— Paws ——— */
 export function hand(mats, mirror) {
   const g = new Group();
   const inner = new Group();
-  inner.scale.set(mirror ? -1.13 : 1.13, 1.13, 1.13);
+  inner.scale.set(mirror ? -1.16 : 1.16, 1.16, 1.16);
   g.add(inner);
-  const cuff = mesh(new TorusGeometry(0.17, 0.085, 14, 28), mats.body, inner, [0, 0.02, 0], [Math.PI / 2, 0, 0]);
-  cuff.scale.z = 1.2;
-  const palm = mesh(new SphereGeometry(0.3, 32, 24), mats.body, inner, [0, 0.27, 0]);
-  palm.scale.set(1.02, 0.98, 0.72);
+  const cuff = mesh(new TorusGeometry(0.17, 0.085, 16, 32), mats.trim, inner, [0, -0.02, 0], [Math.PI / 2, 0, 0]);
+  cuff.scale.z = 1.7;
+  const palm = mesh(new SphereGeometry(0.3, 32, 24), mats.fur, inner, [0, 0.27, 0]);
+  palm.scale.set(1.08, 1, 0.78);
+  // Soft pads on the palm side
+  const pad = mesh(new SphereGeometry(0.15, 24, 16), mats.pad, inner, [-0.01, 0.23, 0.17]);
+  pad.scale.set(1.15, 0.9, 0.5);
   const fingers = [];
-  const f1 = new CapsuleGeometry(0.098, 0.13, 8, 18);
-  const f2 = new CapsuleGeometry(0.095, 0.1, 8, 18);
-  for (let i = 0; i < 4; i += 1) {
+  const f1 = new CapsuleGeometry(0.13, 0.08, 10, 20);
+  const f2 = new CapsuleGeometry(0.128, 0.07, 10, 20);
+  for (let i = 0; i < 3; i += 1) {
     const base = new Group();
-    base.position.set(0.225 - i * 0.15, 0.43 - Math.abs(i - 1.3) * 0.022, 0.02);
-    base.rotation.z = -(0.225 - i * 0.15) * 0.55;
-    mesh(f1, mats.body, base, [0, 0.09, 0]);
+    base.position.set(0.21 - i * 0.21, 0.43 - Math.abs(i - 0.9) * 0.03, 0.01);
+    base.rotation.z = -(0.21 - i * 0.21) * 0.75;
+    mesh(f1, mats.fur, base, [0, 0.07, 0]);
     const tip = new Group();
-    tip.position.set(0, 0.19, 0);
-    mesh(f2, mats.body, tip, [0, 0.07, 0]);
+    tip.position.set(0, 0.15, 0);
+    mesh(f2, mats.fur, tip, [0, 0.05, 0]);
+    const bean = mesh(new SphereGeometry(0.07, 16, 12), mats.pad, tip, [0, 0.08, 0.1]);
+    bean.scale.z = 0.5;
     base.add(tip);
     inner.add(base);
     fingers.push({ base, tip, z: base.rotation.z });
   }
   const thumb = new Group();
-  thumb.position.set(0.2, 0.2, 0.06);
-  mesh(new CapsuleGeometry(0.108, 0.14, 8, 18), mats.body, thumb, [0, 0.1, 0]);
+  thumb.position.set(0.21, 0.19, 0.06);
+  mesh(new CapsuleGeometry(0.125, 0.12, 10, 20), mats.fur, thumb, [0, 0.09, 0]);
   const tip = new Group();
-  tip.position.y = 0.2;
-  mesh(new CapsuleGeometry(0.105, 0.1, 8, 18), mats.body, tip, [0, 0.07, 0]);
+  tip.position.y = 0.18;
+  mesh(new CapsuleGeometry(0.122, 0.08, 10, 20), mats.fur, tip, [0, 0.06, 0]);
   thumb.add(tip);
   inner.add(thumb);
   return { group: g, fingers, thumb, thumbTip: tip };
 }
 
-/* ——— Sneaker ——— */
-function shoeTexture() {
-  const c = document.createElement('canvas');
-  c.width = 1024;
-  c.height = 512;
-  const g = c.getContext('2d');
-  g.fillStyle = '#f7f3ec';
-  g.fillRect(0, 0, 1024, 512);
-  // u runs heel to toe across the width, v runs over the shoe from one side to the other.
-  g.fillStyle = GOLD;
-  for (const flip of [1, -1]) {
-    g.save();
-    g.translate(0, 256);
-    g.scale(1, flip);
-    g.beginPath();
-    g.moveTo(-10, -256);
-    g.lineTo(520, -256);
-    g.bezierCurveTo(360, -235, 270, -170, 210, -84);
-    g.lineTo(-10, -84);
-    g.closePath();
-    g.fill();
-    g.strokeStyle = 'rgba(0,0,0,.16)';
-    g.lineWidth = 4;
-    g.beginPath();
-    g.moveTo(610, -256);
-    g.bezierCurveTo(600, -150, 660, -90, 700, 0);
-    g.stroke();
-    g.restore();
-  }
-  const t = new CanvasTexture(c);
-  t.colorSpace = SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-}
-function footWidth(u) {
-  // Half width from heel (0) to toe (1)
-  const round = Math.sqrt(Math.max(0, 1 - Math.pow(2 * u - 1, 4)));
-  return (0.235 + 0.085 * u) * Math.pow(round, 0.72);
-}
-function footHeight(u) {
-  const k = [[0, 0.36], [0.08, 0.44], [0.3, 0.46], [0.5, 0.36], [0.72, 0.24], [0.9, 0.2], [1, 0.1]];
-  for (let i = 1; i < k.length; i += 1) {
-    if (u <= k[i][0]) {
-      const f = (u - k[i - 1][0]) / (k[i][0] - k[i - 1][0]);
-      const s = f * f * (3 - 2 * f);
-      return k[i - 1][1] + (k[i][1] - k[i - 1][1]) * s;
-    }
-  }
-  return 0.1;
-}
-export function shoe(mats) {
-  const L = 1.06;
+/* ——— Boots: big, round, scuffed on a hundred sets ——— */
+export function boot(mats) {
   const g = new Group();
-  const slab = (grow, y0, y1, mat, bevel) => {
+  const outline = (k) => {
+    // Seen from above: narrow heel, wide round toe
     const pts = [];
-    for (let i = 0; i <= 40; i += 1) { const u = i / 40; pts.push(new Vector2(footWidth(u) * grow, (u - 0.32) * L * (1 + (grow - 1) * 0.5))); }
-    for (let i = 40; i >= 0; i -= 1) { const u = i / 40; pts.push(new Vector2(-footWidth(u) * grow, (u - 0.32) * L * (1 + (grow - 1) * 0.5))); }
-    const geo = new ExtrudeGeometry(new Shape(pts), { depth: y1 - y0 - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 5, curveSegments: 8 });
-    geo.rotateX(Math.PI / 2);
-    mesh(smooth(geo, 0.9), mat, g, [0, y1 - bevel, 0]);
-  };
-  slab(1.0, 0, 0.1, mats.gold, 0.035);
-  slab(1.05, 0.08, 0.24, mats.white, 0.05);
-  // Upper
-  const U = 72;
-  const V = 44;
-  const pos = [];
-  const uv = [];
-  const idx = [];
-  for (let i = 0; i <= U; i += 1) {
-    const u = i / U;
-    const w = footWidth(u) * 0.96 + 0.004;
-    const h = footHeight(u) * (u > 0.93 ? Math.sqrt(Math.max(0, 1 - Math.pow((u - 0.93) / 0.07, 2))) * 0.9 + 0.1 : 1);
-    for (let j = 0; j <= V; j += 1) {
-      const a = (j / V) * Math.PI;
-      const c = Math.cos(a);
-      const s = Math.sin(a);
-      pos.push(Math.sign(c) * Math.pow(Math.abs(c), 0.72) * w * (1 - 0.16 * s), 0.17 + Math.pow(s, 0.78) * h, (u - 0.32) * L * 0.985);
-      uv.push(u, j / V);
+    for (let i = 0; i < 48; i += 1) {
+      const a = (i / 48) * TAU;
+      const z = Math.cos(a);
+      const w = 0.29 + 0.075 * (z * 0.5 + 0.5);
+      pts.push(new Vector2(Math.sign(Math.sin(a)) * Math.pow(Math.abs(Math.sin(a)), 0.84) * w * k, (z * 0.52 + 0.17) * (1 + (k - 1) * 0.6)));
     }
-  }
-  for (let i = 0; i < U; i += 1) for (let j = 0; j < V; j += 1) { const a = i * (V + 1) + j; const b = a + V + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
-  const geo = new BufferGeometry();
-  geo.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
-  geo.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2));
-  geo.setIndex(idx);
-  geo.computeVertexNormals();
-  const upper = mats.white.clone();
-  upper.map = mats.shoeMap || (mats.shoeMap = shoeTexture());
-  upper.color.set('#ffffff');
-  upper.side = 2;
-  mesh(geo, upper, g);
-  // A point on the shoe: u from heel to toe, turn from one side (0) over the top to the other (1)
-  const on = (u, turn, out) => {
-    const an = turn * Math.PI;
-    const co = Math.cos(an);
-    const si = Math.sin(an);
-    const w = footWidth(u) * 0.96 + out;
-    return new Vector3(Math.sign(co) * Math.pow(Math.abs(co), 0.72) * w * (1 - 0.16 * si), 0.17 + Math.pow(si, 0.78) * footHeight(u) + out, (u - 0.32) * L * 0.985);
+    return new Shape(pts);
   };
-  const strap = (u, from, r, mat, out, sweep = 0) => {
-    const pts = [];
-    for (let i = 0; i <= 12; i += 1) { const k = i / 12; pts.push(on(u + sweep * Math.pow(Math.abs(k * 2 - 1), 2), from + (1 - from * 2) * k, out)); }
-    const curve = new CatmullRomCurve3(pts);
-    mesh(new TubeGeometry(curve, 28, r, 12), mat, g);
-    [pts[0], pts[12]].forEach((q) => mesh(new SphereGeometry(r, 14, 10), mat, g, [q.x, q.y, q.z]));
-  };
-  // Padded collar, sock, tongue, three fat laces and the toe cap's raised edge
-  const collar = mesh(new TorusGeometry(0.2, 0.08, 18, 40), mats.white, g, [0, 0.53, -0.13], [Math.PI / 2 - 0.2, 0, 0]);
-  collar.scale.set(0.98, 1.16, 1.15);
-  const sock = mesh(new TorusGeometry(0.175, 0.085, 16, 36), mats.dark, g, [0, 0.65, -0.13], [Math.PI / 2 - 0.08, 0, 0]);
-  sock.scale.set(1, 1.08, 1);
-  mesh(new CylinderGeometry(0.19, 0.2, 0.22, 28), mats.dark, g, [0, 0.55, -0.13]);
-  mesh(new RoundedBoxGeometry(0.2, 0.2, 0.1, 6, 0.05), mats.white, g, [0, 0.6, 0.135], [-0.5, 0, 0]);
-  [0.5, 0.6, 0.7].forEach((u) => strap(u, 0.24, 0.041, mats.white, 0.018, -0.02));
-  strap(0.8, 0.06, 0.016, mats.white, 0.004, -0.09);
+  const slab = (k, y0, y1, mat, bevel) => { const geo = new ExtrudeGeometry(outline(k), { depth: y1 - y0 - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 5, curveSegments: 6 }); geo.rotateX(Math.PI / 2); mesh(smooth(geo, 0.9), mat, g, [0, y1 - bevel, 0]); };
+  slab(1.0, 0, 0.1, mats.dark, 0.035);
+  slab(1.03, 0.07, 0.24, mats.white, 0.05);
+  // Toe, vamp and shaft
+  const toe = mesh(new SphereGeometry(0.37, 40, 28), mats.white, g, [0, 0.21, 0.335]);
+  toe.scale.set(0.98, 0.86, 0.94);
+  const flatten = (m) => { m.geometry = m.geometry.clone(); const q = m.geometry.attributes.position; const low = (0.14 - m.position.y) / m.scale.y; for (let i = 0; i < q.count; i += 1) if (q.getY(i) < low) q.setY(i, low); };
+  flatten(toe);
+  const mid = mesh(new SphereGeometry(0.36, 40, 28), mats.amber, g, [0, 0.27, 0.1]);
+  mid.scale.set(1.0, 0.98, 1.12);
+  flatten(mid);
+  const heel = mesh(new SphereGeometry(0.31, 36, 24), mats.amber, g, [0, 0.27, -0.11]);
+  heel.scale.set(1.02, 1.05, 0.95);
+  flatten(heel);
+  mesh(new CylinderGeometry(0.27, 0.3, 0.32, 40), mats.amber, g, [0, 0.5, -0.05]);
+  const collar = mesh(new TorusGeometry(0.245, 0.085, 18, 44), mats.white, g, [0, 0.66, -0.05], [Math.PI / 2, 0, 0]);
+  collar.scale.z = 1.15;
+  // The seam where the toe cap starts, and two fat laces
+  const arc = (z, y, r, w, tilt, mat) => { const pts = []; for (let i = 0; i <= 14; i += 1) { const a = -1.15 + (i / 14) * 2.3; pts.push(new Vector3(Math.sin(a) * w, y + Math.cos(a) * w * 0.98, z - (1 - Math.cos(a)) * tilt)); } mesh(new TubeGeometry(new CatmullRomCurve3(pts), 26, r, 10), mat, g); [pts[0], pts[14]].forEach((q) => mesh(new SphereGeometry(r, 12, 10), mat, g, [q.x, q.y, q.z])); };
+  arc(0.235, 0.24, 0.035, 0.352, 0.1, mats.dark);
+  arc(0.135, 0.28, 0.038, 0.36, 0.05, mats.dark);
+  arc(0.2, 0.44, 0.036, 0.265, 0.3, mats.dark);
+  const tab = mesh(new RoundedBoxGeometry(0.1, 0.2, 0.05, 3, 0.022), mats.gold, g, [0, 0.62, -0.34]);
+  tab.rotation.x = 0.08;
   return g;
 }
+
+/* ——— The tail: a cable with a boom mic on the end, wind cover and all ——— */
+export function mic(mats) {
+  const g = new Group();
+  mesh(new CylinderGeometry(0.1, 0.085, 0.16, 28), mats.dark, g, [0, 0.02, 0]);
+  mesh(new TorusGeometry(0.1, 0.022, 10, 32), mats.gold, g, [0, 0.09, 0], [Math.PI / 2, 0, 0]);
+  const core = mesh(new CapsuleGeometry(0.2, 0.3, 12, 28), mats.mic, g, [0, 0.42, 0]);
+  core.castShadow = true;
+  // Fur: soft cones laid back along it
+  const M = 520;
+  const tuft = new ConeGeometry(0.05, 0.2, 5, 1);
+  tuft.translate(0, 0.07, 0);
+  const fur = new InstancedMesh(tuft, mats.mic, M);
+  const up = new Vector3(0, 1, 0);
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (let i = 0; i < M; i += 1) {
+    const f = (i + 0.5) / M;
+    const a = i * 2.39996;
+    const y = -0.32 + f * 0.7;
+    const r = Math.abs(y) > 0.15 ? Math.sqrt(Math.max(0, 0.04 - Math.pow(Math.abs(y) - 0.15, 2))) : 0.2;
+    _p.set(Math.cos(a) * r, 0.42 + y, Math.sin(a) * r);
+    _t.set(Math.cos(a) * (0.2 + r * 2.2), y > 0.15 ? (y - 0.15) * 7 - 0.7 : -0.8, Math.sin(a) * (0.2 + r * 2.2)).normalize();
+    _t.x += (rnd() - 0.5) * 0.35; _t.y += (rnd() - 0.5) * 0.35; _t.z += (rnd() - 0.5) * 0.35;
+    _q.setFromUnitVectors(up, _t.normalize());
+    const k = 0.8 + rnd() * 0.45;
+    fur.setMatrixAt(i, _m.compose(_p, _q, _s.set(k, k, k)));
+    fur.setColorAt(i, _c.setScalar(0.86 + rnd() * 0.16));
+  }
+  fur.castShadow = true;
+  fur.receiveShadow = true;
+  g.add(fur);
+  g.scale.setScalar(1.08);
+  return g;
+}
+const _c = new Color();
 
 /* ——— Clapperboard ——— */
 export function slate(mats) {
@@ -499,45 +757,3 @@ export function slateTexture({ title = 'COCHRAN FILMS', scene = '1', take = '1' 
   return t;
 }
 
-/* ——— Camera body ——— */
-export function cameraBody(mats) {
-  const g = new Group();
-  const box = new RoundedBoxGeometry(2.36, 2.02, 1.74, 14, 0.42);
-  // A little puff, so no face is dead flat.
-  const p = box.attributes.position;
-  const v = new Vector3();
-  for (let i = 0; i < p.count; i += 1) {
-    v.fromBufferAttribute(p, i);
-    const x = v.x / 1.18;
-    const y = v.y / 0.99;
-    const z = v.z / 0.86;
-    v.x += Math.sign(v.x) * 0.05 * Math.max(0, (1 - y * y) * (1 - z * z)) * (Math.abs(x) > 0.98 ? 1 : 0);
-    v.y += Math.sign(v.y) * 0.05 * Math.max(0, (1 - x * x) * (1 - z * z)) * (Math.abs(y) > 0.98 ? 1 : 0);
-    p.setXYZ(i, v.x, v.y, v.z);
-  }
-  mesh(smooth(box, 2), mats.body, g);
-  // Hips
-  mesh(new RoundedBoxGeometry(1.7, 0.34, 1.16, 6, 0.14), mats.dark, g, [0, -1.02, 0]);
-  // Panel on the side: record button, logo, slot
-  mesh(new RoundedBoxGeometry(0.08, 1.32, 1.12, 4, 0.035), mats.dark, g, [-1.185, 0, 0]);
-  const btn = mesh(new CylinderGeometry(0.1, 0.11, 0.13, 32), mats.gold, g, [-1.255, 0.5, 0.34], [0, 0, Math.PI / 2]);
-  mesh(new TorusGeometry(0.125, 0.026, 12, 32), mats.bezel, g, [-1.235, 0.5, 0.34], [0, Math.PI / 2, 0]);
-  const mark = logo(mats, 0.78);
-  mark.position.set(-1.225, -0.07, 0.02);
-  mark.rotation.y = -Math.PI / 2;
-  g.add(mark);
-  // Battery at the back
-  mesh(new RoundedBoxGeometry(1.4, 1.3, 0.6, 6, 0.17), mats.dark, g, [-0.2, 0.02, -1.02]);
-  // Matte box: a flared horn
-  const horn = new RoundedBoxGeometry(0.86, 1.5, 1.3, 8, 0.09);
-  const hp = horn.attributes.position;
-  for (let i = 0; i < hp.count; i += 1) {
-    const f = (hp.getX(i) + 0.43) / 0.86;
-    const k = 0.52 + 0.56 * f;
-    hp.setXYZ(i, hp.getX(i), hp.getY(i) * k, hp.getZ(i) * k);
-  }
-  mesh(smooth(horn, 1.1), mats.body, g, [1.66, 0.12, -0.2]);
-  mesh(new RoundedBoxGeometry(0.05, 1.36, 1.16, 3, 0.02), mats.pupil, g, [2.075, 0.12, -0.2]);
-  mesh(new RoundedBoxGeometry(0.2, 0.86, 0.78, 4, 0.07), mats.dark, g, [1.22, 0.12, -0.2]);
-  return { group: g, btn };
-}

@@ -1,5 +1,5 @@
 /**
- * What every page of cochranfilms.com runs: the menu, the opening aperture, Cue's stages, and Cue the guide.
+ * What every page of cochranfilms.com runs: the menu, the opening aperture, Flare's stages, and Flare the guide.
  * Nothing on a page depends on this file to be readable. Styles: /css/cf-chrome.css and /css/cf.css.
  */
 const root = document.documentElement;
@@ -10,7 +10,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 root.classList.add('cx-js');
 
 /* Stamped in by scripts/site/chrome.mjs from the names used below. */
-const ICONS = /* cf:icons */{ 'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>', 'blocks': '<path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/><rect x="14" y="2" width="8" height="8" rx="1"/>', 'book-open': '<path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/>', 'camera': '<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/>', 'clapperboard': '<path d="m12.296 3.464 3.02 3.956"/><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m6.18 5.276 3.1 3.899"/>', 'id-card': '<path d="M13 19a4 4 0 0 0-8 0"/><path d="M16 10h2"/><path d="M16 14h2"/><circle cx="9" cy="12" r="3"/><rect x="2" y="5" width="20" height="14" rx="2"/>', 'layout-grid': '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>', 'mail': '<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/>', 'message-circle': '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/>', 'mic': '<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>', 'monitor': '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>', 'party-popper': '<path d="M10 2.015a3 3 0 0 1 .836 3.216"/><path d="M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2"/><path d="M15 2h.01"/><path d="M21 16h.01"/><path d="M22 11.764a3 3 0 0 0-4.246.247"/><path d="M22 7h.01"/><path d="M3.828 15.828 8.13 20.13"/><path d="m5.46 11.462 7.001 7"/><path d="M6 3h.01"/><path d="M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z"/>', 'phone': '<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/>', 'printer': '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>', 'tags': '<path d="M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z"/><path d="M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193"/><circle cx="10.5" cy="6.5" r=".5" fill="currentColor"/>', 'users': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>', 'video': '<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>', 'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>' }/* /cf:icons */;
+const ICONS = /* cf:icons */{ 'aperture': '<circle cx="12" cy="12" r="10"/><path d="m14.31 8 5.74 9.94"/><path d="M9.69 8h11.48"/><path d="m7.38 12 5.74-9.94"/><path d="M9.69 16 3.95 6.06"/><path d="M14.31 16H2.83"/><path d="m16.62 12-5.74 9.94"/>', 'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>', 'blocks': '<path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/><rect x="14" y="2" width="8" height="8" rx="1"/>', 'book-open': '<path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/>', 'camera': '<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/>', 'clapperboard': '<path d="m12.296 3.464 3.02 3.956"/><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m6.18 5.276 3.1 3.899"/>', 'glasses': '<circle cx="6" cy="15" r="4"/><circle cx="18" cy="15" r="4"/><path d="M14 15a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M2.5 13 5 7c.7-1.3 1.4-2 3-2"/><path d="M21.5 13 19 7c-.7-1.3-1.5-2-3-2"/>', 'id-card': '<path d="M13 19a4 4 0 0 0-8 0"/><path d="M16 10h2"/><path d="M16 14h2"/><circle cx="9" cy="12" r="3"/><rect x="2" y="5" width="20" height="14" rx="2"/>', 'layout-grid': '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>', 'mail': '<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/>', 'message-circle': '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/>', 'mic': '<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>', 'monitor': '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>', 'moon': '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>', 'party-popper': '<path d="M10 2.015a3 3 0 0 1 .836 3.216"/><path d="M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2"/><path d="M15 2h.01"/><path d="M21 16h.01"/><path d="M22 11.764a3 3 0 0 0-4.246.247"/><path d="M22 7h.01"/><path d="M3.828 15.828 8.13 20.13"/><path d="m5.46 11.462 7.001 7"/><path d="M6 3h.01"/><path d="M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z"/>', 'phone': '<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/>', 'printer': '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>', 'tags': '<path d="M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z"/><path d="M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193"/><circle cx="10.5" cy="6.5" r=".5" fill="currentColor"/>', 'users': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>', 'video': '<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>', 'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>' }/* /cf:icons */;
 const icon = (name, cls = '') => `<svg class="cx-icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
 
 /* ——— Menu ——— */
@@ -91,26 +91,37 @@ function iris(el) {
   }
   const back = (k) => { const c = 1.35; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
   const quick = (k) => k * k;
-  el.cxIris = { snap: () => to(0.04, 130, quick).then(() => to(rest, 640, back)) };
+  el.cxIris = { set: (t) => { cancelAnimationFrame(run); set(t); }, snap: () => to(0.04, 130, quick).then(() => to(rest, 640, back)) };
   set(calm.matches ? rest : 0.02);
   el.classList.add('is-ready');
-  if (!calm.matches) {
+  if (!calm.matches && !el.hasAttribute('data-iris-by-hand')) {
     let seen = false;
     new IntersectionObserver((rows, io) => { if (!seen && rows.some((r) => r.isIntersecting)) { seen = true; io.disconnect(); setTimeout(() => to(rest, 1150, back), 140); } }, { threshold: 0.2 }).observe(el);
   }
 }
 $$('[data-iris]').forEach(iris);
 
-/* ——— Cue's stages ——— */
+/* ——— Flare's stages ——— */
+const LOOK = 'cf-flare-v1';
+/** What this visitor picked: a jacket, the shades, and whether Flare is off the clock. Kept in this browser only. */
+function outfit() {
+  try { return { jacket: 'cream', shades: false, rest: false, ...JSON.parse(localStorage.getItem(LOOK) || '{}') }; } catch { return { jacket: 'cream', shades: false, rest: false }; }
+}
+function dress(next) {
+  const o = { ...outfit(), ...next };
+  try { localStorage.setItem(LOOK, JSON.stringify(o)); } catch { /* private window: it lasts until they leave */ }
+  if (window.CFCue) window.CFCue.wear(o);
+  document.dispatchEvent(new CustomEvent('cf:look', { detail: o }));
+}
 const cues = $$('.cx-cue[data-cue]');
 let loaded = null;
 const lite = () => calm.matches || (navigator.connection && navigator.connection.saveData);
 function load() {
-  if (!loaded) loaded = import(/* cf:cue */'/js/cue.js?v=5d7ae63d'/* /cf:cue */).then(() => window.CFCue).catch(() => null);
+  if (!loaded) loaded = import(/* cf:cue */'/js/cue.js?v=158954d7'/* /cf:cue */).then(() => { window.CFCue.wear(outfit()); return window.CFCue; }).catch(() => null);
   return loaded;
 }
 function live(el) { return load().then((cue) => (cue ? cue.mount(el) : null)); }
-/** Bring to life every Cue inside something that was hidden until now. */
+/** Bring to life every Flare inside something that was hidden until now. */
 function wake(el) { if (!lite()) $$('.cx-cue[data-cue]', el).forEach(live); }
 if (!lite()) {
   const near = new IntersectionObserver((rows) => rows.forEach((r) => { if (r.isIntersecting) { near.unobserve(r.target); live(r.target); } }), { rootMargin: '300px' });
@@ -126,13 +137,7 @@ document.addEventListener('cue:tap', (e) => {
   el.cxBoard = ((el.cxBoard || 0) + 1) % boards.length;
   setTimeout(() => el.cueStage && el.cueStage.setSlate(boards[el.cxBoard]), 260);
 });
-/* A note went out: Cue cheers. */
-document.addEventListener('cf:sent', (e) => {
-  const scene = e.target.closest('[data-cue-scene]');
-  const el = scene && $('[data-cue-sent]', scene);
-  if (el && el.cueStage) el.cueStage.pose('cheer', 4200);
-});
-/* Links that Cue points at. */
+/* Links that Flare points at. */
 $$('[data-point]').forEach((a) => {
   const point = () => {
     const scene = a.closest('[data-cue-scene]');
@@ -145,7 +150,7 @@ $$('[data-point]').forEach((a) => {
 /* The hero board claps itself once, so people know it can. */
 $$('.cx-cue[data-cue="slate"][data-cue-clap]').forEach((el) => el.addEventListener('cue:live', () => setTimeout(() => el.cueStage && el.cueStage.clap(), Number(el.dataset.cueClap) || 2200), { once: true }));
 
-/* On the pricing page Cue holds up the total, and claps when it changes. */
+/* On the pricing page Flare holds up the total, and claps when it changes. */
 $$('[data-cue-total]').forEach((el) => {
   let sum = null;
   const show = (clap) => {
@@ -157,7 +162,7 @@ $$('[data-cue-total]').forEach((el) => {
   el.addEventListener('cue:live', () => show(false), { once: true });
 });
 
-/* ——— The story: Cue walks down the line and stops at each part ——— */
+/* ——— The story: Flare walks down the line and stops at each part ——— */
 $$('[data-walk]').forEach((el) => {
   const thread = el.closest('.cx-thread');
   const stops = $$('[data-stop]', thread);
@@ -219,7 +224,7 @@ $$('[data-reel]').forEach((b) => b.addEventListener('click', () => {
   b.remove();
 }));
 
-/* ——— Cue the guide ——— */
+/* ——— Flare the guide ——— */
 const DRAFT = 'cf-spb-draft-v1';
 const PICKS = [
   ['party-popper', 'Event', '/pricing?q=event#serviceBuilder'],
@@ -238,6 +243,7 @@ const PLACES = [
   ['users', 'Join the crew', 'Camera, edit and creator jobs', '/careers'],
   ['book-open', 'Read the blog', 'Prices, gear and how we work', '/blog'],
   ['id-card', 'Meet Cody', 'The person behind the camera', '/resume'],
+  ['aperture', 'Meet Flare', 'That’s me! See what I can do', '/flare'],
 ];
 const SAYS = {
   '/': 'Need a hand?', '/services': 'Not sure? Ask me.', '/portfolio': 'Want one like this?', '/systems': 'Need a site?', '/pricing': 'Stuck? Tap me.', '/contact': 'Want a price first?', '/careers': 'Lost? Tap me.', '/checkout': 'Need help?',
@@ -252,21 +258,25 @@ function saved() {
 const tell = (action, more2) => window.dispatchEvent(new CustomEvent('cf:spb', { detail: { action, path, ...more2 } }));
 
 function guide() {
-  if (/^\/(admin|backend|user-portal|contract|resume-|service-builder-iframe|embed-code)/.test(path) || !$('.cx-foot')) return;
+  if (/^\/(admin|backend|user-portal|contract|resume-|service-builder-iframe|embed-code)/.test(path) || !$('.cx-foot')) return null;
   const box = document.createElement('aside');
   box.className = 'cx-guide';
-  box.setAttribute('aria-label', 'Cue, your guide');
+  box.setAttribute('aria-label', 'Flare, your guide');
   box.innerHTML = `
     <span class="cx-guide__tag" role="status"></span>
     <button class="cx-guide__btn" type="button" aria-expanded="false" aria-controls="cx-guide-panel">
-      <span class="cx-hide">Ask Cue where to go</span>
-      <span class="cx-cue" data-cue="wave" data-cue-frame="guide" data-cue-touch="off" data-cue-shadow="0"><img src="/assets/cue/guide.webp" alt="Cue, a small film camera with arms and legs, waving" width="330" height="357" loading="lazy" decoding="async"></span>
+      <span class="cx-hide">Ask Flare where to go</span>
+      <span class="cx-cue" data-cue="wave" data-cue-frame="guide" data-cue-touch="off" data-cue-shadow="0"><img src="/assets/flare/guide.webp" alt="Flare, a little golden film-set creature, waving" width="330" height="357" loading="lazy" decoding="async"></span>
     </button>
     <div class="cx-guide__panel" id="cx-guide-panel" role="dialog" aria-labelledby="cx-guide-title">
       <button class="cx-guide__close" type="button">${icon('x')}<span class="cx-hide">Close</span></button>
-      <div class="cx-guide__top"><div><h2 id="cx-guide-title">Where to?</h2><p>I’m Cue. Pick a spot and I’ll take you there.</p></div>
-        <div class="cx-cue" data-cue="pointD" data-cue-frame="bust" data-cue-touch="off" data-cue-shadow="0"><img src="/assets/cue/guide-point.webp" alt="Cue pointing down at the list" width="368" height="372" loading="lazy" decoding="async"></div></div>
+      <div class="cx-guide__top"><div><h2 id="cx-guide-title">Where to?</h2><p>I’m Flare. Pick a spot and I’ll take you there.</p></div>
+        <div class="cx-cue" data-cue="pointD" data-cue-frame="bust" data-cue-touch="off" data-cue-shadow="0"><img src="/assets/flare/guide-point.webp" alt="Flare pointing down at the list" width="368" height="372" loading="lazy" decoding="async"></div></div>
       <div class="cx-guide__body"></div>
+      <div class="cx-guide__dress"${lite() ? ' hidden' : ''}>
+        <p id="cx-dress">Dress Flare</p>
+        <div role="group" aria-labelledby="cx-dress">${[['cream', 'Cream'], ['black', 'Black'], ['gold', 'Gold'], ['carpet', 'Red carpet']].map(([k, n]) => `<button type="button" class="is-${k}" data-jacket="${k}"><span class="cx-hide">${n} jacket</span></button>`).join('')}<button type="button" data-shades>${icon('glasses')}<span>Shades</span></button><button type="button" data-rest>${icon('moon')}<span>Rest</span></button></div>
+      </div>
       <div class="cx-guide__talk"><a class="cx-btn cx-btn--sm cx-btn--quiet" href="tel:+14704202169">${icon('phone')} Call us</a><a class="cx-btn cx-btn--sm cx-btn--ink" href="/contact">${icon('mail')} Write to us</a></div>
     </div>`;
   document.body.append(box);
@@ -302,7 +312,7 @@ function guide() {
   // Any page can open it: <button data-guide>
   document.addEventListener('click', (e) => { if (e.target.closest('[data-guide]')) { e.preventDefault(); box.classList.add('is-here'); open(true); } });
 
-  // Steps aside while a bigger Cue is on screen, so there is only ever one of them.
+  // Steps aside while a bigger Flare is on screen, so there is only ever one of them.
   let past = false;
   let first = true;
   const big = new Set();
@@ -312,7 +322,7 @@ function guide() {
     const was = box.classList.contains('is-here');
     box.classList.toggle('is-here', here);
     if (here && !was) {
-      if (!lite()) live(small).then((s) => s && s.hop(0.7));
+      if (!lite()) live(small).then((s) => s && !outfit().rest && s.hop(0.7));
       if (first) { first = false; const d = saved(); setTimeout(() => say(d ? `Your package is saved: $${d.total.toLocaleString()}` : SAYS[path] || 'Need a hand?'), 900); }
     }
     if (!here) hush();
@@ -322,14 +332,14 @@ function guide() {
   const watch = () => { const p = scrollY > innerHeight * 0.45 || document.body.scrollTop > 300; if (p !== past) { past = p; place(); } };
   addEventListener('scroll', watch, { passive: true, capture: true });
   watch();
-  setTimeout(() => { past = true; place(); }, 9000);
+  setTimeout(() => { past = true; place(); }, 12000);
 
   // Says a few short things on the way down, never more than three.
   let said = 0;
   let quiet = 0;
   function hush() { clearTimeout(quiet); box.classList.remove('is-saying'); }
   function say(words, pose) {
-    if (isOpen() || !box.classList.contains('is-here') || said >= 3) return;
+    if (isOpen() || !box.classList.contains('is-here') || said >= 3 || outfit().rest) return;
     said += 1;
     tag.textContent = words;
     box.classList.add('is-saying');
@@ -339,5 +349,100 @@ function guide() {
   }
   const lines = new IntersectionObserver((rows) => rows.forEach((r) => { if (r.isIntersecting && box.classList.contains('is-here') && !box.classList.contains('is-saying')) { lines.unobserve(r.target); say(r.target.dataset.say, r.target.dataset.sayPose); } }), { rootMargin: '-45% 0px -45% 0px' });
   $$('[data-say]').forEach((el) => lines.observe(el));
+
+  /* Make Flare yours */
+  const paint = () => {
+    const o = outfit();
+    $$('[data-jacket]', box).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.jacket === o.jacket)));
+    $('[data-shades]', box).setAttribute('aria-pressed', String(o.shades));
+    $('[data-rest]', box).setAttribute('aria-pressed', String(o.rest));
+    small.dataset.cue = o.rest ? 'sleep' : 'wave';
+    if (small.cueStage) small.cueStage.pose(small.dataset.cue);
+  };
+  $('.cx-guide__dress', box).addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const top = $('.cx-guide__top .cx-cue', box).cueStage;
+    if (b.dataset.jacket) { dress({ jacket: b.dataset.jacket }); if (top) { top.spin -= Math.PI * 2; top.pose('proud', 1500); } }
+    else if (b.hasAttribute('data-shades')) { const on = !outfit().shades; dress({ shades: on }); if (top) top.pose(on ? 'proud' : 'thumbs', 1500); }
+    else { const on = !outfit().rest; dress({ rest: on }); if (top) { if (on) top.pose('sleep', 1700); else { top.pose('cheer', 1500); } } }
+  });
+  document.addEventListener('cf:look', paint);
+  paint();
+
+  return {
+    box,
+    stage: () => small,
+    /** The opening ends in this corner on pages with no big Flare on screen. */
+    arrive() { past = true; btn.style.transition = 'none'; place(); setTimeout(() => { btn.style.transition = ''; }, 60); },
+  };
 }
-guide();
+const corner = guide();
+
+/* ——— Flare notices: a form being filled in, something sent, something missing, nobody around ——— */
+/** The Flare that should react to something: the one beside it, the big one on screen, or the one in the corner. */
+function flareNear(el) {
+  const scene = el && el.closest && el.closest('[data-cue-scene], section, .modal-overlay');
+  const onScreen = (c) => { const r = c.getBoundingClientRect(); return c.cueStage && r.width > 1 && r.bottom > 60 && r.top < innerHeight - 60; };
+  const pick = (scene && $$('.cx-cue[data-cue]', scene).find(onScreen)) || cues.find((c) => !c.closest('.cx-menu') && onScreen(c)) || (corner && corner.box.classList.contains('is-here') && corner.stage());
+  return pick && pick.cueStage && !(corner && pick === corner.stage() && outfit().rest) ? pick.cueStage : null;
+}
+function feel(el, name, hold) {
+  const s = flareNear(el);
+  // The one holding up a total or a day rate keeps holding it.
+  if (!s || (s.home === 'slate' && s.el.matches('[data-cue-total], [data-cue-rate]') && name === 'listen')) return null;
+  s.pose(name, hold);
+  return s;
+}
+const field = 'input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=hidden]):not([type=range]), textarea, select';
+let oopsAt = 0;
+// The browser jumps to the empty box right after a miss. Flare finishes the oops first.
+document.addEventListener('focusin', (e) => { if (e.target.matches(field) && Date.now() - oopsAt > 600) feel(e.target, 'listen', 5000); });
+document.addEventListener('input', (e) => { if (e.target.matches(field)) feel(e.target, 'listen', 2600); });
+document.addEventListener('invalid', (e) => { if (Date.now() - oopsAt > 900) { oopsAt = Date.now(); feel(e.target, 'oops', 2600); } }, true);
+document.addEventListener('cf:work', (e) => feel(e.target, 'work', 30000));
+document.addEventListener('cf:oops', (e) => feel(e.target, 'oops', 3200));
+document.addEventListener('cf:none', (e) => feel(e.target, 'shrug', 3200));
+document.addEventListener('cf:sent', (e) => { const s = feel(e.target, 'cheer', 4200); if (s) s.hop(1); });
+
+let dozing = null;
+let quietT = 0;
+const stir = () => {
+  clearTimeout(quietT);
+  if (dozing) { const s = dozing; dozing = null; s.pose('stand', 900); s.hop(0.9); }
+  quietT = setTimeout(() => { if (document.hidden || root.classList.contains('cx-opening')) return; const s = flareNear(null); if (s) { dozing = s; s.pose('sleep', 6e5); } }, 45000);
+};
+if (!lite()) { ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((n) => addEventListener(n, stir, { passive: true })); stir(); }
+
+/* ——— Meet Flare: a button for everything Flare does ——— */
+$$('[data-meet]').forEach((page) => {
+  const el = $('.cx-cue[data-cue]', page);
+  const img = $('img', el);
+  const press = (attr, on) => $$(`[${attr}]`, page).forEach((b) => b.setAttribute('aria-pressed', String(on(b))));
+  page.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const s = el.cueStage;
+    const act = b.dataset.do;
+    if (act) {
+      const once = act === 'snap' || act === 'spin';
+      press('data-do', (x) => x === b);
+      if (!s) { img.src = `/assets/flare/${once ? 'proud' : act}.webp`; return; }
+      if (once) { s.pose('stand'); if (act === 'snap') setTimeout(() => s.snap(), 180); else { s.spin -= Math.PI * 2; s.hop(1); } } else { s.pose(act); if (act !== 'sleep' && act !== 'walk') s.hop(0.35); }
+    } else if (b.dataset.jacket) { dress({ jacket: b.dataset.jacket }); if (s) { s.spin -= Math.PI * 2; } }
+    else if (b.hasAttribute('data-shades')) dress({ shades: !outfit().shades });
+  });
+  const paint = () => { const o = outfit(); press('data-jacket', (b) => b.dataset.jacket === o.jacket); press('data-shades', () => o.shades); };
+  document.addEventListener('cf:look', paint);
+  paint();
+  // Without the 3D there is nothing to dress.
+  if (lite()) $('.cx-meet__wear', page).hidden = true;
+});
+$$('[data-replay]').forEach((b) => b.addEventListener('click', () => { scrollTo(0, 0); location.reload(); }));
+
+/* ——— The opening. The line in <head> decides if this visit gets it (scripts/site/chrome.mjs). ——— */
+if (root.classList.contains('cx-opening')) {
+  import(/* cf:open */'/js/open.js?v=d7fd8d24'/* /cf:open */)
+    .then((m) => m.open({ iris, live, lite, calm, corner, resting: outfit().rest }))
+    .catch(() => root.classList.remove('cx-opening'));
+}

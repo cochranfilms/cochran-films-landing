@@ -42,6 +42,7 @@
       var button = form.querySelector("button[type=submit]");
       if (button) button.disabled = true;
       if (status) status.textContent = "Sending.";
+      form.dispatchEvent(new CustomEvent("cf:work", { bubbles: true }));
       var elapsed = now - Number(loaded && loaded.value || 0);
       var wait = elapsed < 4000 ? 4000 - elapsed : 0;
       window.setTimeout(function () {
@@ -77,6 +78,7 @@
         form.dispatchEvent(new CustomEvent("cf:sent", { bubbles: true }));
       }).catch(function (error) {
         if (status) status.textContent = error.message || "Unable to send. Call (470) 420-2169.";
+        form.dispatchEvent(new CustomEvent("cf:oops", { bubbles: true }));
       }).finally(function () {
         if (button) button.disabled = false;
       });

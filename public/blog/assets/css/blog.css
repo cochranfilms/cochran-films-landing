@@ -1,5 +1,5 @@
 /*
- * The blog. Header, footer, buttons and Cue come from /css/cf-chrome.css.
+ * The blog. Header, footer, buttons and Flare come from /css/cf-chrome.css.
  * scripts/blog/publish-next.mjs writes new posts with these same class names, so keep the two in step.
  */
 *, *::before, *::after { box-sizing: border-box; }
