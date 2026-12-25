@@ -118,7 +118,7 @@ async function film(box, gone, began, { iris, live, lite, corner }) {
   await painted();
   if (!lite()) {
     const ready = live(flare).then((s) => {
-      if (!s) return;
+      if (!s || !window.CFCue.able()) return;
       s.gaze = [0, 0];
       s.warm();
       window.CFCue.only(s);

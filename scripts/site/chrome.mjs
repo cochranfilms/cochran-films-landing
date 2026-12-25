@@ -38,9 +38,9 @@ const brand = (n) => `<svg class="cx-icon" viewBox="0 0 24 24" aria-hidden="true
 
 const hash = (file) => createHash('sha256').update(readFileSync(join(PUB, file))).digest('hex').slice(0, 8);
 
-const NAV = [['Services', '/services'], ['Portfolio', '/portfolio'], ['Systems', '/systems'], ['Pricing', '/pricing'], ['Blog', '/blog/'], ['Contact', '/contact']];
-const MORE = [['Careers', '/careers'], ['Resume', '/resume'], ['Meet Flare', '/flare']];
-const PORTAL = 'https://collaborate.cochranfilms.com/';
+const NAV = [['Home', '/'], ['Services', '/services'], ['Portfolio', '/portfolio'], ['Systems', '/systems'], ['Pricing', '/pricing'], ['Blog', '/blog/'], ['Careers', '/careers'], ['Contact', '/contact']];
+/** Under the big links in the phone menu. */
+const SMALL = [['Resume', '/resume'], ['Meet Flare', '/flare']];
 
 const cue = (pose, alt, w, h, extra = '') => `<div class="cx-cue" data-cue="${pose[0]}"${extra}><img src="/assets/flare/${pose[1]}.webp" alt="${alt}" width="${w}" height="${h}" loading="lazy" decoding="async"></div>`;
 
@@ -49,16 +49,14 @@ function header(path) {
     const at = href.replace(/(.)\/$/, '$1');
     return path === at ? ' aria-current="page"' : at !== '/' && path.startsWith(`${at}/`) ? ' aria-current="true"' : '';
   };
-  const under = MORE.some(([, h]) => here(h));
-  const big = [['Home', '/'], ...NAV];
   return `<a class="cx-skip" href="#main">Skip to the page</a>
 <header class="cx-head">
   <div class="cx-head__in">
     <a class="cx-head__logo" href="/"><img src="/assets/brand/logo-white.webp" alt="Cochran Films, home" width="520" height="224"></a>
     <nav class="cx-nav" aria-label="Main">
       ${NAV.map(([t, h]) => `<a href="${h}"${here(h)}>${t}</a>`).join('\n      ')}
-      <details${under ? ' class="is-here"' : ''}><summary>More ${icon('chevron-down')}</summary><div class="cx-nav__more">${MORE.map(([t, h]) => `<a href="${h}"${here(h)}>${t}</a>`).join('')}<a href="${PORTAL}">Creator Portal</a></div></details>
     </nav>
+    <a class="cx-head__home" href="/"${here('/')}>${icon('house')}<span class="cx-hide">Home</span></a>
     <a class="cx-btn cx-btn--sm cx-head__book" href="/pricing#serviceBuilder">Book now</a>
     <button class="cx-head__toggle" type="button" aria-expanded="false" aria-controls="cx-menu"><i></i><span class="cx-hide">Open the menu</span></button>
   </div>
@@ -66,9 +64,9 @@ function header(path) {
 <div class="cx-menu" id="cx-menu">
   <nav aria-label="Menu">
     <ul class="cx-menu__big">
-      ${big.map(([t, h], i) => `<li style="--i:${i}"><a href="${h}"${here(h)}>${t}${icon('arrow-right')}</a></li>`).join('\n      ')}
+      ${NAV.map(([t, h], i) => `<li style="--i:${i}"><a href="${h}"${here(h)}>${t}${icon('arrow-right')}</a></li>`).join('\n      ')}
     </ul>
-    <ul class="cx-menu__small">${MORE.map(([t, h]) => `<li><a href="${h}"${here(h)}>${t}</a></li>`).join('')}<li><a href="${PORTAL}">Creator Portal</a></li><li><a href="tel:+14704202169">(470) 420-2169</a></li></ul>
+    <ul class="cx-menu__small">${SMALL.map(([t, h]) => `<li><a href="${h}"${here(h)}>${t}</a></li>`).join('')}<li><a href="tel:+14704202169">(470) 420-2169</a></li></ul>
   </nav>
   <div class="cx-menu__end"><div><p>Know what you need?</p><a class="cx-btn cx-btn--sm cx-btn--ink" href="/pricing#serviceBuilder">Build a package</a></div>${cue(['pointL', 'point-left'], 'Flare, the Cochran Films character, pointing at the button', 820, 820, ' data-cue-shadow="0" data-cue-touch="off"')}</div>
 </div>`;
@@ -99,7 +97,7 @@ function band(name) {
 const COLS = [
   ['Make something', [['Event video', '/event-videography-atlanta'], ['Podcasts', '/podcast-production-atlanta'], ['Print booth', '/event-photo-printing-atlanta'], ['Real estate', '/real-estate-media'], ['Atlanta videographer', '/videographer-atlanta'], ['Douglasville videographer', '/videographer-douglasville'], ['Build a package', '/pricing']]],
   ['Studio', [['Services', '/services'], ['Portfolio', '/portfolio'], ['Systems', '/systems'], ['60/40 partnership', '/systems#partnership'], ['Blog', '/blog/'], ['Careers', '/careers'], ['Cody’s resume', '/resume'], ['Meet Flare', '/flare']]],
-  ['Our family', [['Creator Collective', 'https://www.creatorcollective.media/'], ['Course Creator Academy', 'https://coursecreatoracademy.org/'], ['Creator Portal', PORTAL], ['cochranfilms.studio', 'https://cochranfilms.studio'], ['Google reviews', 'https://maps.app.goo.gl/hdZVSuKzztsKMKo28']]],
+  ['Our family', [['Creator Collective', 'https://www.creatorcollective.media/'], ['Course Creator Academy', 'https://coursecreatoracademy.org/'], ['cochranfilms.studio', 'https://cochranfilms.studio'], ['Google reviews', 'https://maps.app.goo.gl/hdZVSuKzztsKMKo28']]],
 ];
 
 function footer(bandName) {

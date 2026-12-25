@@ -31,11 +31,6 @@ if (menu && toggle) {
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('is-open')) { set(false); toggle.focus(); } });
   matchMedia('(min-width: 1041px)').addEventListener('change', (e) => { if (e.matches) set(false); });
 }
-const more = $('.cx-nav details');
-if (more) {
-  document.addEventListener('click', (e) => { if (!more.contains(e.target)) more.open = false; });
-  more.addEventListener('keydown', (e) => { if (e.key === 'Escape') { more.open = false; $('summary', more).focus(); } });
-}
 
 /* ——— The aperture: seven dark blades that open onto gold ——— */
 function iris(el) {
@@ -114,10 +109,12 @@ function dress(next) {
   document.dispatchEvent(new CustomEvent('cf:look', { detail: o }));
 }
 const cues = $$('.cx-cue[data-cue]');
+/* What a pointing Flare is there to point out, where the page doesn't say. */
+[['.cx-menu__end .cx-cue', '.cx-btn'], ['.cta-card .cx-cue', '.btn']].forEach(([who, what]) => $$(who).forEach((el) => { if (!el.dataset.aim) el.dataset.aim = what; }));
 let loaded = null;
 const lite = () => calm.matches || (navigator.connection && navigator.connection.saveData);
 function load() {
-  if (!loaded) loaded = import(/* cf:cue */'/js/cue.js?v=158954d7'/* /cf:cue */).then(() => { window.CFCue.wear(outfit()); return window.CFCue; }).catch(() => null);
+  if (!loaded) loaded = import(/* cf:cue */'/js/cue.js?v=27f49e4c'/* /cf:cue */).then(() => { window.CFCue.wear(outfit()); return window.CFCue.ready(); }).then(() => window.CFCue).catch(() => null);
   return loaded;
 }
 function live(el) { return load().then((cue) => (cue ? cue.mount(el) : null)); }
@@ -137,16 +134,38 @@ document.addEventListener('cue:tap', (e) => {
   el.cxBoard = ((el.cxBoard || 0) + 1) % boards.length;
   setTimeout(() => el.cueStage && el.cueStage.setSlate(boards[el.cxBoard]), 260);
 });
-/* Links that Flare points at. */
-$$('[data-point]').forEach((a) => {
-  const point = () => {
-    const scene = a.closest('[data-cue-scene]');
-    const el = scene && $('.cx-cue[data-cue]', scene);
-    if (el && el.cueStage) el.cueStage.pose(a.dataset.point, 2200);
-  };
-  a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') point(); });
-  a.addEventListener('focus', point);
-});
+/* ——— Pointing. Whatever you are about to press, the Flare beside it points straight at it for as long as you are on it. ——— */
+let aimer = null;
+let aimed = null;
+let letGo = 0;
+function besides(a) {
+  const area = a.closest('.cx-menu, .cx-guide__panel, .cta-card, section');
+  const el = area && $$('.cx-cue[data-cue]', area).find((c) => !a.contains(c) && !c.contains(a) && !c.matches('[data-walk], [data-cue-total], [data-cue-rate]') && c.getClientRects().length);
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  return r.bottom > 40 && r.top < innerHeight - 40 ? el : null;
+}
+function aimAt(a, hold) {
+  clearTimeout(letGo);
+  if (a === aimed && !hold) return;
+  const el = a && besides(a);
+  if (aimer && aimer !== el && aimer.cueStage && aimer.cueStage.name === 'aim') aimer.cueStage.aim(null);
+  aimed = el ? a : null;
+  aimer = el;
+  if (el && el.cueStage) el.cueStage.aim(a, hold);
+  // Still loading: point as soon as it can, if you are still there.
+  else if (el && !lite()) live(el).then((s) => { if (s && aimed === a) s.aim(a, hold); });
+}
+const PRESS = 'a, button, label, summary';
+document.addEventListener('pointerover', (e) => {
+  if (e.pointerType !== 'mouse') return;
+  const a = e.target.closest(PRESS);
+  if (a) aimAt(a);
+  else if (aimed) { clearTimeout(letGo); letGo = setTimeout(() => aimAt(null), 280); }
+}, { passive: true });
+root.addEventListener('pointerleave', () => aimAt(null));
+document.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { const a = e.target.closest(PRESS); if (a) aimAt(a, 1600); } }, { passive: true });
+document.addEventListener('focusin', (e) => { if (e.target.matches(PRESS) && e.target.matches(':focus-visible')) aimAt(e.target, 3000); });
 /* The hero board claps itself once, so people know it can. */
 $$('.cx-cue[data-cue="slate"][data-cue-clap]').forEach((el) => el.addEventListener('cue:live', () => setTimeout(() => el.cueStage && el.cueStage.clap(), Number(el.dataset.cueClap) || 2200), { once: true }));
 
@@ -168,6 +187,7 @@ $$('[data-walk]').forEach((el) => {
   const stops = $$('[data-stop]', thread);
   let last = scrollY;
   let still = 0;
+  let at = null;
   const look = () => {
     const mid = innerHeight * 0.5;
     let best = null;
@@ -175,11 +195,16 @@ $$('[data-walk]').forEach((el) => {
     for (const s of stops) { const r = s.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - mid); if (d < gap) { gap = d; best = s; } }
     const moving = Math.abs(scrollY - last) > 1.5;
     last = scrollY;
-    if (el.cueStage) el.cueStage.pose(best && gap < innerHeight * 0.2 ? best.dataset.stop : moving ? 'stroll' : best ? best.dataset.stop : 'stand');
+    const here = best && (gap < innerHeight * 0.2 || !moving) ? best : null;
+    const points = here && here.dataset.stop.startsWith('point');
+    // Points at the picture that goes with this step, whichever side it is on.
+    if (el.cueStage && points && here !== at) el.cueStage.aim($('.cx-shot', here));
+    if (el.cueStage && !points) el.cueStage.pose(here ? here.dataset.stop : moving ? 'stroll' : 'stand');
+    at = here;
     stops.forEach((s) => s.classList.toggle('is-now', s === best));
   };
   addEventListener('scroll', () => { if (!still) still = requestAnimationFrame(() => { still = 0; look(); }); clearTimeout(el.cxT); el.cxT = setTimeout(look, 160); }, { passive: true });
-  el.addEventListener('cue:live', look, { once: true });
+  el.addEventListener('cue:live', () => { at = null; look(); }, { once: true });
 });
 
 /* ——— One big thing, and buttons to pick which ——— */
@@ -203,6 +228,13 @@ $$('[data-view]').forEach((box) => {
     x = null;
   }, { passive: true });
   go(0);
+});
+
+/* ——— Questions: opening one closes the one before it ——— */
+$$('.cx-faq').forEach((list) => {
+  const all = $$('details', list);
+  // The shared name attribute already does this in newer browsers. This covers the rest.
+  all.forEach((d) => d.addEventListener('toggle', () => { if (d.open) all.forEach((o) => { if (o !== d) o.open = false; }); }));
 });
 
 /* ——— Films: a picture until you press play ——— */
@@ -271,7 +303,7 @@ function guide() {
     <div class="cx-guide__panel" id="cx-guide-panel" role="dialog" aria-labelledby="cx-guide-title">
       <button class="cx-guide__close" type="button">${icon('x')}<span class="cx-hide">Close</span></button>
       <div class="cx-guide__top"><div><h2 id="cx-guide-title">Where to?</h2><p>I’m Flare. Pick a spot and I’ll take you there.</p></div>
-        <div class="cx-cue" data-cue="pointD" data-cue-frame="bust" data-cue-touch="off" data-cue-shadow="0"><img src="/assets/flare/guide-point.webp" alt="Flare pointing down at the list" width="368" height="372" loading="lazy" decoding="async"></div></div>
+        <div class="cx-cue" data-cue="pointD" data-aim=".cx-guide__picks" data-cue-frame="full" data-cue-touch="off" data-cue-shadow="0"><img src="/assets/flare/guide-point.webp" alt="Flare pointing down at the list" width="368" height="372" loading="lazy" decoding="async"></div></div>
       <div class="cx-guide__body"></div>
       <div class="cx-guide__dress"${lite() ? ' hidden' : ''}>
         <p id="cx-dress">Dress Flare</p>
@@ -308,7 +340,6 @@ function guide() {
   document.addEventListener('pointerdown', (e) => { if (isOpen() && !box.contains(e.target)) open(false); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) { open(false); btn.focus({ preventScroll: true }); } });
   panel.addEventListener('click', (e) => { const a = e.target.closest('a'); if (a) { tell('guide_click', { href: a.getAttribute('href') }); open(false); } });
-  panel.addEventListener('pointerover', (e) => { const s = $('.cx-guide__top .cx-cue', box).cueStage; if (s && e.target.closest('a')) s.pose('thumbs', 1100); });
   // Any page can open it: <button data-guide>
   document.addEventListener('click', (e) => { if (e.target.closest('[data-guide]')) { e.preventDefault(); box.classList.add('is-here'); open(true); } });
 
@@ -442,7 +473,7 @@ $$('[data-replay]').forEach((b) => b.addEventListener('click', () => { scrollTo(
 
 /* ——— The opening. The line in <head> decides if this visit gets it (scripts/site/chrome.mjs). ——— */
 if (root.classList.contains('cx-opening')) {
-  import(/* cf:open */'/js/open.js?v=d7fd8d24'/* /cf:open */)
+  import(/* cf:open */'/js/open.js?v=ddf6f496'/* /cf:open */)
     .then((m) => m.open({ iris, live, lite, calm, corner, resting: outfit().rest }))
     .catch(() => root.classList.remove('cx-opening'));
 }

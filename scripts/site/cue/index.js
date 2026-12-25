@@ -8,23 +8,48 @@
  * The still shows first and stays if 3D can't run or motion is turned off. One WebGL renderer draws every stage and
  * copies the picture into a plain canvas inside each one, so nothing slides out of place while the page scrolls.
  */
-import { ACESFilmicToneMapping, Color, DirectionalLight, HemisphereLight, Mesh, MeshBasicMaterial, NeutralToneMapping, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, WebGLRenderer } from 'three';
+import { ACESFilmicToneMapping, Color, DirectionalLight, HemisphereLight, Mesh, MeshBasicMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, Vector3, WebGLRenderer } from 'three';
 import { Rig } from './rig.js';
-import { FEEL, HOP, KEYS, POSES, SNAP, flat, hop, pose, snap, unflat } from './poses.js';
+import { FEEL, HOP, KEYS, POSES, SNAP, finger, flat, hop, pose, snap, steer, unflat } from './poses.js';
 
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 const FRAMES = {
   full: { y: 2.5, d: 19.2, x: -0.04 },
   roomy: { y: 2.5, d: 21.3, x: 0 },
-  guide: { y: 2.62, d: 16.6, x: 0.16 },
+  guide: { y: 2.62, d: 18.9, x: 0.02 },
   bust: { y: 3.02, d: 13.2, x: 0.1 },
   face: { y: 3.05, d: 11.4, x: 0 },
 };
 
 /** What this visitor dressed Flare in. Set by cf.js from what they picked last time. */
 const look = { jacket: 'cream', shades: false };
-const lagRest = () => ({ mane: 0, maneV: 0, flare: 0, flareV: 0, ear: 0, earV: 0, tail: [0, 0, 0], tailV: [0, 0, 0], hang: [0, 0], hangV: [0, 0] });
+const lagRest = () => ({ mane: 0, maneV: 0, flare: 0, flareV: 0, tail: [0, 0, 0], tailV: [0, 0, 0], hang: [0, 0], hangV: [0, 0] });
 
+/**
+ * How much picture this device can draw without dropping frames. Everyone starts sharp; anything that falls behind steps
+ * down until it is smooth, and the next page starts where this one ended. The last step is the still pictures: a crisp
+ * still beats a slow puppet.
+ */
+const STEPS = [{ dpr: 2, shadow: 1 }, { dpr: 1.5, shadow: 1 }, { dpr: 1.15, shadow: 2 }, { dpr: 0.85, shadow: 3 }];
+const LEVEL = 'cf-flare-level';
+const level = {
+  n: 0,
+  read() { try { this.n = Math.min(STEPS.length, Number(sessionStorage.getItem(LEVEL)) || 0); } catch { /* private window */ } },
+  due: 22,
+  was: 0,
+  save() { try { sessionStorage.setItem(LEVEL, String(this.n)); } catch { /* private window */ } },
+  /** ms: how long frames have been taking. A phone saving its battery runs at a steady 30 a second however little it is
+      asked to draw, so when a smaller picture changes nothing, that is its normal pace and it gets the good one back. */
+  down(ms) {
+    const held = (t) => t > 30 && t < 37;
+    if (held(ms) && held(this.was)) { this.n = 0; this.due = 42; } else this.n += 1;
+    this.was = ms;
+    this.save();
+  },
+};
+level.read();
+
+const V = new Vector3();
 let world = null;
 /** While the opening plays, only its own stage is drawn. */
 let solo = null;
@@ -57,12 +82,12 @@ function studio(renderer) {
 function makeWorld() {
   if (world) return world;
   const canvas = document.createElement('canvas');
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !window.cxSoft });
   renderer.setClearColor(0, 0);
   renderer.toneMapping = NeutralToneMapping || ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.06;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFSoftShadowMap;
+  renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene();
   scene.environment = studio(renderer);
   scene.environmentIntensity = 0.78;
@@ -70,11 +95,11 @@ function makeWorld() {
   key.position.set(-4, 8.5, 8);
   key.target.position.set(0, 2.2, 0);
   key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.mapSize.set(768, 768);
   Object.assign(key.shadow.camera, { left: -3.6, right: 3.6, top: 3.8, bottom: -3.4, near: 2, far: 22 });
   key.shadow.bias = -0.0006;
   key.shadow.normalBias = 0.03;
-  key.shadow.radius = 5;
+  key.shadow.radius = 3;
   const rimGold = new DirectionalLight('#ffbf3d', 3.4);
   rimGold.position.set(7, 5, -6);
   const rimCool = new DirectionalLight('#e8edff', 2.6);
@@ -83,10 +108,23 @@ function makeWorld() {
   const camera = new PerspectiveCamera(19, 1, 1, 60);
   const rig = new Rig();
   scene.add(rig.scene);
-  world = { canvas, renderer, scene, camera, rig, w: 0, h: 0, dpr: Math.min(devicePixelRatio || 1, 2), slow: 0 };
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); stages.forEach((s) => s.el.classList.remove('is-live')); running = false; });
+  world = { canvas, renderer, scene, camera, rig, w: 0, h: 0, slow: 0, frames: 0 };
+  // Built away from the page's own work where the browser can, so nothing freezes while the surfaces are made ready.
+  world.ready = renderer.compileAsync ? Promise.race([renderer.compileAsync(scene, camera), new Promise((go) => setTimeout(go, 2500))]).catch(() => {}) : Promise.resolve();
+  world.ready.then(() => { world.go = true; kick(); });
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); world.lost = true; rest(); });
+  canvas.addEventListener('webglcontextrestored', () => { world.lost = false; kick(); });
   return world;
 }
+
+/** Whether this device draws Flare live, or gets the still pictures. */
+const able = () => level.n < STEPS.length && !!world && !world.lost;
+
+/** Hands every stage back to its still picture. */
+function rest() { stages.forEach((s) => { s.live = false; s.el.classList.remove('is-live'); s.still(); }); }
+
+/** The still that stands in for each pose. */
+const STILL = { pointL: 'point-left', pointR: 'point-right', pointD: 'point-down', pointU: 'point-up', stroll: 'walk', aim: 'point-left' };
 
 export class Stage {
   constructor(el) {
@@ -98,7 +136,9 @@ export class Stage {
     this.shadow = Number(el.dataset.cueShadow || 1);
     this.look = el.dataset.cueLook !== 'off';
     this.setSlate(el.dataset.cueSlate);
+    if (this.name.startsWith('point') && this.spots().length) this.aim(this.spots());
     this.target = pose(this.name);
+    if (this.name === 'aim') this.point();
     this.goal = flat(this.target, new Float32Array(KEYS.length));
     this.now = this.goal.slice();
     this.vel = new Float32Array(KEYS.length);
@@ -119,6 +159,7 @@ export class Stage {
     this.canvas.setAttribute('aria-hidden', 'true');
     el.append(this.canvas);
     this.ctx = this.canvas.getContext('2d');
+    this.size();
     this.measure();
     if (el.dataset.cueTouch !== 'off') this.touch();
   }
@@ -128,16 +169,100 @@ export class Stage {
     this.slate = { title: title.replace(/\\n/g, '\n'), scene: scene || '1', take: take || '1' };
   }
 
-  measure() {
-    const r = this.el.getBoundingClientRect();
+  /** On a device that only gets stills, a change of pose is a change of picture. */
+  still() {
+    if (able() || calm.matches) return;
+    const img = this.el.querySelector('img');
+    if (!img) return;
+    if (this.name === 'aim') this.point();
+    const name = this.name === 'aim' ? (this.side > 0 ? 'point-right' : 'point-left') : STILL[this.name] || this.name;
+    const src = `/assets/flare/${name}.webp`;
+    if (!img.src.endsWith(src)) img.src = src;
+  }
+
+  /** The size only when it changes, the place every frame. */
+  size() {
     this.w = Math.max(1, Math.round(this.el.clientWidth));
     this.h = Math.max(1, Math.round(this.el.clientHeight));
+  }
+
+  measure() {
+    const r = this.el.getBoundingClientRect();
+    if (!this.w) this.size();
     this.cx = r.left + r.width / 2;
     this.cy = r.top + r.height * 0.42;
   }
 
+  /** What data-aim names: the thing or things this Flare is there to point out. */
+  spots() {
+    const q = this.el.dataset.aim;
+    if (!q) return [];
+    const near = this.el.closest('[data-cue-scene], .cx-menu, .cx-guide__panel, section');
+    const found = near ? [...near.querySelectorAll(q)] : [];
+    return found.length ? found : [...document.querySelectorAll(q)];
+  }
+
+  /** Points at a real thing on the page and stays on it, wherever it is and however the page scrolls. */
+  aim(at, hold) {
+    const list = [].concat(at || []);
+    if (!list.length) { this.pose(this.home); return; }
+    this.aimed = list;
+    this.aimT = 0;
+    if (this.name !== 'aim') { this.name = 'aim'; this.target = pose('aim'); this.poseT = 0; this.side = 0; this.off = 0; }
+    clearTimeout(this.back);
+    if (hold) this.back = setTimeout(() => this.pose(this.home), hold);
+    this.still();
+    kick();
+  }
+
+  /** Works out the arm for where the thing is right now. More than one thing: takes them in turn. */
+  point() {
+    const shown = this.aimed.filter((e) => e.getClientRects().length);
+    if (!shown.length) return;
+    const el = shown[Math.floor(this.aimT / 2.4) % shown.length];
+    const to = el.getBoundingClientRect();
+    const me = this.canvas ? this.canvas.getBoundingClientRect() : this.el.getBoundingClientRect();
+    const W = Math.max(1, me.width);
+    const H = Math.max(1, me.height);
+    const f = this.frame;
+    const near = f.d < 16;
+    const s = this.target;
+    const unit = H / (2 * f.d * Math.max(1, 0.9 / (W / H)) * (near ? 1 : s.z) * Math.tan((9.5 * Math.PI) / 180));
+    const mid = f.x + (near ? 0 : s.cx);
+    // The spot, in Flare's own units. A big thing is aimed at where it comes closest to its middle.
+    const x = (to.left + to.width / 2 - me.left - W / 2) / unit + mid;
+    const y = (me.top + H / 2 - to.top - to.height / 2) / unit + f.y;
+    if (!this.side || (this.side > 0 ? x < -0.5 : x > 0.5)) this.side = x < 0 ? -1 : 1;
+    s.side = this.side;
+    const turn = s.ry + s.by + this.turn;
+    const h = steer(s, this.side, this.side * x - 0.5, y - 1.76);
+    // From the hand to the spot, with the hand where the turned body puts it
+    const hx = h.p[0] * Math.cos(turn) + h.p[2] * Math.sin(turn);
+    const hy = h.p[1] + 1.02;
+    // What the last picture showed the finger was off by, taken out of this one
+    const way = Math.atan2(y - hy, x - hx) + (this.off || 0);
+    finger(h, Math.cos(way), Math.sin(way), turn);
+    this.mark = [x, y, mid, unit];
+    if (this.goal) flat(s, this.goal);
+  }
+
+  /** Looks along the drawn finger and compares it with the straight line to the spot. */
+  check(rig, camera) {
+    const f = (this.side < 0 ? rig.handL : rig.handR).fingers[0];
+    const px = this.h / this.mark[3];
+    const see = (o, up) => { V.set(0, up, 0); o.localToWorld(V); V.project(camera); return [(V.x * this.w) / 2 / this.mark[3], (V.y * px) / 2]; };
+    const a = see(f.base, 0);
+    const b = see(f.tip, 0.12);
+    const to = Math.atan2(this.mark[1] - this.frame.y - a[1], this.mark[0] - this.mark[2] - a[0]);
+    let miss = to - Math.atan2(b[1] - a[1], b[0] - a[0]);
+    miss = Math.atan2(Math.sin(miss), Math.cos(miss));
+    this.off = Math.max(-0.7, Math.min(0.7, (this.off || 0) + miss * 0.08));
+  }
+
   pose(name, hold) {
-    if (!POSES[name] || (name === this.name && !hold)) return;
+    if (!POSES[name]) return;
+    if (name.startsWith('point')) { const at = this.spots(); if (at.length) { if (!hold) this.home = name; this.aim(at, hold); return; } }
+    if (name === this.name && !hold) return;
     this.name = name;
     this.target = pose(name);
     flat(this.target, this.goal);
@@ -145,6 +270,7 @@ export class Stage {
     clearTimeout(this.back);
     if (hold) this.back = setTimeout(() => this.pose(this.home), hold);
     else this.home = name;
+    this.still();
     kick();
   }
 
@@ -166,7 +292,7 @@ export class Stage {
   }
 
   /** Draws the parts that start out hidden once, so nothing stutters the first time they show. */
-  warm() { const s = pose('slate'); s.rec = 1; this.draw(s); this.draw(this.step(0)); }
+  warm() { this.draw(pose('slate')); this.draw(this.step(0)); }
 
   hop(power = 1) { this.hopT = 0; this.hopP = power; kick(); }
 
@@ -211,6 +337,9 @@ export class Stage {
   step(dt) {
     this.t += dt;
     this.poseT = (this.poseT || 0) + dt;
+    // Someone is waiting to see where it points, so aiming is quicker than everything else.
+    const keen = this.name === 'aim' ? 2 : 1;
+    if (keen > 1) { this.aimT += dt; this.point(); }
     // Springs
     const { goal, now, vel } = this;
     const sub = dt > 0.02 ? 2 : 1;
@@ -218,7 +347,7 @@ export class Stage {
     for (let n = 0; n < sub; n += 1) {
       for (let i = 0; i < now.length; i += 1) {
         const [k, d] = FEEL[i];
-        vel[i] += ((goal[i] - now[i]) * k - vel[i] * d) * h;
+        vel[i] += ((goal[i] - now[i]) * k * keen - vel[i] * d * (keen > 1 ? 1.5 : 1)) * h;
         now[i] += vel[i] * h;
       }
     }
@@ -232,6 +361,7 @@ export class Stage {
     s.L.p[1] += Math.sin(t * 1.75 - 0.4) * 0.02;
     s.R.p[1] += Math.sin(t * 1.75 - 0.7) * 0.02;
     const { anim } = POSES[this.name];
+    s.side = this.side;
     if (anim) {
       const mix = Math.min(1, this.poseT * 5);
       const before = flat(s, new Float32Array(KEYS.length));
@@ -304,7 +434,7 @@ export class Stage {
     return s;
   }
 
-  /** Mane, ears, tail and tape have weight: they are pulled along by the body, late, and settle after it stops. */
+  /** Mane, tail and tape have weight: they are pulled along by the body, late, and settle after it stops. */
   trail(s, dt) {
     const air = s.up + (this.entered ? 0 : this.air || 0) + (this.lift || 0);
     const at = [s.x + s.lz * -2 + Math.sin(s.ry) * 0.4, s.y + air + s.sq * 1.6, s.ry + s.by + s.hy, s.hx + s.lx, s.hz + s.lz];
@@ -325,7 +455,6 @@ export class Stage {
     for (let n = 0; n < 2; n += 1) {
       go('mane', -v[2] * 5 - v[4] * 7 + wind * 3, 95, 8, 0.4);
       go('flare', -v[1] * 3.4 - v[3] * 2, 120, 9, 0.24);
-      go('ear', -v[1] * 7 - v[3] * 3, 150, 9, 0.9);
       go('tail', -v[0] * 7 - v[2] * 9, 46, 5.4, 0.7, 0);
       go('tail', -v[1] * 9 - wind * 4, 46, 5.4, 0.6, 1);
       go('tail', v[2] * 2, 46, 5.4, 0.4, 2);
@@ -336,7 +465,12 @@ export class Stage {
 
   draw(s) {
     const { renderer, scene, camera, rig, canvas } = world;
-    const dpr = Math.min(world.dpr, this.w > 620 ? 1.6 : 2);
+    const now = STEPS[Math.min(level.n, STEPS.length - 1)];
+    const dpr = Math.min(devicePixelRatio || 1, now.dpr, this.w > 620 ? 1.6 : 2);
+    world.frames += 1;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = now.shadow === 1 || world.drew !== this || world.frames % now.shadow === 0;
+    world.drew = this;
     const W = Math.round(this.w * dpr);
     const H = Math.round(this.h * dpr);
     if (world.w < W || world.h < H) { world.w = Math.max(world.w, W); world.h = Math.max(world.h, H); renderer.setSize(world.w, world.h, false); }
@@ -360,6 +494,7 @@ export class Stage {
     renderer.setScissor(0, 0, W, H);
     renderer.clear();
     renderer.render(scene, camera);
+    if (this.name === 'aim' && this.mark && this.side) this.check(rig, camera);
     this.ctx.clearRect(0, 0, W, H);
     this.ctx.drawImage(canvas, 0, world.h - H, W, H, 0, 0, W, H);
     if (!this.live) { this.live = true; this.el.classList.add('is-live'); this.el.dispatchEvent(new CustomEvent('cue:live', { bubbles: true })); }
@@ -368,27 +503,32 @@ export class Stage {
 
 let running = false;
 let last = 0;
-function kick() { if (!running && world && !calm.matches) { running = true; last = performance.now(); requestAnimationFrame(loop); } }
+function kick() { if (!running && world && world.go && !world.lost && level.n < STEPS.length && !calm.matches) { running = true; last = performance.now(); requestAnimationFrame(loop); } }
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   const raw = now - last;
   last = now;
   scrollV = scrollV * 0.82 + (scrollY - lastY) * 0.18;
   lastY = scrollY;
-  let any = false;
+  let any = 0;
   if (!document.hidden) {
-    for (const s of stages) if (s.visible && s.w > 1 && (!solo || solo === s)) { any = true;
-      // A tiny Flare looks the same at half the frames, and a phone stays cool.
-      s.owed = (s.owed || 0) + dt;
+    for (const s of stages) {
+      if (!s.visible || s.w <= 1 || (solo && solo !== s)) continue;
+      any += 1;
       s.wall = s.seenAt && !s.entered ? (now - s.seenAt) / 1000 : 0;
-      if (!(s.w <= 190 && s.owed < 0.03)) s.seenAt = now;
-      if (s.w <= 190 && s.owed < 0.03) continue;
-      s.measure(); s.draw(s.step(Math.min(0.05, s.owed))); s.owed = 0;
+      s.seenAt = now;
+      s.measure();
+      s.draw(s.step(dt));
     }
-    // A phone that can't keep up gets fewer pixels, not fewer frames.
-    if (any && raw < 200) {
-      world.slow = raw > 27 ? world.slow + 1 : Math.max(0, world.slow - 0.5);
-      if (world.slow > 40 && world.dpr > 1) { world.dpr = Math.max(1, world.dpr - 0.35); world.slow = 0; }
+    // Falling behind for half a second or so means a step down. One long pause (a tab waking up) does not count.
+    if (any && raw < 1500 && document.readyState === 'complete') {
+      world.pace = (world.pace || raw) * 0.92 + raw * 0.08;
+      world.slow = raw > level.due ? world.slow + Math.min(6, raw / level.due) : Math.max(0, world.slow - 0.6);
+      if (world.slow > 34) {
+        world.slow = 0;
+        level.down(world.pace);
+        if (level.n >= STEPS.length) { running = false; rest(); return; }
+      }
     }
   }
   if (any) requestAnimationFrame(loop); else running = false;
@@ -399,17 +539,22 @@ const seen = new IntersectionObserver((rows) => {
   kick();
 }, { rootMargin: '80px' });
 
+const sized = new ResizeObserver((rows) => { for (const row of rows) { const s = row.target.cueStage; if (s) { s.size(); kick(); } } });
+
 export function mount(el) {
   if (el.cueStage) return el.cueStage;
-  try { makeWorld(); } catch (e) { return null; }
+  // No 3D here, or too slow for it: the same stage, played with still pictures.
+  if (level.n < STEPS.length) { try { makeWorld(); } catch (e) { level.n = STEPS.length; } }
   const s = new Stage(el);
   el.cueStage = s;
   stages.add(s);
   seen.observe(el);
-  if (calm.matches) { s.look = false; s.entered = true; s.nextBlink = 99; s.draw(s.step(0)); }
+  sized.observe(el);
+  if (!able()) s.still();
+  if (calm.matches && able()) { s.look = false; s.entered = true; s.nextBlink = 99; s.draw(s.step(0)); }
   return s;
 }
-export function unmount(el) { const s = el.cueStage; if (!s) return; seen.unobserve(el); stages.delete(s); s.canvas.remove(); delete el.cueStage; }
+export function unmount(el) { const s = el.cueStage; if (!s) return; seen.unobserve(el); sized.unobserve(el); stages.delete(s); s.canvas.remove(); delete el.cueStage; }
 
 addEventListener('pointermove', (e) => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.at = performance.now(); }, { passive: true });
 addEventListener('pointerdown', (e) => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.at = performance.now(); }, { passive: true });
@@ -421,5 +566,5 @@ export function wear(next) { Object.assign(look, next); if (calm.matches) stages
 /** Draws one stage and lets the others wait. Call it with nothing to wake them all. */
 export function only(s) { solo = s || null; kick(); }
 
-window.CFCue = { mount, only, unmount, stages, wear, poses: Object.keys(POSES), make: makeWorld };
+window.CFCue = { mount, only, unmount, stages, wear, poses: Object.keys(POSES), make: makeWorld, able, level, ready: () => { try { return level.n < STEPS.length ? makeWorld().ready : Promise.resolve(); } catch { level.n = STEPS.length; return Promise.resolve(); } } };
 window.dispatchEvent(new Event('cfcue'));

@@ -453,6 +453,23 @@ html:not(.cx-js) .cx-view__picks { display: none; }
 .cx-dark .cx-view__picks button:hover { border-color: #fff; }
 .cx-dark .cx-view__picks button[aria-pressed='true'] { border-color: var(--cx-gold); color: #000; }
 /* Houses: the picks are small pictures */
+/* The seven sites: always one row. Names on a wide screen, logos with names under them on a tablet, logos on a phone
+   with the picked name under the row. */
+.cx-view--sites .cx-view__picks { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 8px; }
+.cx-view--sites .cx-view__picks button { padding: 0 clamp(11px, 1.15vw, 17px); font-size: clamp(14.5px, 1.1vw, 16px); letter-spacing: -0.015em; white-space: nowrap; }
+.cx-view--sites .cx-view__picks img { display: none; }
+@media (max-width: 1199px) {
+  .cx-view--sites .cx-view__picks { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: start; gap: clamp(5px, 1.4vw, 14px); }
+  .cx-dark .cx-view--sites .cx-view__picks button, .cx-dark .cx-view--sites .cx-view__picks button[aria-pressed='true'] { display: grid; justify-items: center; gap: 11px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 14px; background: none; color: rgba(255, 255, 255, 0.86); font-size: 14.5px; line-height: 1.25; white-space: normal; }
+  .cx-view--sites .cx-view__picks img { display: block; width: 100%; max-width: 76px; height: auto; aspect-ratio: 1; border-radius: 24%; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16); }
+  .cx-view--sites .cx-view__picks button[aria-pressed='true'] img { box-shadow: 0 0 0 2px #0b0a08, 0 0 0 5px var(--cx-gold); }
+  .cx-dark .cx-view--sites .cx-view__picks button[aria-pressed='true'] { color: var(--cx-gold); }
+}
+@media (max-width: 700px) {
+  .cx-view--sites .cx-view__picks { padding: 4px 4px 38px; }
+  .cx-view--sites .cx-view__picks span { position: absolute; left: 0; right: 0; bottom: 0; opacity: 0; font-size: 17px; font-weight: 750; text-align: center; pointer-events: none; }
+  .cx-view--sites .cx-view__picks [aria-pressed='true'] span { opacity: 1; }
+}
 .cx-view--pics .cx-view__stage img { width: 100%; aspect-ratio: 16 / 9.6; border-radius: 30px; object-fit: cover; }
 .cx-view--pics .cx-view__stage .is-plan img { background: #fff; object-fit: contain; }
 .cx-view--pics .cx-view__stage figcaption { margin-top: 12px; color: var(--cx-ink); font-weight: 650; }
@@ -556,9 +573,9 @@ html:not(.cx-js) .cx-view__picks { display: none; }
   .cx-view--pics .cx-view__picks { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   .cx-view--pics .cx-view__stage img { border-radius: 22px; }
   .cx-view__picks { gap: 8px; }
-  .cx-view:not(.cx-view--pics) .cx-view__picks { display: grid; grid-template-columns: 1fr 1fr; }
-  .cx-view:not(.cx-view--pics) .cx-view__picks button { padding: 0 10px; font-size: 15px; letter-spacing: -0.015em; }
-  .cx-view:not(.cx-view--pics) .cx-view__picks button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .cx-view:not(.cx-view--pics, .cx-view--sites) .cx-view__picks { display: grid; grid-template-columns: 1fr 1fr; }
+  .cx-view:not(.cx-view--pics, .cx-view--sites) .cx-view__picks button { padding: 0 10px; font-size: 15px; letter-spacing: -0.015em; }
+  .cx-view:not(.cx-view--pics, .cx-view--sites) .cx-view__picks button:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .cx-scope__picks { grid-template-columns: minmax(0, 1fr); }
   .cx-scope__out { padding: 24px; border-radius: 28px; }
   .cx-split { border-radius: 28px; }

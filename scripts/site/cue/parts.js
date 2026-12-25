@@ -4,8 +4,8 @@
  */
 import {
   BufferAttribute, BufferGeometry, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, Color, ConeGeometry, CylinderGeometry, DynamicDrawUsage, Euler, ExtrudeGeometry,
-  Group, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, Quaternion, RepeatWrapping, RingGeometry, Shape,
-  SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3,
+  Group, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, Quaternion, RepeatWrapping, RingGeometry, Shape,
+  SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -53,33 +53,42 @@ function grain() {
 
 export function materials() {
   const bump = grain();
-  const clay = (color, extra) => new MeshPhysicalMaterial({ color, roughness: 0.62, metalness: 0, clearcoat: 0.14, clearcoatRoughness: 0.55, sheen: 0.3, sheenRoughness: 0.6, sheenColor: '#7d6a50', bumpMap: bump, bumpScale: 0.45, ...extra });
+  // Clay and cloth are the plain kind of surface. Only what truly shines pays for a second coat.
+  const clay = (color, extra) => new MeshStandardMaterial({ color, roughness: 0.6, metalness: 0, bumpMap: bump, bumpScale: 0.45, ...extra });
+  const shine = (color, extra) => new MeshPhysicalMaterial({ color, roughness: 0.4, clearcoat: 0.55, clearcoatRoughness: 0.28, ...extra });
   const mats = {
-    fur: clay('#ffb910', { sheen: 0, roughness: 0.6, clearcoat: 0.08 }),
+    fur: clay('#ffb910'),
     muzzle: clay('#ffeccb'),
-    amber: clay('#dd7b00', { roughness: 0.6, clearcoat: 0.2, sheen: 0 }),
-    blade: clay('#272328', { roughness: 0.5, clearcoat: 0.45, clearcoatRoughness: 0.35, bumpScale: 0.15, sheenColor: '#8a7a60' }),
-    barrel: clay('#19171a', { roughness: 0.4, clearcoat: 0.7, clearcoatRoughness: 0.25, bumpScale: 0.12 }),
-    gold: clay(GOLD, { roughness: 0.38, clearcoat: 0.5, clearcoatRoughness: 0.3, bumpScale: 0.2 }),
-    jacket: clay(JACKETS.cream[0], { roughness: 0.78, clearcoat: 0 }),
-    trim: clay(JACKETS.cream[1], { roughness: 0.8, clearcoat: 0 }),
-    pants: clay('#262328', { roughness: 0.82, clearcoat: 0 }),
-    dark: clay('#1d1a1c', { roughness: 0.6 }),
+    amber: clay('#dd7b00'),
+    blade: shine('#2b272c', { roughness: 0.5, clearcoat: 0.45, clearcoatRoughness: 0.35 }),
+    barrel: shine('#19171a'),
+    gold: shine(GOLD),
+    jacket: clay(JACKETS.cream[0], { roughness: 0.78 }),
+    trim: clay(JACKETS.cream[1], { roughness: 0.8 }),
+    pants: clay('#262328', { roughness: 0.8 }),
+    dark: clay('#1d1a1c'),
     white: clay('#fbf5ea'),
-    mic: clay('#efe3cd', { roughness: 0.95, clearcoat: 0, sheen: 0.9 }),
-    pad: clay('#ef8a00', { roughness: 0.7 }),
+    mic: clay('#f1e6d1', { roughness: 0.95 }),
+    pad: clay('#ef8a00'),
     eye: new MeshPhysicalMaterial({ color: '#fffdf8', roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.06 }),
-    iris: new MeshPhysicalMaterial({ color: '#c65f00', roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05 }),
-    pupil: new MeshPhysicalMaterial({ color: '#0b090a', roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.04 }),
-    nose: new MeshPhysicalMaterial({ color: '#151214', roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.1 }),
+    iris: new MeshPhysicalMaterial({ color: '#c65f00', roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.06 }),
+    pupil: new MeshPhysicalMaterial({ color: '#0b090a', roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.06 }),
+    nose: new MeshPhysicalMaterial({ color: '#151214', roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.06 }),
     lens: new MeshPhysicalMaterial({ color: '#141215', roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.5 }),
-    mouth: new MeshPhysicalMaterial({ color: '#4a130c', roughness: 0.8, side: 2 }),
-    tongue: new MeshPhysicalMaterial({ color: '#f0705a', roughness: 0.5, clearcoat: 0.4, side: 2 }),
-    tooth: new MeshPhysicalMaterial({ color: '#fffaf0', roughness: 0.3, clearcoat: 0.6, side: 2 }),
-    line: new MeshPhysicalMaterial({ color: '#2a1409', roughness: 0.7 }),
-    lamp: new MeshPhysicalMaterial({ color: '#8e130b', emissive: '#ff0800', emissiveIntensity: 0.1, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 }),
+    mouth: new MeshStandardMaterial({ color: '#4a130c', roughness: 0.8, side: 2 }),
+    tongue: new MeshStandardMaterial({ color: '#f0705a', roughness: 0.45, side: 2 }),
+    tooth: new MeshStandardMaterial({ color: '#fffaf0', roughness: 0.25, side: 2 }),
+    line: new MeshStandardMaterial({ color: '#2a1409', roughness: 0.7 }),
     glint: new MeshBasicMaterial({ color: '#ffffff', toneMapped: false }),
   };
+  /* Pieces that share a kind of surface are welded into one shape and keep their color on it (weld.js). */
+  const kinds = [
+    [clay('#ffffff', { vertexColors: true }), ['fur', 'muzzle', 'amber', 'white', 'dark', 'pad', 'pants', 'line']],
+    [shine('#ffffff', { vertexColors: true }), ['gold', 'barrel']],
+    [new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.06 }), ['eye', 'iris', 'pupil', 'nose']],
+  ];
+  const kin = new Map(kinds.flatMap(([material, names]) => names.map((n) => [mats[n], { material, color: mats[n].color }])));
+  mats.family = (m) => kin.get(m) || null;
   let worn = 'cream';
   mats.wear = (name) => { const j = JACKETS[name] ? name : 'cream'; if (j === worn) return; worn = j; mats.jacket.color.set(JACKETS[j][0]); mats.trim.color.set(JACKETS[j][1]); };
   return mats;
@@ -113,10 +122,10 @@ function logoShapes() {
   return shapes;
 }
 export function logo(mats, height) {
-  const geo = new ExtrudeGeometry(logoShapes(), { depth: 30, bevelEnabled: true, bevelSize: 6, bevelThickness: 12, bevelSegments: 3, curveSegments: 10 });
+  const geo = new ExtrudeGeometry(logoShapes(), { depth: 30, bevelEnabled: true, bevelSize: 6, bevelThickness: 12, bevelSegments: 1, curveSegments: 4 });
   const m = new Mesh(geo, mats.gold);
   m.scale.setScalar(height / LOGO_H);
-  m.castShadow = true;
+  m.receiveShadow = true;
   return m;
 }
 
@@ -150,7 +159,7 @@ export class Mane {
     this.group = new Group();
     this.R = 1.07;
     const plate = (shape, depth, bevel) => smooth(new ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 4, curveSegments: 14 }), 0.8);
-    const many = (geo, mat) => { const m = new InstancedMesh(geo, mat, N); m.instanceMatrix.setUsage(DynamicDrawUsage); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; this.group.add(m); return m; };
+    const many = (geo, mat) => { const m = new InstancedMesh(geo, mat, N); m.instanceMatrix.setUsage(DynamicDrawUsage); m.castShadow = mat !== mats.gold; m.receiveShadow = mat === mats.amber; m.frustumCulled = false; this.group.add(m); return m; };
     this.front = many(plate(bladeShape(1.0, 1.24, -0.42), 0.025, 0.03), mats.blade);
     this.edge = many(bladeEdge(1.05, 1.265, -0.435, 0.022, 0.045, 3, 36), mats.gold);
     this.cut = many(bladeEdge(1.0, 1.24, -0.42, 0.012, 0.052, 36, 49), mats.gold);
@@ -206,40 +215,8 @@ export function barrel(mats) {
   const p = [[0.965, -0.3], [0.965, 0.02], [0.985, 0.06], [1.04, 0.07], [1.11, 0.05], [1.135, 0], [1.135, -0.05], [1.1, -0.07], [1.1, -0.1], [1.135, -0.12], [1.135, -0.17], [1.1, -0.19], [1.1, -0.3]].map(([r, y]) => new Vector2(r, y)).reverse();
   const ring = mesh(smooth(new LatheGeometry(p, 90), 0.7), mats.barrel, g, null, [Math.PI / 2, 0, 0]);
   ring.receiveShadow = true;
-  // The tally light. Red means Flare is on it.
-  const stalk = new Group();
-  stalk.position.set(0, 1.1, -0.06);
-  g.add(stalk);
-  const neck = [[0, -0.06, 0], [-0.03, 0.22, -0.02], [-0.02, 0.5, 0], [0.06, 0.76, 0.05]].map((q) => new Vector3(...q));
-  mesh(new TubeGeometry(new CatmullRomCurve3(neck), 24, 0.04, 12), mats.fur, stalk);
-  const head = new Group();
-  head.position.set(0.075, 0.8, 0.06);
-  head.rotation.z = -0.2;
-  head.scale.setScalar(1.35);
-  stalk.add(head);
-  mesh(new CylinderGeometry(0.135, 0.12, 0.09, 32), mats.barrel, head, [0, 0, 0]);
-  mesh(new TorusGeometry(0.132, 0.018, 10, 36), mats.gold, head, [0, 0.045, 0], [Math.PI / 2, 0, 0]);
-  const lamp = mesh(new SphereGeometry(0.122, 32, 18, 0, TAU, 0, Math.PI / 2), mats.lamp, head, [0, 0.045, 0]);
-  lamp.scale.y = 1.25;
-  const dot = new Mesh(new SphereGeometry(0.02, 10, 8), mats.glint);
-  dot.position.set(-0.045, 0.145, 0.07);
-  head.add(dot);
-  // Its glow, only there while it is on
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const x = c.getContext('2d');
-  const fade = x.createRadialGradient(64, 64, 2, 64, 64, 64);
-  [[0, 'rgba(255,70,40,.95)'], [0.25, 'rgba(255,40,20,.5)'], [1, 'rgba(255,20,0,0)']].forEach(([k, v]) => fade.addColorStop(k, v));
-  x.fillStyle = fade;
-  x.fillRect(0, 0, 128, 128);
-  const map = new CanvasTexture(c);
-  map.colorSpace = SRGBColorSpace;
-  const glow = new Sprite(new SpriteMaterial({ map, transparent: true, depthWrite: false, opacity: 0, toneMapped: false }));
-  glow.scale.setScalar(0.95);
-  glow.position.set(0, 0.12, 0.16);
-  head.add(glow);
   mesh(new TorusGeometry(1.0, 0.016, 10, 90), mats.gold, g, [0, 0, 0.068]);
-  return { group: g, stalk, glow };
+  return { group: g };
 }
 
 /* ——— The face ——— */

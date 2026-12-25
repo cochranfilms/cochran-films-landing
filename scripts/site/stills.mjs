@@ -15,7 +15,7 @@ export const STILLS = {
   thumbs: ['thumbs', 'full', 760, 820], stand: ['stand', 'full', 760, 820], wave: ['wave', 'full', 760, 820], slate: ['slate', 'full', 820, 820, SLATE],
   'point-left': ['pointL', 'full', 820, 820], 'point-right': ['pointR', 'full', 820, 820], 'point-down': ['pointD', 'full', 760, 820], 'point-up': ['pointU', 'full', 760, 820],
   think: ['think', 'full', 760, 820], cheer: ['cheer', 'full', 820, 820], proud: ['proud', 'full', 760, 820], peek: ['peek', 'full', 760, 820], sit: ['sit', 'full', 760, 820],
-  walk: ['walk', 'full', 760, 820], present: ['present', 'full', 820, 820], call: ['call', 'full', 760, 820], sleep: ['sleep', 'full', 760, 820], listen: ['listen', 'full', 760, 820], work: ['work', 'full', 760, 820], shrug: ['shrug', 'full', 760, 820], oops: ['oops', 'full', 760, 820], face: ['stand', 'face', 480, 480], guide: ['wave', 'guide', 330, 357], 'guide-point': ['pointD', 'bust', 368, 372],
+  walk: ['walk', 'full', 760, 820], present: ['present', 'full', 820, 820], call: ['call', 'full', 760, 820], sleep: ['sleep', 'full', 760, 820], listen: ['listen', 'full', 760, 820], work: ['work', 'full', 760, 820], shrug: ['shrug', 'full', 760, 820], oops: ['oops', 'full', 760, 820], face: ['stand', 'face', 480, 480], guide: ['wave', 'guide', 330, 357], 'guide-point': ['pointD', 'full', 368, 372],
 };
 const server = createServer(async (req, res) => {
   try {
@@ -27,6 +27,7 @@ const server = createServer(async (req, res) => {
 const base = `http://localhost:${server.address().port}/`;
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1000, height: 1000 }, reducedMotion: 'reduce' });
+await page.addInitScript(() => { window.cxSoft = true; });
 await page.goto(base);
 await page.evaluate(() => Promise.all([document.fonts.load('800 40px Poppins'), document.fonts.load('700 40px Inter')]));
 await page.addScriptTag({ url: '/js/cue.js', type: 'module' });

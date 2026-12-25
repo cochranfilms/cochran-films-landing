@@ -1,5 +1,6 @@
 /** Puts Flare together and moves every part. One rig serves every stage on the page. */
 import { CanvasTexture, Group, MathUtils, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, Quaternion, Vector3 } from 'three';
+import { weld } from './weld.js';
 import { Bendy, Mane, barrel, boot, face, hand, materials, mic, slate, slateTexture, torso } from './parts.js';
 
 const HIP = 1.02;
@@ -83,6 +84,18 @@ export class Rig {
     this.floor.add(this.blob);
     this.scene = new Group();
     this.scene.add(this.root, this.floor);
+    // Everything that moves or hides on its own. The rest is welded together.
+    const f = this.face;
+    // Too small or too low to throw a shadow anyone would see.
+    const small = [...f.brows, f.nose, ...f.mouth.fangs, f.shades, this.hang, this.shoeL, this.shoeR, ...f.eyes.map((e) => e.group)];
+    small.forEach((g) => g.traverse((m) => { m.castShadow = false; }));
+    const skins = [this.armL, this.armR, this.legL, this.legR, this.tail, f.mouth.lip, f.mouth.low].map((b) => b.mesh);
+    const paws = [this.handL, this.handR].flatMap((h) => [h.group, h.thumb, h.thumbTip, ...h.fingers.flatMap((x) => [x.base, x.tip])]);
+    weld(this.scene, new Set([
+      this.root, this.floor, this.blob, this.torso, this.head, f.group, this.barrel.group, f.shades, f.nose, f.mouth.group, ...f.mouth.fangs, ...f.brows,
+      ...[f.mouth.inside, f.mouth.tongue, f.mouth.teeth].map((x) => x.m), ...f.eyes.flatMap((e) => [e.group, e.look, e.pupil, e.glint, e.glint2, e.lids, e.upper, e.lower]),
+      ...skins, ...paws, this.shoeL, this.shoeR, this.mic, this.hang, this.slate.group, this.slate.arm, this.slate.face,
+    ]), mats.family);
   }
 
   /** One soft curve from joint to joint. Longer reaches thin the limb a little, short ones fatten it. */
@@ -122,7 +135,7 @@ export class Rig {
   }
 
   /**
-   * s: a full pose, already sprung. extra: what trails behind it (mane, tail, tape, ears), the words on the board,
+   * s: a full pose, already sprung. extra: what trails behind it (mane, tail, tape), the words on the board,
    * how high off the floor, and what this visitor dressed Flare in.
    */
   apply(s, extra) {
@@ -148,10 +161,6 @@ export class Rig {
     const f = this.face;
     f.group.position.z = -0.34 * shut;
     f.group.visible = shut < 0.995;
-    this.barrel.stalk.rotation.set(-0.08 + lag.ear * 0.7, 0, s.ear * -0.3 + 0.1 + lag.mane * 1.4);
-    this.mats.lamp.emissiveIntensity = 0.03 + clamp(s.rec, 0, 1) * 0.75;
-    this.barrel.glow.material.opacity = clamp(s.rec, 0, 1);
-    this.barrel.glow.visible = s.rec > 0.01;
 
     // Eyes
     const lid = clamp(s.lid, 0, 1);

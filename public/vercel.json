@@ -111,6 +111,11 @@
       "permanent": true
     },
     {
+      "source": "/flare.html",
+      "destination": "/flare",
+      "permanent": true
+    },
+    {
       "source": "/resume.html",
       "destination": "/resume",
       "permanent": true
@@ -209,6 +214,10 @@
     {
       "source": "/resume",
       "destination": "/resume.html"
+    },
+    {
+      "source": "/flare",
+      "destination": "/flare.html"
     },
     {
       "source": "/services",
