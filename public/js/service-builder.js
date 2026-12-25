@@ -14,7 +14,7 @@
       const catalogSearch = document.getElementById('catalogSearch');
       
       let selectedServicesList = [];
-      let currentCategory = 'website';
+      let currentCategory = 'event-packages';
       let lastAddedServiceId = null;
       let catalogSearchQuery = '';
       
@@ -861,7 +861,7 @@
       const mobileBar = document.getElementById('spbMobileBar');
       const packageBuilderEl = document.querySelector('.package-builder');
       mobileBar?.querySelector('.spb-mbar-btn')?.addEventListener('click', () => {
-        const nav = document.querySelector('.nav-wrapper');
+        const nav = document.querySelector('.cx-head, .nav-wrapper');
         const offset = (nav?.offsetHeight || 72) + 12;
         const top = packageBuilderEl.getBoundingClientRect().top + window.scrollY - offset;
         window.scrollTo({ top, behavior: 'smooth' });
@@ -915,7 +915,7 @@
 
       function updatePackageCountBadge(count) {
         if (!packageServiceCount) return;
-        packageServiceCount.innerHTML = `<span class="package-count-label">Items</span><span class="package-count-value">${count}</span>`;
+        packageServiceCount.innerHTML = `<span class="package-count-label">${count === 1 ? 'item' : 'items'}</span><span class="package-count-value">${count}</span>`;
         packageServiceCount.classList.remove('is-pop');
         void packageServiceCount.offsetWidth;
         if (count > 0) {
@@ -1236,6 +1236,8 @@
         }
         updateMobileBar(total);
         updateShareButton();
+        // Cue holds the total up on the clapperboard (js/cf.js).
+        document.dispatchEvent(new CustomEvent('cf:package', { detail: { total, count: selectedServicesList.length } }));
 
         const breakdown = document.getElementById('quoteBreakdown');
         if (!breakdown) return;
@@ -1328,23 +1330,23 @@
         const isWhiteLabelCheckout = isWhiteLabelOnlyPackage(invoiceData.services);
         const isRetainerCheckout = isRetainerOnlyPackage(invoiceData.services);
         const modalTitle = isWhiteLabelCheckout
-          ? 'Start Your White-Label Plan'
+          ? 'Start your white-label plan'
           : isRetainerCheckout
-            ? 'Start Your Monthly Retainer'
-            : 'Create Your Cochran Films Invoice';
+            ? 'Start your monthly plan'
+            : 'Where should we send it?';
         const modalIntro = isWhiteLabelCheckout
           ? 'Enter your details below. We&apos;ll email your plan summary and setup invoice, usually within a minute. After setup is paid, monthly renewals bill automatically on the same date each month.'
           : isRetainerCheckout
             ? 'Enter your details below. We&apos;ll email your retainer summary and first monthly invoice, usually within a minute. You&apos;ll be billed on the same date each month through your commitment term.'
-            : 'Enter your details below. We&apos;ll email your package summary and Stripe payment link, usually within a minute.';
+            : 'We&apos;ll email your package and a safe Stripe link to pay, usually within a minute.';
         const eventDateLabel = isSubscriptionCheckout
           ? 'Billing start date <span style="font-weight:500;opacity:0.7">(optional)</span>'
           : 'Event / shoot date <span style="font-weight:500;opacity:0.7">(optional)</span>';
         const submitLabel = isWhiteLabelCheckout
-          ? '<i class="fas fa-repeat"></i> Start Plan &amp; Email Me'
+          ? '<i class="fas fa-repeat"></i> Start my plan'
           : isRetainerCheckout
-            ? '<i class="fas fa-repeat"></i> Start Retainer &amp; Email Me'
-            : '<i class="fas fa-file-invoice-dollar"></i> Create Invoice &amp; Email Me';
+            ? '<i class="fas fa-repeat"></i> Start my plan'
+            : '<i class="fas fa-file-invoice-dollar"></i> Email my invoice';
 
         const modal = document.createElement('div');
         modal.className = 'modal-overlay active invoice-create-modal';
@@ -1448,7 +1450,7 @@
         const emailInput = modal.querySelector('#customerEmail');
         if (prefill.name && nameInput) nameInput.value = prefill.name;
         if (prefill.email && emailInput) emailInput.value = prefill.email;
-        (emailInput?.value ? emailInput : nameInput)?.focus();
+        (emailInput?.value ? emailInput : nameInput)?.focus({ preventScroll: true });
 
         const opener = document.activeElement;
         document.documentElement.classList.add('spb-modal-open');
@@ -1672,7 +1674,7 @@
           console.error('Invoice submission error:', error);
           showNotification(error.message || 'Unable to create invoice. Please contact us directly.', 'error');
           if (submitBtn) {
-            submitBtn.innerHTML = originalText || '<i class="fas fa-file-invoice-dollar"></i> Create Invoice &amp; Email Me';
+            submitBtn.innerHTML = originalText || '<i class="fas fa-file-invoice-dollar"></i> Email my invoice';
             submitBtn.disabled = false;
           }
         } finally {
@@ -1722,7 +1724,7 @@
               <div class="success-icon">
                 <i class="fas fa-check-circle"></i>
               </div>
-              <h2>${isWhiteLabelSuccess ? '✅ White-Label Plan Started!' : isRetainer ? '✅ Retainer Started!' : '✅ Invoice Created!'}</h2>
+              <h2>${isWhiteLabelSuccess ? 'Your plan is started!' : isRetainer ? 'Your plan is started!' : 'Your invoice is on its way!'}</h2>
               <p>${
                 isWhiteLabelSuccess
                   ? 'Your white-label plan summary and setup invoice have been sent to your email.'

@@ -139,6 +139,18 @@ $$('[data-point]').forEach((a) => {
 /* The hero board claps itself once, so people know it can. */
 $$('.cx-cue[data-cue="slate"][data-cue-clap]').forEach((el) => el.addEventListener('cue:live', () => setTimeout(() => el.cueStage && el.cueStage.clap(), Number(el.dataset.cueClap) || 2200), { once: true }));
 
+/* On the pricing page Cue holds up the total, and claps when it changes. */
+$$('[data-cue-total]').forEach((el) => {
+  let sum = null;
+  const show = (clap) => {
+    if (!sum || !el.cueStage) return;
+    el.cueStage.setSlate(sum.count ? `Total\\n$${sum.total.toLocaleString()}|${sum.count}|1` : 'Your\\ntotal|0|1');
+    if (clap) el.cueStage.clap();
+  };
+  document.addEventListener('cf:package', (e) => { const up = sum && e.detail.total > sum.total; sum = e.detail; show(up); });
+  el.addEventListener('cue:live', () => show(false), { once: true });
+});
+
 /* ——— The story: Cue walks down the line and stops at each part ——— */
 $$('[data-walk]').forEach((el) => {
   const thread = el.closest('.cx-thread');
@@ -157,6 +169,29 @@ $$('[data-walk]').forEach((el) => {
   };
   addEventListener('scroll', () => { if (!still) still = requestAnimationFrame(() => { still = 0; look(); }); clearTimeout(el.cxT); el.cxT = setTimeout(look, 160); }, { passive: true });
   el.addEventListener('cue:live', look, { once: true });
+});
+
+/* ——— One big thing, and buttons to pick which ——— */
+$$('[data-view]').forEach((box) => {
+  const items = [...$('.cx-view__stage', box).children];
+  const picks = $$('.cx-view__picks button', box);
+  const go = (n) => {
+    items.forEach((el, i) => { el.classList.toggle('is-on', i === n); el.inert = i !== n; });
+    picks.forEach((b, i) => b.setAttribute('aria-pressed', String(i === n)));
+  };
+  picks.forEach((b, i) => b.addEventListener('click', () => go(i)));
+  // A sideways swipe on the picture goes to the next one.
+  let x = null;
+  let y = 0;
+  const stage = $('.cx-view__stage', box);
+  stage.addEventListener('touchstart', (e) => { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
+  stage.addEventListener('touchend', (e) => {
+    if (x === null) return;
+    const dx = e.changedTouches[0].clientX - x;
+    if (Math.abs(dx) > 46 && Math.abs(dx) > 1.6 * Math.abs(e.changedTouches[0].clientY - y)) go((items.findIndex((el) => el.classList.contains('is-on')) + (dx < 0 ? 1 : items.length - 1)) % items.length);
+    x = null;
+  }, { passive: true });
+  go(0);
 });
 
 /* ——— Films: a picture until you press play ——— */

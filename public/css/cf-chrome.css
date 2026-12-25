@@ -194,9 +194,9 @@ html.cx-lock, html.cx-lock body { overflow: hidden; }
   .cx-foot__grid > :last-child ul { grid-template-columns: 1fr 1fr; gap: 0 20px; }
   .cx-foot__end { padding-bottom: 96px; }
   .cx-guide { right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); }
-  .cx-guide__btn { width: 86px; height: 94px; }
-  .cx-guide__btn::before { left: 6px; width: 74px; height: 74px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32), 0 0 0 3px #fff, 0 0 0 4px rgba(18, 16, 11, 0.12); }
-  .cx-guide__btn .cx-cue { left: 1px; width: 84px; height: 91px; }
+  .cx-guide__btn { width: 76px; height: 83px; }
+  .cx-guide__btn::before { left: 5px; width: 66px; height: 66px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32), 0 0 0 3px #fff, 0 0 0 4px rgba(18, 16, 11, 0.12); }
+  .cx-guide__btn .cx-cue { left: 1px; width: 74px; height: 80px; }
   .cx-guide__tag { bottom: 22px; font-size: 14.5px; padding: 9px 13px; }
   .cx-guide__panel { width: calc(100vw - 20px); max-height: calc(100dvh - 24px); border-radius: 26px; }
   .cx-guide__top { grid-template-columns: minmax(0, 1fr) 150px; min-height: 146px; }
