@@ -203,6 +203,8 @@ body:has(> .cx-page) { margin: 0; background: var(--cx-ground); }
     .cx-lift { animation: cx-lift linear both; animation-timeline: view(); animation-range: entry 0% entry 80%; }
   }
 }
+/* In the lens section the stars come in with the words, one after the other. */
+.cx-pin:is(.is-live, .is-ride) .cx-stars .cx-icon { animation: none; transform: scale(clamp(0, calc(var(--rise, 0) * 2.6 - var(--i, 0) * 0.4), 1)); }
 @keyframes cx-lift { from { opacity: 0.2; transform: translateY(44px); } to { opacity: 1; transform: none; } }
 
 /* ——— Kind words ——— */
@@ -381,6 +383,7 @@ a.cx-tile:hover .cx-tile__go .cx-icon { transform: translateX(5px); }
 @media (max-width: 700px) { .cx-3d .cx-room:not(.is-flat)::before { background-image: url(/assets/video/curtain-tall.webp); } }
 /* Flare is the usher. He is only here when the room is. */
 .cx-room__usher { display: none; }
+.cx-room__mark { position: absolute; top: 0; left: 0; width: 1px; height: 1px; pointer-events: none; }
 .cx-room.is-live > .cx-room__usher { position: absolute; z-index: 2; right: max(2.5vw, calc(50% - 640px)); bottom: clamp(6px, 1.2vw, 18px); display: block; width: clamp(158px, 17.5vw, 200px); aspect-ratio: 0.93; animation: cx-usher 0.45s ease-out both; }
 @keyframes cx-usher { from { opacity: 0; } }
 .cx-room.is-live.is-beside > .cx-room__usher { left: var(--from); right: auto; bottom: var(--stage); width: var(--beside); }

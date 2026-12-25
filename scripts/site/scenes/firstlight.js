@@ -103,7 +103,7 @@ const FLOOR = `precision highp float; varying vec3 vW; uniform float pool; unifo
 const flat = 'varying vec2 vP; void main(){ vP = (modelMatrix * vec4(position, 1.)).xy; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.); }';
 const local = 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
 
-export default async function firstlight({ el, canvas, phone, env, wake }) {
+export default async function firstlight({ el, canvas, phone, env, wake, breath }) {
   const stick = el.querySelector('.fl-first__stick');
   const host = el.querySelector('.cx-cue');
   const beats = [...el.querySelectorAll('.fl-beat')];
@@ -119,6 +119,7 @@ export default async function firstlight({ el, canvas, phone, env, wake }) {
   air.renderOrder = -10;
   scene.add(air);
 
+  await breath();
   /* The lens. Turned metal, so every ring is one curve spun around: ribs to grip, a wide front lip, and the black steps
      inside that keep stray light out. */
   const lens = new Group();
@@ -131,6 +132,7 @@ export default async function firstlight({ el, canvas, phone, env, wake }) {
     spun([[2.5, 0.05], [2.36, 0.02], [2.36, -0.12], [2.22, -0.14], [2.22, -0.28], [2.08, -0.3], [2.08, -0.42], [1.96, -0.44], [1.93, -0.5], [1.9, -0.62]], { roughness: 0.55, metalness: 0.7, color: 0x1c1916, envMapIntensity: 0.3 }),
     spun([[1.9, -0.62], [1.7, -1.5], [1.58, -1.52], [1.5, -2.2], [1.1, -2.24], [0.94, -2.9], [0.2, -2.92]], { roughness: 0.75, metalness: 0.3, color: 0x0d0b09, envMapIntensity: 0.08 }),
   ];
+  await breath();
   // The gold line around the front, the same gold as everything we make
   const gold = spun([[2.6, 0.272], [2.655, 0.274], [2.66, 0.268]], { color: 0xffb200, metalness: 0.6, roughness: 0.3 });
   const glass = new Mesh(new PlaneGeometry(4, 4), new ShaderMaterial({ ...screen, depthTest: true, uniforms: { lamp: { value: new Vector2() }, power: { value: 1 }, open: { value: 0 }, dim: { value: 1 } }, vertexShader: local, fragmentShader: GLASS }));
@@ -162,6 +164,7 @@ export default async function firstlight({ el, canvas, phone, env, wake }) {
   stick.querySelector('.fl-first__stage').prepend(canvas);
   drag.hidden = false;
 
+  await breath();
   /* The visitor's hand on the light: the slider, or the glass itself. It drifts back when they let go. */
   let pull = 0;
   let want = 0;

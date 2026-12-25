@@ -2,6 +2,7 @@
  * The screening room. A small movie palace built around the film on the page.
  * Before anyone presses play it is already a show: a follow spot plays on velvet curtains, they part, the bulbs around the
  * screen chase, and the screen runs a few real frames of the film while the projector throws their colors into the room.
+ * People come in through the door by the screen, and Flare shows every one of them to a seat (guests.js).
  * The film itself is a YouTube player. It keeps its controls and its sound, and this only hears whether it is playing and
  * how far along it is (cf:film, from js/cf.js). The light in the room comes from real frames of that film.
  *
@@ -11,6 +12,7 @@
 import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, HalfFloatType, InstancedBufferAttribute, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Points, Scene, ShaderMaterial, SRGBColorSpace, Vector2, Vector3, WebGLRenderTarget } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { box, put, weld } from './kit.js';
+import { audience } from './guests.js';
 
 /* One unit is half the height of the screen. */
 const FAR = 6.5;
@@ -45,7 +47,7 @@ const GLSL = `precision highp float; uniform sampler2D show; uniform float house
 
 /** The walls, the ceiling and the floor. */
 const SHELL_V = 'varying vec3 vW; varying vec3 vN; void main(){ vN = normal; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }';
-const SHELL_F = `${GLSL} varying vec3 vW; varying vec3 vN; uniform vec2 usher;
+const SHELL_F = `${GLSL} varying vec3 vW; varying vec3 vN; uniform vec2 usher; uniform float door;
   void main(){ vec3 p = vW; vec3 n = vN; vec3 c = vec3(0.); vec3 skin; float y = onPage(p).y;
     if (n.z > .5) {
       vec2 a = abs(p.xy); if (a.x < EDGE.x - .06 && a.y < .94) { gl_FragColor = vec4(0., 0., 0., 1.); return; }
@@ -64,6 +66,11 @@ const SHELL_F = `${GLSL} varying vec3 vW; varying vec3 vN; uniform vec2 usher;
       float far = length(vec2(x, max(0., max(p.y - top, low - p.y))));
       c += skin * WARM * on * (9. * exp(-far * 13.) + 1.3 * exp(-far * 3.4));
       c = mix(c, vec3(1., .70, .33) * 1.25 * on, smoothstep(.028, .016, abs(x)) * tall);
+      if (n.x < 0.) { // The door people come in through, with the lobby behind it
+        vec2 q = vec2(p.z - .86, p.y + room.z - .46); float in1 = max(abs(q.x) - .34, abs(q.y) - .46); float trim = smoothstep(.05, .035, in1);
+        vec3 lobby = mix(vec3(.30, .07, .008), vec3(1.7, .74, .13), smoothstep(-.5, .46, q.y)) * (.5 + .5 * exp(-dot(q - vec2(0., .3), q - vec2(0., .3)) * 9.)); vec3 shut = vec3(.10, .012, .016) * (.4 + house) * (.7 + .3 * smoothstep(.02, .03, abs(q.x)));
+        c = mix(c, vec3(.55, .29, .06) * (.15 + .6 * house + .5 * door), trim); c = mix(c, mix(shut, lobby * .42, door), smoothstep(.004, -.004, in1)); c += vec3(1., .62, .28) * door * .20 * exp(-max(in1, 0.) * 5.);
+      }
     } else if (n.y < -.5) {
       // A night sky, one pinhole at a time
       vec2 g = p.xz / .16; vec2 cell = floor(g); float r = dice(cell); vec2 o = vec2(dice(cell + 3.), dice(cell + 7.)) * .7 + .15; float d = length(fract(g) - o) * .16;
@@ -72,6 +79,7 @@ const SHELL_F = `${GLSL} varying vec3 vW; varying vec3 vN; uniform vec2 usher;
     } else {
       skin = vec3(.055, .012, .012); float d = length((p.xz - usher) * vec2(1., .8));
       c += skin * WARM * (house * .5 + 9. * exp(-d * d * 7.) * (.3 + .7 * house));
+      vec2 spill = p.xz - vec2(room.x, .86); c += skin * vec3(1., .66, .32) * door * 9. * exp(spill.x * 1.5) * exp(-spill.y * spill.y * 3.2 / (1. - spill.x * .8));
       float side = abs(abs(p.x - usher.x) - .33); float z = fract(p.z / .3) - .5; c += GOLD * exp(-side * 60.) * exp(-z * z * 60.) * (.7 + .3 * house);
     }
     if (n.z < .5) c += skin * (thrown(p, n) * 22. + seen(vec2(0.), 4.) * .4) * glow;
@@ -185,6 +193,8 @@ export default async function room({ el, canvas, phone, wake }) {
 
   /* The trailer. Its pictures join the one that is already on the button. */
   const stills = button ? [button.querySelector('img')] : [];
+  // The first picture is on the screen before the curtains move
+  if (button) { stills[0].loading = 'eager'; await Promise.race([stills[0].decode().catch(() => {}), new Promise((go) => { setTimeout(go, 1500); })]); }
   if (button) {
     TRAILER.slice(1).forEach(([, src]) => { const i = new Image(); i.alt = ''; i.width = 1280; i.height = 720; i.decoding = 'async'; i.src = src; stills[stills.length - 1].after(i); stills.push(i); });
     stills[0].classList.add('is-on');
@@ -199,7 +209,7 @@ export default async function room({ el, canvas, phone, wake }) {
   const edge = new Float32Array(ROWS);
   const u = {
     show: { value: show }, house: { value: 1 }, beam: { value: 0 }, glow: { value: 0 }, bulbs: { value: 0 }, chase: { value: 0 }, time: { value: 0 }, lamp: { value: new Vector3(0.55, 1.75, 5.1) }, eye: { value: eye }, room: { value: new Vector3(2.2, 1.6, 1.42) },
-    px: { value: 2 }, words: { value: 1.2 }, usher: { value: new Vector2(1.6, 1.8) }, edge: { value: edge }, outer: { value: 2.2 }, follow: { value: new Vector3() }, sway: { value: 0 }, view: { value: [0, 0, 0, 0] },
+    px: { value: 2 }, words: { value: 1.2 }, usher: { value: new Vector2(1.6, 1.8) }, edge: { value: edge }, outer: { value: 2.2 }, follow: { value: new Vector3() }, sway: { value: 0 }, view: { value: [0, 0, 0, 0] }, door: { value: 0 },
   };
   const mat = (vertexShader, fragmentShader, more = {}, own = {}) => new ShaderMaterial({ uniforms: { ...u, ...own }, vertexShader, fragmentShader, toneMapped: false, transparent: true, depthTest: false, depthWrite: false, ...more });
   const glowing = { blending: AdditiveBlending, premultipliedAlpha: true };
@@ -240,6 +250,12 @@ export default async function room({ el, canvas, phone, wake }) {
   const arms = [-1, 1].map((s) => put(new RoundedBoxGeometry(0.066, 0.1, 0.34, 2, 0.03), s * 0.297, 0.02, -0.12));
   const ACROSS = 15;
   const seats = layer(new InstancedMesh(weld([back, ...arms]), mat(SEAT_V, SEAT_F, { depthTest: true, depthWrite: true }), ACROSS * 3), 4);
+
+  const crowd = audience({ layer, mat, u, phone, GLSL, FAR });
+  /* Where he points while he shows people around. Nothing to see. */
+  const mark = document.createElement('i');
+  mark.className = 'cx-room__mark';
+  el.append(mark);
 
   /* The beam is drawn a quarter of the size and laid over the room, which is what keeps all this air cheap. */
   const air = new WebGLRenderTarget(8, 8, { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false });
@@ -290,17 +306,45 @@ export default async function room({ el, canvas, phone, wake }) {
   const reach = () => { if (T < 0 || T < PARTS) T = Math.max(T, PARTS * 0.6); parting = true; };
   if (button) button.addEventListener('focus', reach);
 
-  /** Flare is the usher. He opens the show, points at the play button, then sits down and watches. */
+  /**
+   * Flare is the usher. He opens the show, welcomes people at the door and points every one of them to a seat. When everyone
+   * is in he points at the play button, and once the film runs he sits down and watches.
+   */
   let part = '';
-  function act() {
+  let shown = 0; // how many he has shown to a seat
+  let since = 0;
+  const to = new Vector2();
+  const spot = new Vector2();
+  const point = () => { mark.style.transform = `translate(${spot.x.toFixed(1)}px, ${spot.y.toFixed(1)}px)`; };
+  function act(dt = 0) {
     const s = host && host.cueStage;
+    since += dt;
     if (!s) return;
-    const want = on ? 'watch' : ended ? 'clap' : begun ? 'wait' : T > 0.2 ? 'show' : 'ready';
+    const want = on ? 'watch' : ended ? 'clap' : begun ? 'wait' : T <= 0.05 ? 'ready' : crowd.used && !crowd.done() ? 'usher' : 'show';
+    if (want === 'usher' && part === want) {
+      const g = crowd.next();
+      if (g) {
+        // Straight at the seat, just over the back of it
+        to.set((g.seat.x / g.seat.k - view.left) * unit, (view.top - g.seat.top / g.seat.k) * unit);
+        if (!shown) spot.copy(to);
+        shown += 1;
+        since = 0;
+        if (s.name !== 'aim') s.aim(mark);
+        if (shown % 3 === 1) s.hop(0.55);
+      } else if (since > 1.7 && s.name === 'aim') { s.pose('present'); since = 0; }
+      spot.lerp(to, 1 - Math.exp(-dt * 8));
+      if (shown) point();
+    }
     if (want === part) return;
     part = want;
     s.turn = 0;
     if (want === 'ready') s.pose('stand');
-    else if (want === 'show') { s.pose('present'); s.hop(0.8); setTimeout(() => { if (part === 'show' && s.name === 'present') { s.home = 'stand'; const play = film.querySelector('.cx-play'); if (play) s.aim(play); } }, 2300); } else if (want === 'watch') { s.pose('sit'); s.turn = -0.5; } else if (want === 'wait') s.pose('think');
+    else if (want === 'usher') { shown = 0; since = 0; s.home = 'stand'; s.pose('present'); s.hop(0.8); } else if (want === 'show') {
+      const play = film.querySelector('.cx-play');
+      s.pose('present');
+      s.hop(0.8);
+      setTimeout(() => { if (part === 'show' && s.name === 'present') { s.home = 'stand'; if (play) s.aim(play); } }, 1500);
+    } else if (want === 'watch') { s.pose('sit'); s.turn = -0.5; } else if (want === 'wait') s.pose('think');
     else { s.pose('cheer'); s.hop(1); setTimeout(() => { if (part === 'clap') s.pose('proud'); }, 3200); }
   }
 
@@ -363,19 +407,25 @@ export default async function room({ el, canvas, phone, wake }) {
     // Three rows, each one a step up from the one in front, filling the space under the screen. His aisle stays clear, and no seat stands between him and you.
     const under = -view.bottom - 1;
     const aisle = u.usher.value.x;
+    const rows = [];
+    let ends = -9;
     let i = 0;
     [[1.3, 0.22], [2.35, 0.42], [3.25, 0.70]].forEach(([z, share], row) => {
       const k = 1 - z / FAR;
       const topAt = -(1 + Math.max(0.2, under * share)) * k;
+      const xs = [];
       for (let j = 0; j < ACROSS; j += 1) {
         const x = (j - (ACROSS - 1) / 2 + (row % 2 ? 0.5 : 0)) * 0.6;
-        const s = placed && (Math.abs(x - aisle) < 0.62 || Math.abs(x / k - fx) < feet + 0.33 / k) ? 0 : 1;
+        const s = placed && (Math.abs(x - aisle) < 0.62 || Math.abs(x / k - fx) < feet + 0.33 / k + (phone ? 0.06 : 0.24)) ? 0 : 1;
+        if (s && x < aisle) { ends = Math.max(ends, (x + 0.33) / k); if (x / k > view.left + 0.22 / k) xs.push(x); }
         M.makeScale(s, s, s).setPosition(x, topAt - 0.4, z);
         seats.setMatrixAt(i, M);
         i += 1;
       }
+      rows.push({ z, top: topAt, xs });
     });
     seats.instanceMatrix.needsUpdate = true;
+    if (placed) crowd.plan({ rows, gap: (ends + fx - feet) / 2, floor: low, by: u.usher.value.y, view, wall: u.room.value.x });
   }
 
   const view = { left: -2, right: 2, top: 2, bottom: -2 };
@@ -398,7 +448,7 @@ export default async function room({ el, canvas, phone, wake }) {
       el.classList.toggle('is-beside', side > 178);
       el.style.setProperty('--beside', `${Math.min(side - 8, unit * 1.02).toFixed(0)}px`);
       el.style.setProperty('--from', `${(s.right - c.left + unit * 0.17 + Math.max(0, Math.min(side - unit * 1.02, side * 0.2)) / 2).toFixed(0)}px`);
-      el.style.setProperty('--stage', `${(c.bottom - s.bottom - unit * 0.62).toFixed(0)}px`);
+      el.style.setProperty('--stage', `${Math.max(10, c.bottom - s.bottom - unit * 0.9).toFixed(0)}px`);
       const top = (s.top - c.top + unit) / unit;
       const left = -(s.left - c.left + s.width / 2) / unit;
       Object.assign(view, { left, top, right: left + w / unit, bottom: top - h / unit });
@@ -422,7 +472,7 @@ export default async function room({ el, canvas, phone, wake }) {
       place();
       aim();
       // The film was let through before the curtains were ready, so it stays in view.
-      if (T < 0 && el.classList.contains('is-late')) { T = PARTS + 9; parting = true; opened = true; }
+      if (T < 0 && el.classList.contains('is-late')) { T = PARTS; parting = true; opened = true; }
       hang();
     },
     /** The beam, off to the side, before the room is drawn. */
@@ -437,11 +487,12 @@ export default async function room({ el, canvas, phone, wake }) {
       const box1 = film.getBoundingClientRect();
       const seenPart = (Math.min(innerHeight, box1.bottom) - Math.max(0, box1.top)) / box1.height;
       if (T < 0 && dt > 0) T = 0;
-      if (!begun && !on && opened && seenPart < -0.02) { T = 0; parting = false; opened = false; part = ''; turnAt = 0; }
+      if (!begun && !on && opened && seenPart < -0.02) { T = 0; parting = false; opened = false; part = ''; turnAt = 0; crowd.clear(); }
       if (!parting && seenPart > (phone ? 0.6 : 0.5)) parting = true;
       if (parting) T += dt;
-      act();
+      act(dt);
       if (host && host.offsetWidth !== placed) place();
+      crowd.tick(dt, u.time.value, { open: parting, hurry: on || begun, party: ended, ushX: u.usher.value.x });
 
       /* The eye. A mouse moves it, and so does scrolling. With no mouse it drifts. */
       const middle = clamp((box1.top + box1.height / 2 - innerHeight / 2) / innerHeight, -1, 1);
@@ -455,7 +506,7 @@ export default async function room({ el, canvas, phone, wake }) {
 
       // Lights down over about a second and a half, the way a real dimmer does it
       const k = clamp(T / PARTS);
-      const goal = on ? 0.03 : ended ? 1 : begun ? 0.5 : over ? 0.42 : mix(1, 0.72, k);
+      const goal = on ? 0.03 : ended ? 1 : begun ? 0.5 : over ? 0.42 : crowd.done() ? 0.7 : mix(1, 0.92, k);
       houseV += ((goal - house) * 9 - houseV * 5.4) * dt;
       house = clamp(house + houseV * dt, 0, 1.06);
       struck += dt;
@@ -504,8 +555,10 @@ export default async function room({ el, canvas, phone, wake }) {
       el.classList.remove('is-beside');
       if (host) { host.style.transform = ''; host.style.filter = ''; }
       air.dispose();
+      mark.remove();
     },
     uniforms: u,
+    crowd,
     /** For looking at one moment. */
     go: (t) => { T = t; parting = true; opened = t > PARTS; },
     state: () => ({ T, opened, house, part, reel }),

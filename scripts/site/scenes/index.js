@@ -35,6 +35,15 @@ const BUDGET = 6.5;
 const MOST = 2.4e6;
 /** The softest a scene starts out. It can still go lower if the device really needs it. */
 const LEAST = 0.74;
+/** How long one frame of this display takes, in ms, learned from the frames themselves. 16.7 is the slowest there is. */
+let beat = 16.7;
+/** Draws on every frame, or on every other one. An even half beats an uneven whole. */
+let every = 1;
+let back = false;
+/** Frames left to sit out, and how long each one took, to tell a phone that is saving its battery from one that is busy. */
+let sitting = 0;
+const sat = [];
+const lately = [];
 
 /* ——— One renderer, one set of studio lights ——— */
 function open() {
@@ -60,11 +69,16 @@ function open() {
 let moved = 0;
 addEventListener('scroll', () => { moved = performance.now(); }, { passive: true });
 const pause = (ms) => new Promise((go) => { setTimeout(go, ms); });
+/** When the last piece of building work ended. A late frame right after one says nothing about how fast this device draws. */
+let built = -1e4;
+/** Flare reads cxBusy too: slow frames around now are not his to fix. */
+const busy = () => { built = performance.now(); window.cxBusy = built; };
 const idle = (ms) => new Promise((go) => { if (window.requestIdleCallback) requestIdleCallback(() => go(), { timeout: ms }); else setTimeout(go, 24); });
 /** How far a scene is from the screen, in screens. One further down counts as closer than one already passed. */
 const far = (el) => { const r = el.getBoundingClientRect(); return (r.top > innerHeight ? r.top - innerHeight : r.bottom < 0 ? -r.bottom * 2 : 0) / innerHeight; };
 /** Waits for a quiet moment. Someone who is nearly there waits less, and nobody looks at a section that is still waiting. */
 async function quiet(el) {
+  busy();
   let rush = false;
   for (let i = 0; i < 40; i += 1) {
     const gap = far(el);
@@ -74,6 +88,13 @@ async function quiet(el) {
   }
   // Flare is nearly always moving somewhere, so a free moment may never come. Each piece of work is small enough to go ahead.
   await idle(rush ? 16 : 60);
+  busy();
+}
+/** Between small pieces of the same scene: only a frame's worth of room, scrolling or not, so nobody gets there before it does. */
+async function breathe(el) {
+  busy();
+  await idle(far(el) < 0.5 ? 10 : 34);
+  busy();
 }
 /** The closest one next. While nobody is near any of them the theater goes first: it is quick to build and the first thing anyone would miss. */
 const turn = (m) => { const d = far(m.el); return d < 2.5 ? d : m.el.dataset.scene === 'room' ? 2.5 : 3 + d; };
@@ -87,6 +108,7 @@ async function work() {
     waiting.sort((a, b) => turn(a) - turn(b));
     const m = waiting.shift();
     try { if (!m.gone) await m.start(); } catch (e) { if (window.cxSoft) console.error(e); m.fall(); }
+    busy();
   }
   working = false;
 }
@@ -128,6 +150,18 @@ async function picture(url, { flip = true, mips = true, width = 0 } = {}) {
   return t;
 }
 
+/** Every picture a scene uses, on anything in it. @returns {Set<any>} */
+function painted(act) {
+  const all = new Set(act.textures || []);
+  const keep = (t) => { if (t && t.isTexture && t.image && !t.isRenderTargetTexture && !t.isVideoTexture) all.add(t); };
+  for (const [scene] of [[act.scene], ...(act.also || [])]) scene.traverse((o) => [o.material].flat().forEach((m) => {
+    if (!m) return;
+    Object.values(m).forEach(keep);
+    if (m.uniforms) Object.values(m.uniforms).forEach((v) => keep(v.value));
+  }));
+  return all;
+}
+
 /* ——— One scene on the page ——— */
 class Mount {
   constructor(el) {
@@ -146,7 +180,8 @@ class Mount {
     this.easy = 0;
     this.eased = 0;
     this.pace = 16;
-    this.due = 26;
+    this.thrift = false; // shadows on every other frame
+    this.drawn = 0;
     this.held = false; // whether its own canvas has a picture in it
     this.born = 0;
     /* The scene's own canvas. It takes the taps and the drags, and holds the picture while another scene has the 3D. */
@@ -164,16 +199,22 @@ class Mount {
     const phone = Math.min(innerWidth, screen.width) < 760;
     const { scene } = el.dataset;
     const make = MAKERS[scene] || (await DAY[scene]()).default;
-    this.act = await make({ el, canvas: this.canvas, picture, env: s.env, renderer: s.renderer, phone, wake: kick, rest: () => quiet(el), fall: () => this.fall() });
+    this.act = await make({ el, canvas: this.canvas, picture, env: s.env, renderer: s.renderer, phone, wake: kick, rest: () => quiet(el), breath: () => breathe(el), fall: () => this.fall() });
     if (this.gone) { this.act.off?.(); return; }
     this.cap = Math.min(devicePixelRatio || 1, this.act.cap || 2);
-    for (const t of this.act.textures || []) { await quiet(el); if (this.gone) return; s.renderer.initTexture(t); }
+    // Everything painted goes to the graphics chip ahead of time, a little per frame, so the first picture isn't held up by it.
+    let since = -1e4;
+    for (const t of painted(this.act)) {
+      if (performance.now() - since > 5) { await breathe(el); if (this.gone) { this.act.off?.(); return; } since = performance.now(); }
+      s.renderer.initTexture(t);
+    }
     if (s.renderer.compileAsync) await Promise.race([Promise.all([[this.act.scene, this.act.camera], ...(this.act.also || [])].map(([a, b]) => s.renderer.compileAsync(a, b))), pause(3000)]);
     await quiet(el);
     if (this.gone) { this.act.off?.(); return; }
     this.size();
     this.act.tick(0, 0);
-    if (!this.measure()) { this.fall(); return; }
+    if (!(await this.measure())) { this.fall(); return; }
+    if (this.gone) return;
     this.draw();
     this.live = true;
     this.born = performance.now();
@@ -191,30 +232,38 @@ class Mount {
    * been resting answers slowly, so it gets woken up first, and a slow answer never turns a scene off or makes it blurry.
    * keepUp() watches the real thing from there, both ways. Only a machine with no real graphics chip is turned away.
    */
-  measure() {
+  async measure() {
     if (window.cxSoft && !window.cxProbe) return true;
     const gl = studio.renderer.getContext();
     const dot = new Uint8Array(4);
     this.act.peak?.();
-    // Reading one dot back makes the graphics chip finish, so the clock is honest.
-    const time = (k, n) => {
+    // Reading one dot back makes the graphics chip finish, so the clock is honest. One drawing at a time, with the page free
+    // to move in between.
+    const time = async (k, n) => {
       const W = Math.max(1, Math.round(this.W * k));
       const H = Math.max(1, Math.round(this.H * k));
       let best = 1e9;
-      for (let i = 0; i < n; i += 1) { const t = performance.now(); this.render(W, H); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot); best = Math.min(best, performance.now() - t); }
+      for (let i = 0; i < n && !this.gone; i += 1) {
+        await idle(50);
+        const t = performance.now();
+        this.render(W, H);
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot);
+        best = Math.min(best, performance.now() - t);
+        // It was drawn on the canvas the visitor is looking at, so that gets its own picture back before anyone can see it.
+        if (star && star !== this) star.paint();
+        busy();
+      }
       return best;
     };
-    const began = performance.now();
-    time(0.5, 1);
-    while (performance.now() - began < 28) time(0.5, 1);
-    const small = time(0.5, 3);
-    const all = small > BUDGET * 2.4 ? small * 4 : time(1, 3);
+    await time(0.5, 2);
+    const small = await time(0.5, 2);
+    const all = small > BUDGET * 2.4 ? small * 4 : await time(1, 2);
+    if (this.gone) return true;
     const each = Math.max(0, (all - small) / 0.75); // what the pixels cost at full size; the rest is the same at any size
     const base = Math.max(0, all - each);
     const room = Math.max(0.0001, BUDGET - base);
     this.fit = Math.max(LEAST, Math.min(1, Math.sqrt(room / Math.max(0.0001, each))));
     this.cost = base + each * this.fit * this.fit;
-    if (star && star !== this) star.paint();
     if (this.fit < 1) this.size();
     this.act.tick(0, 0);
     return small < 90;
@@ -246,6 +295,8 @@ class Mount {
     renderer.setViewport(0, 0, W, H);
     renderer.setScissor(0, 0, W, H);
     renderer.toneMappingExposure = this.act.exposure || 1;
+    this.drawn += 1;
+    renderer.shadowMap.autoUpdate = !this.thrift || this.drawn % 2 === 1;
     renderer.render(this.act.scene, this.act.camera);
   }
 
@@ -288,34 +339,51 @@ class Mount {
   }
 
   /**
-   * Keeps it smooth while someone is looking. A scene that falls behind gets a little softer. One that has had time to spare
-   * for a few seconds gets sharper again, up to the last size that was too much. It is never taken away while in view.
+   * Keeps it smooth while someone is looking. A scene that falls behind is made lighter within half a second, by as much as
+   * it is behind. One that has had time to spare for a few seconds gets sharper again, up to the last size that was too much.
+   * It is never taken away while in view.
    */
   keepUp(raw, now) {
-    this.pace = this.pace * 0.92 + raw * 0.08;
-    const late = raw > this.due;
-    this.slow = late ? this.slow + Math.min(3, raw / this.due) : Math.max(0, this.slow - 0.8);
+    if (performance.now() - built < 160) return;
+    this.pace = this.pace * 0.9 + raw * 0.1;
+    const goal = window.cxSaver ? 33.4 : beat * every;
+    const late = raw > goal * 1.45;
+    this.slow = late ? this.slow + Math.min(3, raw / goal) : Math.max(0, this.slow - 0.13);
     this.easy = late ? Math.max(0, this.easy - 900) : this.easy + raw;
     const since = now - this.eased;
-    if (this.fit < this.most && this.easy > 1800 && since > 1800 && performance.now() - moved > 240) {
+    if (this.fit < this.most && this.easy > 2400 && since > 2400 && performance.now() - moved > 300) {
       this.easy = 0;
       this.eased = now;
       this.tried = this.fit;
-      this.fit = Math.min(this.most, this.fit * 1.22);
+      this.fit = Math.min(this.most, this.fit * 1.2);
       this.size();
       return;
     }
-    if (this.slow < 45 || since < 1200) return;
+    // Every frame again, once. If that turns out to be too much, every other one it stays.
+    if (every > 1 && beat > 9 && !window.cxSaver && !back && this.easy > 5000 && since > 5000) { back = true; every = 1; this.easy = 0; this.eased = now; return; }
+    if (this.slow < 16 || since < 420) return;
     this.slow = 0;
     this.easy = 0;
     // It was fine until it got sharper, so that is as sharp as it goes.
     if (this.tried && since < 6000) this.most = this.tried;
     this.eased = now;
-    // A phone that is saving its battery runs at a steady 30 whatever it draws, and that is fine.
-    const held = (t) => t > 30 && t < 37;
-    if (held(this.pace) && held(this.was || 0)) { this.due = 45; this.most = 1; return; }
-    this.was = this.pace;
-    if (this.fit > 0.52) { this.fit = Math.max(0.5, this.fit * 0.8); this.size(); } else if (this.pace > 75) this.done = true;
+    this.lighten(goal);
+  }
+
+  /** The next thing to give up, the one that would be missed the least first. */
+  lighten(goal) {
+    // A steady 30 a second can be a phone that is saving its battery, which stays that way whatever it draws. A few frames
+    // with nothing to do tell which it is. If so, that is fine, and it keeps its good picture.
+    if (window.cxSaver === undefined && this.pace > 30 && this.pace < 37) { sitting = 5; sat.length = 0; return; }
+    // A display that is quicker than most: 60 a second, evenly, is plenty.
+    if (beat < 9 && every === 1) { every = 2; return; }
+    const by = Math.max(0.72, Math.min(0.88, Math.sqrt(goal / this.pace)));
+    if (this.fit > 0.64) { this.fit = Math.max(0.6, this.fit * by); this.size(); return; }
+    if (!this.thrift) { this.thrift = true; return; }
+    if (window.CFCue?.level.help?.()) return;
+    if (this.fit > 0.52) { this.fit = 0.5; this.size(); return; }
+    if (every === 1) { every = 2; return; }
+    if (this.pace > 75) this.done = true;
   }
 
   /** The section exactly as it is without 3D. What the visitor is looking at stays where it is. */
@@ -346,7 +414,32 @@ class Mount {
 /** How much of a scene is on screen, in px. */
 const shown = (m) => { const r = m.canvas.getBoundingClientRect(); return Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top)); };
 
+/** Learns how quick this display is. Only the quickest frames say so: the others were waiting for something. */
+function learn(gap) {
+  if (gap < 4 || gap > 60) return;
+  lately.push(gap);
+  if (lately.length < 40) return;
+  lately.sort((a, b) => a - b);
+  beat = Math.max(6.9, Math.min(16.7, lately[10]));
+  lately.length = 0;
+}
+
+let ticked = 0;
+let count = 0;
 function loop(now) {
+  learn(now - ticked);
+  ticked = now;
+  count += 1;
+  if (sitting) {
+    sat.push(now - last);
+    last = now;
+    sitting -= 1;
+    if (!sitting) { sat.sort((a, b) => a - b); window.cxSaver = sat[1] > 28; if (star && !window.cxSaver) star.slow = 99; }
+    window.cxBusy = now;
+    requestAnimationFrame(loop);
+    return;
+  }
+  if (every > 1 && count % every && running) { requestAnimationFrame(loop); return; }
   const raw = now - last;
   const dt = Math.min(0.05, raw / 1000);
   last = now;
@@ -380,7 +473,7 @@ function loop(now) {
   }
   if (any) requestAnimationFrame(loop); else running = false;
 }
-function kick() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } }
+function kick() { if (!running) { running = true; last = performance.now(); ticked = last; requestAnimationFrame(loop); } }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
 calm.addEventListener('change', () => { if (calm.matches) [...mounts].forEach((m) => m.fall()); });
 

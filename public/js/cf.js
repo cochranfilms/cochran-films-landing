@@ -121,7 +121,8 @@ let loaded = null;
 /* A phone or a tablet: the page is moved by hand, and every bit of the chip's time matters while it moves. */
 const touch = matchMedia('(pointer: coarse)');
 /* He starts a phone one notch softer than a desk, which nobody can see at that size and the phone can feel. */
-if (touch.matches) { try { if (!sessionStorage.getItem('cf-flare-level')) sessionStorage.setItem('cf-flare-level', /** @type {any} */ (navigator).deviceMemory <= 4 ? '2' : '1'); } catch { /* private window */ } }
+const START = !touch.matches ? 0 : /** @type {any} */ (navigator).deviceMemory <= 4 ? 2 : 1;
+try { if (START && !sessionStorage.getItem('cf-flare-level')) sessionStorage.setItem('cf-flare-level', String(START)); } catch { /* private window */ }
 let moved = -1e4;
 addEventListener('scroll', () => { moved = performance.now(); }, { passive: true, capture: true });
 /** A moment when nobody is scrolling and the browser has nothing better to do. Waits up to a few seconds for one. */
@@ -130,16 +131,75 @@ const calmly = async () => {
   await new Promise((go) => { if (window.requestIdleCallback) requestIdleCallback(() => go(), { timeout: 500 }); else setTimeout(go, 40); });
 };
 const lite = () => calm.matches || (navigator.connection && navigator.connection.saveData);
+/**
+ * How sharp Flare is drawn. He keeps his own watch and steps down when frames come late (window.CFCue.level), and this
+ * decides what counts. A page that is still loading is not a slow device, so that never costs him anything. He only gives up
+ * his 3D for still pictures where he truly can't move, never for a rough patch, and he gets his sharpness back once there
+ * is time for it. The next page starts from what this one could do, one step better.
+ */
+function steady(cue) {
+  const { level } = cue;
+  const SOFT = 3; // the softest he gets while he is still himself
+  const save = () => { try { sessionStorage.setItem('cf-flare-level', String(Math.max(START, Math.min(level.n, SOFT) - 1))); } catch { /* private window */ } };
+  let calmFrom = performance.now() + 1500;
+  let best = START;
+  let tried = 0;
+  let last = 0;
+  let hard = 0;
+  level.n = Math.min(level.n, SOFT);
+  const saves = () => { level.due = 45; };
+  if (window.cxSaver) saves();
+  const rest = () => {
+    const gaps = [];
+    let at = 0;
+    const tick = (now) => {
+      if (at) gaps.push(now - at);
+      at = now;
+      if (gaps.length < 5) { requestAnimationFrame(tick); return; }
+      cue.only(window.cxStar || null);
+      window.cxSaver = gaps.sort((a, b) => a - b)[1] > 28;
+      if (window.cxSaver) saves(); else { level.n = Math.min(SOFT, level.n + 1); save(); }
+    };
+    cue.only({});
+    requestAnimationFrame(tick);
+  };
+  // Waking up a new Flare takes a moment of its own
+  document.addEventListener('cue:live', () => { calmFrom = Math.max(calmFrom, performance.now() + 700); });
+  level.down = (ms) => {
+    const now = performance.now();
+    if (now < calmFrom || now - (window.cxBusy || 0) < 400) return;
+    // It was fine until he got sharper, so that is as sharp as he gets here.
+    if (tried && now - tried < 5000) best = Math.min(SOFT, level.n + 1);
+    last = now;
+    // A steady 30 a second can be a phone that is saving its battery, which stays that way whatever he does. He holds still
+    // for a few frames to find out, and if so that is his normal pace and he keeps his good picture.
+    if (window.cxSaver && level.due < 45) { saves(); return; }
+    if (window.cxSaver === undefined && ms > 30 && ms < 37) { rest(); return; }
+    if (level.n < SOFT) { level.n += 1; hard = 0; } else if (ms > 85) { hard += 1; if (hard > 3) level.n = SOFT + 1; } else hard = 0;
+    save();
+  };
+  /** A 3D scene that can't keep up on its own asks him to help out. That holds until the next page. */
+  level.help = () => { if (level.n >= SOFT) return false; level.n += 1; best = level.n; save(); return true; };
+  /** Whether this device has had trouble keeping up. */
+  level.behind = () => level.n > START;
+  setInterval(() => {
+    const now = performance.now();
+    if (document.hidden || level.n > SOFT || level.n <= best || now - last < 4000 || now - tried < 4000 || now - moved < 500 || ![...cue.stages].some((s) => s.visible && s.live)) return;
+    tried = now;
+    level.n -= 1;
+    save();
+  }, 1000);
+}
 function load() {
-  if (!loaded) loaded = import(/* cf:cue */'/js/cue.js?v=9ba5a080'/* /cf:cue */).then(() => { window.CFCue.wear(outfit()); return window.CFCue.ready(); }).then(() => window.CFCue).catch(() => null);
+  if (!loaded) loaded = import(/* cf:cue */'/js/cue.js?v=9ba5a080'/* /cf:cue */).then(() => { steady(window.CFCue); window.CFCue.wear(outfit()); return window.CFCue.ready(); }).then(() => window.CFCue).catch(() => null);
   return loaded;
 }
 function live(el) { return load().then((cue) => (cue ? cue.mount(el) : null)); }
 /** He goes back to being a picture, so nothing is spent on a Flare nobody can see. */
 function park(el) { if (el.cueStage) { window.CFCue.unmount(el); el.classList.remove('is-live'); } }
-/* While a phone is being scrolled Flare holds still, all but the one who walks down the page with you. The page glides,
-   and he picks up where he was as soon as it stops. The homepage film keeps its own Flare going (window.cxStar), and in a
-   scene that is moved by scrolling he is what the scrolling is for, so there he never stops. */
+/* A phone that has trouble keeping up gets some help while it is being scrolled: Flare holds still, all but the one who
+   walks down the page with you, and picks up where he was as soon as it stops. The homepage film keeps its own Flare going
+   (window.cxStar), and in a 3D scene he never stops. On any other phone he keeps moving the whole time. */
 if (touch.matches) {
   let held = false;
   /** @type {any} */
@@ -147,7 +207,7 @@ if (touch.matches) {
   let from = 0;
   addEventListener('scroll', () => {
     const cue = window.CFCue;
-    if (!cue || root.classList.contains('cx-opening')) return;
+    if (!cue || root.classList.contains('cx-opening') || (!held && !cue.level.behind())) return;
     clearTimeout(end);
     if ([...cue.stages].some((s) => s.visible && s.el.closest('[data-scene]'))) { if (held) { held = false; cue.only(null); } from = scrollY; return; }
     end = setTimeout(() => { held = false; from = scrollY; cue.only(null); }, 130);
@@ -177,7 +237,7 @@ if (scenes.length) {
     close.unobserve(r.target);
     bring().then((m) => m.mount(r.target)).catch(() => r.target.classList.add('is-flat'));
   }), { rootMargin: '220% 0px' });
-  const code = /* cf:scenes */'/js/scenes.js?v=259580cb'/* /cf:scenes */;
+  const code = /* cf:scenes */'/js/scenes.js?v=b905cefc'/* /cf:scenes */;
   const bring = () => import(code);
   const watch = () => {
     // The code comes along during the opening film, so it only has to be run afterwards.
@@ -188,6 +248,20 @@ if (scenes.length) {
     return opened.then(() => { scenes.forEach((el) => close.observe(el)); return calmly(); }).then(bring).then((m) => scenes.forEach((el) => m.mount(el))).catch(() => { /* each one answers for itself above */ });
   };
   if (document.readyState === 'complete') watch(); else addEventListener('load', watch);
+  // The code still isn't here after all this time: the parts further down become the finished page they are without it.
+  setTimeout(() => { if (!window.CFScenes) scenes.forEach((el) => { if (el.getBoundingClientRect().top > innerHeight) el.classList.add('is-flat'); }); }, 14000);
+  // On a phone the picture of the premiere already has him on his mark, above the words. The scene measures it the same way.
+  const carpet = $('.fl-premiere__stick');
+  if (carpet && innerWidth <= 900) (document.fonts ? document.fonts.ready : opened).then(() => {
+    if (carpet.parentElement.matches('.is-live, .is-flat')) return;
+    const head = parseFloat(getComputedStyle(carpet).getPropertyValue('--cx-head')) || 62;
+    const floor = $('.fl-premiere__words', carpet).getBoundingClientRect().top - carpet.getBoundingClientRect().top;
+    const all = (floor - head) / 7.45;
+    const unit = Math.min(all < 40 ? (floor - head) / 6.1 : all, (innerWidth * 1.1) / 7.9);
+    carpet.style.setProperty('--s', `${(unit * 6.426).toFixed(1)}px`);
+    carpet.style.setProperty('--floor', `${floor.toFixed(0)}px`);
+    carpet.style.setProperty('--at', `${(floor - unit * 6.24).toFixed(1)}px`);
+  });
   // The theater's curtains are a picture until the real ones hang in the same place. If those take too long, the film shows anyway.
   const hall = $('.cx-room[data-scene]');
   if (hall) {
@@ -272,6 +346,86 @@ $$('[data-cue-total]').forEach((el) => {
   document.addEventListener('cf:package', (e) => { const up = sum && e.detail.total > sum.total; sum = e.detail; show(up); });
   el.addEventListener('cue:live', () => show(false), { once: true });
 });
+
+/* ——— Things that move as you get to them. The stylesheets do it with view timelines. Safari before 26 and Firefox don't
+   have those, so there the same moves are played from here: once, when you get to them, or along with the page. ——— */
+if (!calm.matches && Element.prototype.animate && !(window.CSS && CSS.supports('animation-timeline: view()'))) {
+  const OUT = 'cubic-bezier(0.2, 0.85, 0.25, 1)';
+  const lift = [{ opacity: 0.2, transform: 'translateY(44px)' }, { opacity: 1, transform: 'none' }];
+  /** What moves, how, for how long, and how it eases. @type {[string, any, number, string, any?][]} */
+  const ONCE = [
+    ['.cx-shot__screen', [{ transform: 'translateY(70px)' }, { transform: 'none' }], 900, OUT],
+    ['.cx-day > img', [{ transform: 'scale(1.14)' }, { transform: 'none' }], 1700, OUT],
+    ['.cx-stars .cx-icon', [{ opacity: 0, transform: 'scale(0.4)' }, { opacity: 1, transform: 'none' }], 520, 'cubic-bezier(0.25, 1.5, 0.4, 1)'],
+    ['.cx-lift, .fl-ideas p', lift, 750, OUT],
+    ['.cx-goal i', [{ transform: 'scaleX(0.2)' }, { transform: 'none' }], 1200, OUT],
+    ['.fl-ideas li:nth-child(odd) h3', [{ opacity: 0.08, transform: 'translateX(-9vw) skewX(5deg)' }, { opacity: 1, transform: 'none' }], 850, OUT],
+    ['.fl-ideas li:nth-child(even) h3', [{ opacity: 0.08, transform: 'translateX(9vw) skewX(-5deg)' }, { opacity: 1, transform: 'none' }], 850, OUT],
+    ['.fl-slate span', [{ transform: 'rotate(-34deg)' }, { transform: 'rotate(0deg)' }], 260, 'cubic-bezier(0.6, 0, 0.9, 0.4)', { pseudoElement: '::before', fill: 'both', delay: 260 }],
+  ];
+  const ready = new Map();
+  const here = new IntersectionObserver((rows) => rows.forEach((r) => {
+    if (!r.isIntersecting) return;
+    here.unobserve(r.target);
+    const a = ready.get(r.target);
+    if (a) a.play();
+  }), { rootMargin: '0px 0px -10% 0px' });
+  // Set up while they are still below the screen, so nothing is seen jumping back to where it starts.
+  const near = new IntersectionObserver((rows) => rows.forEach((r) => {
+    if (!r.isIntersecting) return;
+    near.unobserve(r.target);
+    if (r.boundingClientRect.top < innerHeight) return;
+    const el = /** @type {any} */ (r.target);
+    const [, frames, duration, easing, more] = ONCE.find(([q]) => el.matches(q));
+    const delay = el.matches('.cx-stars .cx-icon') ? Number(getComputedStyle(el).getPropertyValue('--i') || 0) * 110 : 0;
+    try {
+      const a = el.animate(frames, { duration, easing, delay, fill: 'backwards', ...more });
+      a.pause();
+      ready.set(el, a);
+      here.observe(el);
+    } catch { /* it is simply there */ }
+  }), { rootMargin: '0px 0px 90% 0px' });
+  ONCE.forEach(([q]) => $$(q).forEach((el) => { if (!el.closest('.cx-pin')) near.observe(el); }));
+
+  /* Along with the page. at() gets how far the top of the thing is above the bottom of the screen, how tall it is, and how
+     tall the screen is, and says how far along the move is. */
+  const sweep = (list, frames) => list.map((el) => { const a = el.animate(frames, { duration: 1000, fill: 'both', easing: 'linear' }); a.pause(); return a; });
+  /** @type {{ el: any, moves: any[], at: (d: number, h: number, H: number) => number, now: number, seen: boolean }[]} */
+  const along = [];
+  const follow = (el, moves, at) => { if (moves.length) along.push({ el, moves, at, now: -1, seen: false }); };
+  const span = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a)));
+  const left = { transform: 'translateX(-420px)' };
+  const home = { transform: 'none' };
+  $$('.cx-thread').forEach((el) => follow(el, sweep($$('.cx-thread__line i', el), [{ transform: 'scaleY(0)' }, home]), (d, h, H) => span(d, Math.min(h, H) * 0.5, Math.max(h, H) + Math.min(h, H) * 0.5)));
+  $$('.cx-wall').forEach((el) => $$('ul', el).forEach((ul, i) => follow(el, sweep([ul], i % 2 ? [left, home] : [home, left]), (d, h, H) => span(d, 0, h + H))));
+  $$('.cc-win--tall').forEach((el) => follow(el, sweep($$('img', el), [home, { transform: 'translateY(-62%)' }]), (d, h, H) => span(d, (h + H) * 0.34, h + H)));
+  $$('.cx-lens__ring svg').forEach((el) => follow(el.parentElement, sweep([el], [home, { transform: 'rotate(140deg)' }]), () => span(scrollY, 0, 1600)));
+  if (along.length) {
+    let going = 0;
+    const move = () => {
+      going = 0;
+      let more = false;
+      for (const m of along) {
+        if (!m.seen) continue;
+        const r = m.el.getBoundingClientRect();
+        const to = m.at(innerHeight - r.top, r.height, innerHeight);
+        // A little behind the page, and always arriving
+        m.now = m.now < 0 ? to : m.now + (to - m.now) * 0.3;
+        if (Math.abs(to - m.now) < 0.0004) m.now = to; else more = true;
+        m.moves.forEach((a) => { a.currentTime = m.now * 1000; });
+      }
+      if (more) go();
+    };
+    const go = () => { if (!going) going = requestAnimationFrame(move); };
+    const eye = new IntersectionObserver((rows) => {
+      rows.forEach((r) => along.forEach((m) => { if (m.el === r.target) { m.seen = r.isIntersecting; if (!m.seen) m.now = -1; } }));
+      go();
+    }, { rootMargin: '20% 0px' });
+    new Set(along.map((m) => m.el)).forEach((el) => eye.observe(el));
+    addEventListener('scroll', go, { passive: true });
+    addEventListener('resize', go);
+  }
+}
 
 /* ——— The story: Flare walks down the line and stops at each part ——— */
 $$('[data-walk]').forEach((el) => {

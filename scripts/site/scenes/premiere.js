@@ -59,7 +59,7 @@ const RUG_F = `precision highp float; ${LIGHTS} ${GRAIN} varying vec3 vW; unifor
     gl_FragColor.rgb += (grain(gl_FragCoord.xy + 9.) - .5) / 120.; }`;
 const WORLD_V = 'varying vec3 vW; void main(){ vW = (modelMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.); }';
 
-export default async function premiere({ el, canvas, phone, env, wake }) {
+export default async function premiere({ el, canvas, phone, env, wake, breath }) {
   await type();
   const stick = el.querySelector('.fl-premiere__stick');
   const host = el.querySelector('.cx-cue');
@@ -72,6 +72,7 @@ export default async function premiere({ el, canvas, phone, env, wake }) {
   scene.environmentIntensity = 0.5;
   const u = { key: { value: new Color() }, back: { value: new Color() }, haze: { value: new Color() }, flash: { value: 0 }, flood: { value: 0 }, time: { value: 0 }, calm: { value: 1 } };
 
+  await breath();
   /* ——— What is behind the curtain: the gold of the part that comes next ——— */
   const next1 = new Mesh(new PlaneGeometry(60, 26), new ShaderMaterial({ toneMapped: false, uniforms: { ...u, open: { value: 0 } }, vertexShader: WORLD_V, fragmentShader: `precision highp float; varying vec3 vW; uniform float open; ${GRAIN} void main(){ vec3 g = vec3(1., .445, 0.); float d = length((vW.xy - vec2(0., 3.)) / vec2(6., 5.)); vec3 c = g * mix(.92, 1., open) + vec3(1., .78, .36) * exp(-d * d) * .32 * (1. - open); gl_FragColor = vec4(min(c, 1.), 1.);\n#include <colorspace_fragment>\n gl_FragColor.rgb += (grain(gl_FragCoord.xy) - .5) / 200.; }` }));
   next1.position.set(0, 6, BACK - 1.2);
@@ -83,6 +84,7 @@ export default async function premiere({ el, canvas, phone, env, wake }) {
     return m;
   });
 
+  await breath();
   /* ——— Floor and carpet ——— */
   const floor = new Mesh(new PlaneGeometry(60, END - BACK + 6), new ShaderMaterial({ toneMapped: false, transparent: true, uniforms: u, vertexShader: WORLD_V, fragmentShader: FLOOR_F }));
   floor.rotation.x = -Math.PI / 2;
@@ -98,6 +100,7 @@ export default async function premiere({ el, canvas, phone, env, wake }) {
   roll.renderOrder = 3;
   scene.add(floor, rug, roll);
 
+  await breath();
   /* ——— The arch and its bulbs ——— */
   const arch = new Group();
   scene.add(arch);
@@ -140,6 +143,7 @@ export default async function premiere({ el, canvas, phone, env, wake }) {
   const halos = new Mesh(haloGeo, haloMat(0.34));
   halos.renderOrder = 6;
   arch.add(halos);
+  await breath();
   // The same bulbs upside down under the floor, which is just glossy enough to show them
   const mirror = new Group();
   mirror.scale.y = -1;
@@ -147,6 +151,7 @@ export default async function premiere({ el, canvas, phone, env, wake }) {
   mirror.children.forEach((m) => { m.renderOrder = 0; });
   arch.add(mirror);
 
+  await breath();
   /* ——— Gold posts and velvet ropes down both sides ——— */
   const post = [[0, 0], [0.34, 0], [0.34, 0.05], [0.26, 0.09], [0.07, 0.13], [0.052, 0.2], [0.052, 1.6], [0.1, 1.64], [0.1, 1.74], [0.06, 1.78], [0.05, 1.82], [0.12, 1.9], [0.135, 1.98], [0.1, 2.07], [0, 2.1]].map(([r, y]) => new Vector2(r, y));
   const posts = [];
@@ -157,6 +162,7 @@ export default async function premiere({ el, canvas, phone, env, wake }) {
   const rope = new Mesh(weld(ropes), new MeshStandardMaterial({ color: '#8f0c14', roughness: 0.85 }));
   scene.add(poles, rope);
 
+  await breath();
   /* ——— The photographers: cameras on tripods, out in the dark ——— */
   const tall = innerWidth <= 900;
   const press = tall ? [[-3.32, 1.75, -2.0], [3.3, 1.95, -2.1], [-3.12, 2.6, -2.5], [3.12, 2.9, -2.6], [-3.4, 1.2, -1.2], [3.4, 1.25, -1.3]] : [[-3.95, 2.35, 0.5], [4.0, 2.7, 0.2], [-4.75, 3.15, -1.0], [5.0, 2.1, 1.6], [4.75, 3.4, -1.2]];
@@ -172,6 +178,7 @@ export default async function premiere({ el, canvas, phone, env, wake }) {
   const crews = gears.map((g) => { const m = new Mesh(weld(g), bodies); scene.add(m); return m; });
   const pops = press.map(([x, y, z]) => { const m = new Mesh(new PlaneGeometry(1, 1), new ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, blending: AdditiveBlending, toneMapped: false, uniforms: { on: { value: 0 } }, vertexShader: 'varying vec2 vQ; void main(){ vQ = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 vQ; uniform float on; void main(){ float r = length(vQ); float a = atan(vQ.y, vQ.x); float ray = pow(abs(cos(a * 4.)), 24.) * exp(-r * 4.2) + pow(abs(cos(a * 4. + 1.57)), 40.) * exp(-r * 6.) * .6; float g = exp(-r * r * 26.) + .34 * exp(-r * 4.6); gl_FragColor = vec4(vec3(1., .95, .86) * (g + ray * .8) * on * smoothstep(1., .5, r), 1.); }' })); m.scale.setScalar(tall ? 3.2 : 4.6); m.position.set(x, y + 0.5, z + 0.2); m.renderOrder = 12; m.visible = false; scene.add(m); return { m, t: 9 }; });
 
+  await breath();
   /* ——— Beams in the air ——— */
   const beamUni = { tint: { value: new Color() }, power: { value: 0 }, time: u.time };
   const beams = [[-7.5, 0.34, 0.0], [-3.4, 0.16, 1.7], [3.6, -0.17, 3.1], [8, -0.36, 4.4]].map(([x, lean, phase]) => {

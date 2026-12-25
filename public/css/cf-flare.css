@@ -46,6 +46,22 @@
 .fl .cx-scene { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; visibility: hidden; }
 .fl .is-live .cx-scene { visibility: visible; }
 .fl .cx-cue { z-index: 1; }
+/* Until a scene is ready its own picture is there, so nobody arrives at an empty set. It fades as the real one starts. */
+.cx-3d :is(.fl-first, .fl-premiere):not(.is-flat) > :first-child::after, .cx-3d .fl-lot:not(.is-flat) .fl-lot__set::after { content: ''; position: absolute; inset: 0; z-index: 0; background: var(--first) center / cover no-repeat; pointer-events: none; }
+.cx-3d .is-live:is(.fl-first, .fl-premiere) > :first-child::after, .cx-3d .is-live.fl-lot .fl-lot__set::after { opacity: 0; transition: opacity 0.35s ease-out; }
+.fl-first { --first: url(/assets/ride/light-desk.webp); }
+.fl-lot { --first: url(/assets/ride/door-desk.webp); }
+.fl-premiere { --first: url(/assets/ride/carpet-desk.webp); }
+@media (max-width: 900px) {
+  .fl-first { --first: url(/assets/ride/light-mid.webp); }
+  .fl-lot { --first: url(/assets/ride/door-mid.webp); }
+  .fl-premiere { --first: url(/assets/ride/carpet-mid.webp); }
+}
+@media (max-width: 600px) {
+  .fl-first { --first: url(/assets/ride/light-phone.webp); }
+  .fl-lot { --first: url(/assets/ride/door-phone.webp); }
+  .fl-premiere { --first: url(/assets/ride/carpet-phone.webp); }
+}
 
 .cx-3d .fl-first:not(.is-flat) { height: 250vh; height: 250svh; }
 .cx-3d .fl-first:not(.is-flat) .fl-first__stick { position: sticky; top: 0; height: 100vh; height: 100svh; }
@@ -107,6 +123,7 @@
   .cx-3d .fl-case:not(.is-flat) .fl-gear p { position: absolute; left: 0; right: 0; top: 0; min-height: 84px; color: var(--cx-text); font-size: 1.08rem; opacity: 0; visibility: hidden; text-align: center; text-wrap: balance; transition: opacity 0.3s; }
   .cx-3d .fl-case:not(.is-flat) .fl-gear .is-on p { opacity: 1; visibility: visible; }
 }
+@media (max-width: 380px) { .cx-3d .fl-case:not(.is-flat) .fl-gear { padding-top: 132px; } }
 
 /* ——— The backlot ——— */
 .fl-lot { position: relative; padding: clamp(64px, 8vw, 110px) 0; background: linear-gradient(180deg, var(--cx-paper) 0, #fbd48a 13%, #f5a742 34%, #d96d2c 58%, #7c3520 80%, #1d0f0c 100%); }
@@ -182,7 +199,7 @@
 .cx-3d .fl-premiere:not(.is-flat) .fl-premiere__stage { position: absolute; inset: 0; }
 .cx-3d .fl-premiere:not(.is-flat) .fl-premiere__in { height: 100%; padding: 0; pointer-events: none; opacity: var(--words, 1); }
 .cx-3d .fl-premiere:not(.is-flat) .fl-premiere__in :is(button) { pointer-events: auto; }
-.is-live .fl-premiere__in::before { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 calc(50% - 50vw); width: 52vw; background: linear-gradient(90deg, rgba(10, 4, 4, 0.72), rgba(10, 4, 4, 0.5) 55%, transparent); }
+.cx-3d .fl-premiere:not(.is-flat) .fl-premiere__in::before { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 calc(50% - 50vw); width: 52vw; background: linear-gradient(90deg, rgba(10, 4, 4, 0.72), rgba(10, 4, 4, 0.5) 55%, transparent); }
 /* The floor turns to the gold of the closing section, so there is no line between them */
 .is-live .fl-premiere__stage::after { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: 24%; background: linear-gradient(180deg, transparent, var(--cx-gold) 88%); opacity: var(--gold, 0); pointer-events: none; }
 .is-live .fl-premiere__stage .cx-cue { z-index: 2; }
@@ -201,7 +218,7 @@
   .cx-3d .fl-premiere:not(.is-flat) .fl-premiere__stick { --s: min(90vw, 45vh); --at: calc(var(--cx-head) + 8px); }
   .cx-3d .fl-premiere:not(.is-flat) .fl-premiere__stage .cx-cue { left: calc(50% - var(--s) / 2); top: var(--at); width: var(--s); height: var(--s); }
   .cx-3d .fl-premiere:not(.is-flat) .fl-premiere__in { display: grid; align-items: end; padding-bottom: 24px; }
-  .is-live .fl-premiere__in::before { inset: calc(var(--floor, 50%) - 34px) auto 0 calc(50% - 50vw); width: 100vw; background: linear-gradient(180deg, transparent, rgba(10, 4, 4, 0.84) 90px); }
+  .cx-3d .fl-premiere:not(.is-flat) .fl-premiere__in::before { inset: calc(var(--floor, 50%) - 34px) auto 0 calc(50% - 50vw); width: 100vw; background: linear-gradient(180deg, transparent, rgba(10, 4, 4, 0.84) 90px); }
   .fl-premiere .cx-title--big { font-size: clamp(2.1rem, 9.4vw, 3rem); }
   .fl-premiere .cx-lead { margin-top: 10px !important; font-size: 1.05rem; line-height: 1.5; }
   .fl-premiere .cx-meet__wear { margin-top: 16px; }

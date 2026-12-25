@@ -20,7 +20,7 @@ const TAU = Math.PI * 2;
 /** Past the end and back, the way a heavy lid settles. */
 const settle = (t) => (t <= 0 ? 0 : 1 - Math.exp(-t * 4.6) * Math.cos(t * 7.4));
 
-export default async function flightcase({ el, canvas, phone, env, wake }) {
+export default async function flightcase({ el, canvas, phone, env, wake, breath }) {
   await type();
   const stageBox = el.querySelector('.fl-case__stage');
   const host = el.querySelector('.cx-cue');
@@ -96,6 +96,7 @@ export default async function flightcase({ el, canvas, phone, env, wake }) {
   const foam = new MeshStandardMaterial({ color: '#2b2926', roughness: 1, bumpMap: foamGrit, bumpScale: 2.2 });
   const under = new MeshStandardMaterial({ color: '#ff9d0a', roughness: 1, bumpMap: foamGrit, bumpScale: 1.6, emissive: '#c25c00', emissiveIntensity: 0.12 });
 
+  await breath();
   /* ——— The trunk ——— */
   const trunk = new Group();
   const shadowed = (m) => { m.castShadow = true; m.receiveShadow = true; return m; };
@@ -129,6 +130,7 @@ export default async function flightcase({ el, canvas, phone, env, wake }) {
     wheels.push(wheel);
   }
 
+  await breath();
   /* ——— Cut foam: charcoal on top, gold underneath, so an empty spot says what belongs there ——— */
   const at = (i) => [((i % 3) - 1) * CELL, FEET + LIP + H / 2 + (0.5 - Math.floor(i / 3)) * CELL];
   const fw = W - 0.22;
@@ -145,6 +147,7 @@ export default async function flightcase({ el, canvas, phone, env, wake }) {
   const bed = add(trunk, new PlaneGeometry(fw, fh), under);
   bed.position.set(0, FEET + LIP + fh / 2, -0.84);
 
+  await breath();
   /* ——— The front. It hangs from the top edge and swings up like the back of a van. ——— */
   const door = new Group();
   door.position.set(0, TOP + 0.02, 0.08);
@@ -187,6 +190,7 @@ export default async function flightcase({ el, canvas, phone, env, wake }) {
   glow2.position.set(-W * 0.1, FEET + LIP + 0.6, 1.5);
   trunk.add(glow, glow2);
 
+  await breath();
   /* ——— The gear. Each piece is built facing us and about one and a half across. ——— */
   const gear = {};
   const piece = (name, make) => { const root = new Group(); const body = new Group(); root.add(body); const [x, y] = at(ORDER.indexOf(name)); trunk.add(root); gear[name] = { name, root, body, home: new Vector3(x, y, -0.34), k: 0, v: 0, turn: 0, ...make(body) }; };
@@ -244,6 +248,7 @@ export default async function flightcase({ el, canvas, phone, env, wake }) {
     };
   });
 
+  await breath();
   piece('mic', (g) => {
     const arm = new Group();
     g.add(arm);
@@ -278,6 +283,7 @@ export default async function flightcase({ el, canvas, phone, env, wake }) {
     return { rest() { arm.rotation.z = 0; arm.position.set(0, 0, 0); }, act(t) { const s = settle((t - 0.5) * 0.9); arm.rotation.z = -1.05 * s + Math.sin(t * 3.1) * 0.05 * smooth(1.2, 2, t); arm.position.set(-0.16 * s, 0.12 * s, 0); } };
   });
 
+  await breath();
   piece('play', (g) => {
     add(g, spun([[0.02, -0.16], [0.74, -0.16], [0.78, -0.1], [0.78, 0.0], [0.72, 0.07], [0.6, 0.08], [0.58, 0.02], [0.02, 0.0]]), metal);
     const cap = new Group();
@@ -293,6 +299,7 @@ export default async function flightcase({ el, canvas, phone, env, wake }) {
     return { rest() { cap.position.z = 0; lit.emissiveIntensity = 0.25; }, act(t) { const down = smooth(0.62, 0.74, t) * (1 - smooth(0.95, 1.12, t)); cap.position.z = -0.15 * down; lit.emissiveIntensity = 0.25 + 1.5 * smooth(0.7, 0.76, t) * (1 - 0.6 * smooth(1.2, 3, t)); } };
   });
 
+  await breath();
   piece('focus', (g) => {
     const turn = new Group();
     g.add(turn);
@@ -320,6 +327,7 @@ export default async function flightcase({ el, canvas, phone, env, wake }) {
     return { rest() { turn.rotation.z = 0; }, act(t) { turn.rotation.z = -2.1 * (smooth(0.4, 1.05, t) * 1.12 - smooth(1.05, 1.5, t) * 0.12); } };
   });
 
+  await breath();
   piece('tape', (g) => {
     const cloth = new MeshStandardMaterial({ color: '#24221f', roughness: 0.95, bumpScale: 1.4, bumpMap: paint(64, 64, (c2) => { for (let y = 0; y < 64; y += 4) for (let x = 0; x < 64; x += 4) { c2.fillStyle = ((x + y) / 4) % 2 ? '#d0d0d0' : '#505050'; c2.fillRect(x, y, 4, 4); } }, { color: false, repeat: [10, 4] }) });
     const roll = new Group();
@@ -340,6 +348,7 @@ export default async function flightcase({ el, canvas, phone, env, wake }) {
     return { yaw: -1.22, sway: 0.14, rest() { len(0); roll.rotation.z = 0; }, act(t) { const l = 1.35 * smooth(0.5, 1.5, t) + 0.28 * smooth(1.8, 2.2, t); len(l); roll.rotation.z = -l / 0.735; } };
   });
 
+  await breath();
   piece('clapper', (g) => {
     const board = paint(640, 420, (c2, w, h) => {
       c2.fillStyle = '#15130f';
@@ -378,6 +387,7 @@ export default async function flightcase({ el, canvas, phone, env, wake }) {
   const ground = new Mesh(new PlaneGeometry(60, 30), new ShadowMaterial({ color: '#3a2a10', opacity: 0.36 }));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
+  await breath();
   // The gold light spills out onto the floor in front
   const spill = new Mesh(new PlaneGeometry(W * 1.7, 7), new ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, uniforms: { on: { value: 0 } }, vertexShader: 'varying vec2 vQ; void main(){ vQ = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 vQ; uniform float on; void main(){ float d = length(vQ * vec2(1., 1.) - vec2(0., .5)); gl_FragColor = vec4(1., .70, .12, .62 * on * pow(max(0., 1. - d), 1.6)); }' }));
   spill.rotation.x = -Math.PI / 2;

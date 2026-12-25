@@ -9,8 +9,12 @@ import { ball, box, brushed, FONT, grit, logo, paint, put, rod, type, weld } fro
 import { clamp, contact, dice, Mark, mix, smooth, tape } from './mark.js';
 
 const GAP = 13;
-/** How fast he walks on a phone, in units a second. A set is GAP away, so that is about two seconds of walking. */
-const STROLL = 7.4;
+/** The ground his feet cover in a second at his own pace, and the quickest his steps get before they turn into a blur. */
+const STEP = 1.9;
+const QUICK = 4.2;
+/** The fastest the ground goes by between two sets, in units a second. It is never faster than his feet can keep up with. */
+const STROLL = 5.7;
+const HURRY = 11.5;
 const TAU = Math.PI * 2;
 const GOLD = '#ff9600';
 const rgb = (a, k = 1) => `rgba(${a},${k})`;
@@ -26,7 +30,7 @@ const SKY = `precision highp float; varying vec2 vS; uniform float dusk; uniform
     c = mix(c, mix(vec3(1., .86, .62), vec3(1., .52, .34), dusk), cloud * .55); vec2 s = vec2((vS.x - .78) * 1.5, y - .10); c += vec3(1., .62, .22) * exp(-dot(s, s) * 5.) * .34;
     gl_FragColor = vec4(c, 1.); gl_FragColor.rgb += (hash(gl_FragCoord.xy) - .5) / 200.; }`;
 
-export default async function backlot({ el, canvas, phone, env, picture }) {
+export default async function backlot({ el, canvas, phone, env, picture, breath }) {
   const [, builder, invoice, receipt, card] = await Promise.all([type(), ...['builder', 'invoice', 'receipt', 'builder-card'].map((n) => picture(`/assets/story/${n}.webp`))]);
   const frame = el.querySelector('.fl-lot__set');
   const host = el.querySelector('.cx-cue');
@@ -166,6 +170,7 @@ export default async function backlot({ el, canvas, phone, env, picture }) {
   };
   const words = (g, text, x, y, size, color, align = 'left', max) => { g.font = `800 ${size}px ${FONT}`; g.letterSpacing = `${-size * 0.045}px`; g.textAlign = align; g.fillStyle = color; g.fillText(text, x, y, max); };
 
+  await breath();
   /* ——— The lot behind the sets ——— */
   const sky = new Mesh(new PlaneGeometry(1, 1), new ShaderMaterial({ depthWrite: false, depthTest: false, fog: false, toneMapped: false, uniforms: { dusk: { value: 0 }, drift: { value: 0 } }, vertexShader: 'varying vec2 vS; void main(){ vS = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: SKY }));
   sky.renderOrder = -10;
@@ -198,6 +203,7 @@ export default async function backlot({ el, canvas, phone, env, picture }) {
   const warm = std({ color: '#fff0cf', emissive: '#ffb648', emissiveIntensity: 1.2 });
   lot.add(warm, ...bulbs.map((p) => put(new SphereGeometry(0.1, 8, 6), ...p)));
   const wash = lot.aura('#ff9a2e', 0.5, bulbs.map(([x, y, z]) => [x, y, z + 0.1, 0.62]));
+  await breath();
   // The ground: old concrete, with the long joints and tire marks a lot has
   const ground = paint(1024, 1024, (g, w, h) => {
     g.fillStyle = '#c08a59';
@@ -224,6 +230,7 @@ export default async function backlot({ el, canvas, phone, env, picture }) {
 
   const sets = [];
 
+  await breath();
   /* ——— 1. The stage door ——— */
   { const s = new Set1(0);
     const W = 9.8;
@@ -301,6 +308,7 @@ export default async function backlot({ el, canvas, phone, env, picture }) {
     s.build();
     sets.push(s); }
 
+  await breath();
   /* ——— 2. The front desk ——— */
   const aims = [];
   { const s = new Set1(1);
@@ -351,6 +359,7 @@ export default async function backlot({ el, canvas, phone, env, picture }) {
     s.build();
     sets.push(s); }
 
+  await breath();
   /* ——— 3. The price counter ——— */
   { const s = new Set1(2);
     const wall = paint(1400, 900, (g, w, h) => {
@@ -390,6 +399,7 @@ export default async function backlot({ el, canvas, phone, env, picture }) {
     s.build();
     sets.push(s); }
 
+  await breath();
   /* ——— 4. The mail room ——— */
   { const s = new Set1(3);
     const wall = paint(1400, 900, (g, w, h) => { g.fillStyle = '#2f4d49'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 140) { g.fillStyle = rgb('255,240,200', 0.05); g.fillRect(x, 0, 70, h); } g.fillStyle = '#223a37'; g.fillRect(0, h * 0.7, w, h * 0.3); g.fillStyle = GOLD; g.fillRect(0, h * 0.69, w, 10); age(g, w, h, 0.4); });
@@ -430,6 +440,7 @@ export default async function backlot({ el, canvas, phone, env, picture }) {
     s.build();
     sets.push(s); }
 
+  await breath();
   /* ——— 5. The trailer ——— */
   { const s = new Set1(4);
     // A painted night behind it, because sets lie
@@ -518,6 +529,11 @@ export default async function backlot({ el, canvas, phone, env, picture }) {
   let since = 0;
   let cued = 0;
   let split = false;
+  let left = false; // he walked off before he had finished what he does at this set
+  let told = 0; // how long he has been at it
+  let cut = 0;
+  let rested = 0;
+  let line0 = 0;
 
   function where() {
     const line = split ? frame.getBoundingClientRect().bottom + (innerHeight - frame.getBoundingClientRect().bottom) / 2 : innerHeight / 2;
@@ -531,17 +547,33 @@ export default async function backlot({ el, canvas, phone, env, picture }) {
     scene, camera, cap: phone ? 1.75 : 1.6, exposure: 0.98, watch: canvas, textures: [builder, invoice, receipt, card, ground],
     size() { split = innerWidth <= 900; mark.size(); },
     tick(dt, now) {
-      const goal = where() * GAP;
+      const spot = where();
+      // Nobody is moving the page: he walks on to the closest set instead of waiting out in the open.
+      if (Math.abs(spot - line0) > 0.0004) rested = 0; else rested += dt;
+      line0 = spot;
+      const goal = (rested > 0.3 ? Math.round(spot) : spot) * GAP;
       if (x < 0) x = goal;
-      const steps = Math.max(1, Math.round(dt / 0.008));
-      // A thumb throws the page to the next set in a blink. He takes the time it takes to walk there, and only hurries when
-      // he is more than one set behind.
-      const pace = split ? STROLL + Math.max(0, Math.abs(goal - x) - GAP) * 0.9 : 1e3;
-      for (let i = 0; i < steps && dt > 0; i += 1) {
-        const h = dt / steps;
-        if (split) v += (clamp((goal - x) * 3.4, -pace, pace) - v) * (1 - Math.exp(-h * 7)); else v += ((goal - x) * 22 - v * 9) * h;
-        x += v * h;
+      const f = host.cueStage;
+      const alive = !!f && f.live;
+      if (alive) {
+        // A thumb throws the page to the next set in a blink. He takes the time it takes to walk there, and only hurries when
+        // he is more than one set behind.
+        const pace = Math.min(HURRY, STROLL + Math.max(0, Math.abs(goal - x) - GAP * 1.1) * 0.6);
+        const steps = Math.max(1, Math.round(dt / 0.008));
+        for (let i = 0; i < steps && dt > 0; i += 1) {
+          const h = dt / steps;
+          v += (clamp((goal - x) * 3.4, -pace, pace) - v) * (1 - Math.exp(-h * 9));
+          x += v * h;
+        }
+        if (Math.abs(goal - x) < 0.004 && Math.abs(v) < 0.02) { x = goal; v = 0; }
+      } else {
+        // While he is only a picture he can't walk, so the film cuts to the next set, the way films do. He never slides.
+        const next = Math.round(goal / GAP) * GAP;
+        v = 0;
+        if (Math.abs(next - x) > 0.01 && cut <= 0) cut = 0.36;
+        if (cut > 0) { const was = cut; cut -= dt; if (was > 0.18 && cut <= 0.18) x = next; }
       }
+      canvas.style.opacity = cut > 0 ? String(Math.min(1, Math.abs(cut - 0.18) / 0.16).toFixed(2)) : '';
       mark.at.x = x;
       mark.place();
       sun.position.set(x - 13, 11.5, 17);
@@ -567,13 +599,14 @@ export default async function backlot({ el, canvas, phone, env, picture }) {
       /* Which set we are at, and whether we have stopped there */
       const near = Math.round(x / GAP);
       const off = Math.abs(x - near * GAP);
-      const f = host.cueStage;
       const there = off < 0.55 && Math.abs(v) < 5 ? near : -1;
       if (there !== now1 && (there >= 0 || off > 1.5)) {
         if (now1 >= 0) sets[now1].on = false;
         now1 = there;
         since = 0;
+        told = 0;
         cued = 0;
+        left = false;
         if (there >= 0) { sets[there].on = true; lamp.position.set(there * GAP - 3.5, 8.6, 8); lamp.target.position.set(there * GAP + 2.6, 2.4, -2.2); fill.position.set(there * GAP + 4.4, 5.4, 1.6); }
         stops.forEach((s, i) => s.classList.toggle('is-now', i === near));
       }
@@ -596,19 +629,22 @@ export default async function backlot({ el, canvas, phone, env, picture }) {
       fill.intensity = 6.5 * lit;
 
       if (f) {
-        /* He strolls when the camera does, at the speed the ground is going by */
-        const go = Math.abs(v) > (walking ? 0.5 : 1.1) && now1 < 0;
-        if (go !== walking) { walking = go; if (go) { f.aim && f.name === 'aim' && f.pose('stand'); f.pose('walk'); } else if (now1 < 0) f.pose('stand'); }
-        const dir = v < -0.4 ? 1 : 0;
+        /* He walks when the ground moves, from the first bit of it to the last, and never while it is still */
+        const go = Math.abs(v) > (walking ? 0.3 : 0.45);
+        if (go !== walking) { walking = go; if (go) { left = true; f.pose('walk'); } else f.pose('stand'); }
+        else if (go && f.name !== 'walk') f.pose('walk');
+        const dir = v < 0 ? 1 : 0;
         const turn = walking ? (dir ? -2.15 : 0.18) : 0;
-        face += (turn - face) * (1 - Math.exp(-dt * 7));
+        face += (turn - face) * (1 - Math.exp(-dt * 9));
         f.turn = face;
-        // Quicker steps when the ground goes by quicker, so his feet stay with it
-        if (walking) f.t += dt * clamp(Math.abs(v) / 1.9 - 1, -0.4, split ? 1.9 : 1.3);
-        if (now1 >= 0) {
+        // A step for every bit of ground that goes by, so his feet stay with it
+        if (walking) f.t += dt * (clamp(Math.abs(v) / STEP, 0.55, QUICK) - 1);
+        if (now1 >= 0 && !walking) {
           const s = sets[now1];
-          while (s.script && cued < s.script.length && since > s.script[cued][0]) { walking = false; s.script[cued][1](f); cued += 1; }
-          if (s.again && since > s.again) { since = 0.4; cued = 0; }
+          if (left) { left = false; told = 0; cued = 0; }
+          told += dt;
+          while (s.script && cued < s.script.length && told > s.script[cued][0]) { s.script[cued][1](f); cued += 1; }
+          if (s.again && told > s.again) { told = 0.4; cued = 0; }
         }
       }
       his.position.x = x + 0;
@@ -626,6 +662,6 @@ export default async function backlot({ el, canvas, phone, env, picture }) {
       mark.off();
     },
     /** For looking at one moment: which set, and how long he has been there. */
-    go: (i, t) => { x = i * GAP; v = 0; now1 = -1; since = 0; cued = 0; sets.forEach((s) => { s.on = false; }); return t; },
+    go: (i, t) => { x = i * GAP; v = 0; now1 = -1; since = 0; told = 0; cued = 0; sets.forEach((s) => { s.on = false; }); return t; },
   };
 }
