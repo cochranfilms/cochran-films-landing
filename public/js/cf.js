@@ -116,7 +116,7 @@ const cues = $$('.cx-cue[data-cue]');
 let loaded = null;
 const lite = () => calm.matches || (navigator.connection && navigator.connection.saveData);
 function load() {
-  if (!loaded) loaded = import(/* cf:cue */'/js/cue.js?v=de704fa5'/* /cf:cue */).then(() => { window.CFCue.wear(outfit()); return window.CFCue.ready(); }).then(() => window.CFCue).catch(() => null);
+  if (!loaded) loaded = import(/* cf:cue */'/js/cue.js?v=9aba231a'/* /cf:cue */).then(() => { window.CFCue.wear(outfit()); return window.CFCue.ready(); }).then(() => window.CFCue).catch(() => null);
   return loaded;
 }
 function live(el) { return load().then((cue) => (cue ? cue.mount(el) : null)); }
@@ -134,7 +134,7 @@ if (scenes.length) {
   const close = new IntersectionObserver((rows) => rows.forEach((r) => {
     if (!r.isIntersecting) return;
     close.unobserve(r.target);
-    import(/* cf:scenes */'/js/scenes.js?v=366e8630'/* /cf:scenes */).then((m) => m.mount(r.target)).catch(() => r.target.classList.add('is-flat'));
+    import(/* cf:scenes */'/js/scenes.js?v=3a603ced'/* /cf:scenes */).then((m) => m.mount(r.target)).catch(() => r.target.classList.add('is-flat'));
   }), { rootMargin: '600px 0px' });
   const watch = () => scenes.forEach((el) => close.observe(el));
   if (document.readyState === 'complete') watch(); else addEventListener('load', watch);
@@ -486,6 +486,21 @@ $$('[data-meet]').forEach((page) => {
   const paint = () => { const o = outfit(); if (wardrobe && !el.cueStage) img.src = `/assets/premiere/${o.jacket}${o.shades ? '-shades' : ''}.webp`; press('data-jacket', (b) => b.dataset.jacket === o.jacket); press('data-shades', () => o.shades); };
   document.addEventListener('cf:look', paint);
   paint();
+});
+/* ——— What he is made of. The flight case does this itself when it can; without it, Flare still acts out each piece. ——— */
+$$('.fl-gear').forEach((list) => {
+  const page = list.closest('section');
+  const el = $('.cx-cue[data-cue]', page);
+  const DOES = { shutter: 'sleep', mic: 'listen', play: 'cheer', focus: 'proud', tape: 'work', clapper: 'slate' };
+  list.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-gear]');
+    if (!b || page.classList.contains('is-live')) return;
+    $$('[data-gear]', list).forEach((x) => { x.setAttribute('aria-pressed', String(x === b)); x.closest('li').classList.toggle('is-on', x === b); });
+    const act = DOES[b.dataset.gear];
+    if (!el.cueStage) { $('img', el).src = `/assets/flare/${act}.webp`; return; }
+    if (b.dataset.gear === 'focus') el.cueStage.snap(); else el.cueStage.pose(act, act === 'sleep' ? 1800 : 3000);
+    if (act === 'slate') setTimeout(() => el.cueStage.clap(), 900);
+  });
 });
 $$('[data-replay]').forEach((b) => b.addEventListener('click', () => { scrollTo(0, 0); location.reload(); }));
 

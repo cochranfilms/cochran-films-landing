@@ -83,22 +83,22 @@
 .fl-gear { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .fl-gear li { display: grid; grid-template-rows: auto 1fr; padding: 8px 26px 26px; border-radius: 30px; background: #fff; transition: background 0.25s, color 0.25s; }
 .fl-gear h3 { margin: 0; font: inherit; }
-.fl-gear button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 0; border: 0; background: none; color: var(--cx-ink); font: 800 1.35rem/1.2 var(--cx-body); letter-spacing: -0.035em; text-align: left; cursor: default; }
+.fl-gear button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 0; border: 0; background: none; color: var(--cx-ink); font: 800 1.35rem/1.2 var(--cx-body); letter-spacing: -0.035em; text-align: left; cursor: pointer; }
 .fl-gear button .cx-icon { flex: none; width: 24px; height: 24px; color: var(--cx-gold-ink); }
 .fl-gear p { line-height: 1.55; }
-.is-live .fl-gear button { cursor: pointer; }
-.is-live .fl-gear li:hover { background: #fffaf0; }
-.is-live .fl-gear .is-on, .is-live .fl-gear .is-on:hover { background: var(--cx-gold); color: #1c1608; }
-.is-live .fl-gear .is-on :is(button, .cx-icon) { color: #000; }
-.cx-3d .fl-case:not(.is-flat) .fl-case__stage { width: 100vw; height: clamp(500px, 48vw, 690px); margin: -34px 0 0 calc(50% - 50vw); }
+.fl-gear li:hover { background: #fffaf0; }
+.fl-gear .is-on, .fl-gear .is-on:hover { background: var(--cx-gold); color: #1c1608; }
+.fl-gear .is-on :is(button, .cx-icon) { color: #000; }
+.cx-3d .fl-case:not(.is-flat) .fl-case__stage { width: 100vw; height: clamp(480px, 46vw, 670px); margin: -8px 0 0 calc(50% - 50vw); }
 .cx-3d .fl-case:not(.is-flat) .fl-case__stage .cx-cue { --s: 77%; position: absolute; left: calc(50% - 25vw); bottom: 6%; width: auto; height: var(--s); aspect-ratio: 1; margin: 0; transform: translateX(-50%); }
 .cx-3d .fl-case.is-live .cx-scene { pointer-events: auto; touch-action: pan-y; }
+.cx-3d .fl-case .fl-soft { pointer-events: none; }
 @media (min-width: 1500px) { .cx-3d .fl-case:not(.is-flat) .fl-case__stage .cx-cue { left: calc(50% - 375px); } }
 @media (max-width: 760px) {
   .fl-gear { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .fl-gear li { padding: 4px 22px 22px; border-radius: 26px; }
-  .cx-3d .fl-case:not(.is-flat) .fl-case__stage { height: clamp(330px, 100vw, 460px); margin-top: 4px; }
-  .cx-3d .fl-case:not(.is-flat) .fl-case__stage .cx-cue { --s: 66%; left: 25%; bottom: 5%; }
+  .cx-3d .fl-case:not(.is-flat) .fl-case__stage { height: clamp(300px, 90vw, 440px); margin-top: 0; }
+  .cx-3d .fl-case:not(.is-flat) .fl-case__stage .cx-cue { --s: 70%; left: 28%; bottom: 4%; }
   /* On a phone the pieces are buttons under the case, and the one you picked says its line. */
   .is-live .fl-gear { position: relative; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-top: 104px; }
   .is-live .fl-gear li { display: block; padding: 0; border-radius: 18px; }

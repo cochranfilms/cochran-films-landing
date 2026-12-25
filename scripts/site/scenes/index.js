@@ -19,6 +19,7 @@ const MAKERS = {
 /* Meet Flare. Only that page has these, so only that page downloads them. */
 const DAY = {
   firstlight: () => import('./firstlight.js'),
+  flightcase: () => import('./flightcase.js'),
 };
 const mounts = new Set();
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
