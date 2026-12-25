@@ -172,7 +172,7 @@ if (scenes.length) {
   const close = new IntersectionObserver((rows) => rows.forEach((r) => {
     if (!r.isIntersecting) return;
     close.unobserve(r.target);
-    import(/* cf:scenes */'/js/scenes.js?v=47aa2c1d'/* /cf:scenes */).then((m) => m.mount(r.target)).catch(() => r.target.classList.add('is-flat'));
+    import(/* cf:scenes */'/js/scenes.js?v=ee8ff69e'/* /cf:scenes */).then((m) => m.mount(r.target)).catch(() => r.target.classList.add('is-flat'));
   }), { rootMargin: '220% 0px' });
   const watch = () => opened.then(() => scenes.forEach((el) => close.observe(el)));
   if (document.readyState === 'complete') watch(); else addEventListener('load', watch);

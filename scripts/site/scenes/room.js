@@ -346,19 +346,21 @@ export default async function room({ el, canvas, phone, wake }) {
   function place() {
     const low = u.room.value.z;
     let fx = 9;
+    let feet = 0;
     placed = host ? host.offsetWidth : 0;
     if (placed) {
       host.style.transform = '';
       const c = canvas.getBoundingClientRect();
       const f = host.getBoundingClientRect();
       fx = view.left + (f.left - c.left + f.width / 2) / unit;
+      feet = (f.width * 0.3) / unit;
       free.left = f.width * 0.3;
       free.right = Math.max(0, c.right - f.right - 4);
       const fy = Math.min(-low - 0.05, view.top - (f.bottom - c.top - f.height * 0.075) / unit);
       const k = low / -fy;
       u.usher.value.set(fx * k, FAR * (1 - k));
     }
-    // Three rows, each one a step up from the one in front, filling the space under the screen. His aisle stays clear.
+    // Three rows, each one a step up from the one in front, filling the space under the screen. His aisle stays clear, and no seat stands between him and you.
     const under = -view.bottom - 1;
     const aisle = u.usher.value.x;
     let i = 0;
@@ -367,7 +369,7 @@ export default async function room({ el, canvas, phone, wake }) {
       const topAt = -(1 + Math.max(0.2, under * share)) * k;
       for (let j = 0; j < ACROSS; j += 1) {
         const x = (j - (ACROSS - 1) / 2 + (row % 2 ? 0.5 : 0)) * 0.6;
-        const s = placed && Math.abs(x - aisle) < 0.62 ? 0 : 1;
+        const s = placed && (Math.abs(x - aisle) < 0.62 || Math.abs(x / k - fx) < feet + 0.33 / k) ? 0 : 1;
         M.makeScale(s, s, s).setPosition(x, topAt - 0.4, z);
         seats.setMatrixAt(i, M);
         i += 1;
