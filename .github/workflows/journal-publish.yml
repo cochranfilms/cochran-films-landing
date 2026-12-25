@@ -26,6 +26,15 @@ jobs:
           node scripts/blog/publish-next.mjs --publish | tee /tmp/journal-out.txt
           slug=$(sed -n 's/^SLUG=//p' /tmp/journal-out.txt)
           echo "slug=$slug" >> "$GITHUB_OUTPUT"
+      # The picture people see when they send the link. If it can't be drawn, the post keeps its cover picture.
+      - name: Draw the share picture
+        if: steps.essay.outputs.slug != ''
+        continue-on-error: true
+        run: |
+          npm install --no-save --no-package-lock playwright-core
+          node share.mjs "${{ steps.essay.outputs.slug }}"
+          node share.mjs --tags
+        working-directory: scripts/site
       - name: Push the essay
         if: steps.essay.outputs.slug != ''
         run: |
@@ -33,6 +42,7 @@ jobs:
           git config user.email "info@cochranfilms.com"
           git add \
             public/blog \
+            public/assets/share \
             public/index.html \
             public/sitemap.xml \
             public/api/journal/lib/queue-public.js \
