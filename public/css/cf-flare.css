@@ -125,7 +125,8 @@
 .cx-3d .fl-lot:not(.is-flat) .fl-lot__top { display: grid; align-content: center; min-height: 56vh; min-height: 56svh; }
 .cx-3d .fl-lot:not(.is-flat) .fl-stops { display: block; margin-top: 0 !important; }
 .cx-3d .fl-lot:not(.is-flat) .fl-stop { align-content: center; min-height: 86vh; min-height: 86svh; padding: 0; background: none; }
-.cx-3d .fl-lot:not(.is-flat) .fl-stop:last-child { min-height: calc(100vh - var(--cx-head) - 40px); min-height: calc(100svh - var(--cx-head) - 40px); }
+.cx-3d .fl-lot:not(.is-flat) .fl-stop:last-child { min-height: calc(100vh - var(--cx-head) + 20px); min-height: calc(100svh - var(--cx-head) + 20px); }
+@media (min-width: 901px) { .cx-3d .fl-lot:not(.is-flat) .fl-stop h3 { font-size: clamp(1.9rem, 2.8vw, 2.7rem); } .cx-3d .fl-lot:not(.is-flat) .fl-stop p { font-size: 1.15rem; } }
 .cx-3d .fl-lot:not(.is-flat) .fl-stop img { display: none; }
 .cx-3d .fl-lot:not(.is-flat) .fl-stop > div { padding: 10px 30px 32px; border-radius: 34px; background: #fffaf0; box-shadow: 0 24px 60px -24px rgba(70, 24, 0, 0.55); transition: opacity 0.35s, transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1); }
 .is-live.fl-lot .fl-stop:not(.is-now) > div { opacity: 0.62; transform: scale(0.97); }
@@ -144,6 +145,9 @@
   .cx-3d .fl-lot:not(.is-flat) .fl-stop > div { padding: 8px 24px 26px; border-radius: 28px; }
   .fl-stop h3 { font-size: 1.7rem; }
 }
+
+/* Where he points in the front desk set. Nothing to see, only somewhere to aim. */
+.fl-aim { position: absolute; left: 0; top: 0; width: 1px; height: 1px; }
 
 /* ——— What he's about: no 3D, just words that arrive ——— */
 .fl-about { padding: clamp(80px, 11vw, 160px) 0; }

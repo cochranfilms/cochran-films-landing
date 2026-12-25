@@ -20,6 +20,7 @@ const MAKERS = {
 const DAY = {
   firstlight: () => import('./firstlight.js'),
   flightcase: () => import('./flightcase.js'),
+  backlot: () => import('./backlot.js'),
 };
 const mounts = new Set();
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
