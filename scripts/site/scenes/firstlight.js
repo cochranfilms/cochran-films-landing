@@ -41,7 +41,7 @@ const GLASS = `precision highp float; varying vec2 vP; uniform vec2 lamp; unifor
     c += mix(vec3(.30, .10, .62), vec3(1., .55, .16), smoothstep(-.5, .9, side)) * pow(rim, 2.2) * (.05 + .55 * pow(max(side, 0.), 3.));
     // Five surfaces, some curved out and some curved in, so some reflections follow the lamp and some run from it
     float near = 1. / (1. + far * far * .035);
-    ${[[0.34, 0.2, '1., .80, .50', 1.5], [0.2, 0.34, '.58, .30, 1.', 0.75], [-0.16, 0.24, '1., .50, .16', 0.95], [-0.3, 0.42, '.42, .20, .95', 0.6], [0.09, 0.56, '.92, .32, .42', 0.28]].map(([k, w, tint, p]) => `{ vec2 q = vP - l * ${k.toFixed(2)}; float d = length(q) / ${w.toFixed(2)}; c += vec3(${tint}) * ${p.toFixed(2)} * (exp(-d * d * 2.4) * .55 + .5 * smoothstep(1.02, .86, d) * smoothstep(.2, 1., d)) * near; }`).join('\n    ')}
+    ${(/** @type {[number, number, string, number][]} */ ([[0.34, 0.2, '1., .80, .50', 1.5], [0.2, 0.34, '.58, .30, 1.', 0.75], [-0.16, 0.24, '1., .50, .16', 0.95], [-0.3, 0.42, '.42, .20, .95', 0.6], [0.09, 0.56, '.92, .32, .42', 0.28]])).map(([k, w, tint, p]) => `{ vec2 q = vP - l * ${k.toFixed(2)}; float d = length(q) / ${w.toFixed(2)}; c += vec3(${tint}) * ${p.toFixed(2)} * (exp(-d * d * 2.4) * .55 + .5 * smoothstep(1.02, .86, d) * smoothstep(.2, 1., d)) * near; }`).join('\n    ')}
     // Coatings: a slow roll from amber to violet across the front
     float roll = .5 + .5 * sin(dot(n, normalize(l + 1e-4)) * 3.2 + r * 1.7); c += mix(vec3(.30, .11, .60), vec3(.85, .42, .10), roll) * (.018 + .05 * near) * (1. - rim * .4);
     // The opening deep inside, nine sided, catching the light on the far edge of each blade
@@ -52,6 +52,7 @@ const GLASS = `precision highp float; varying vec2 vP; uniform vec2 lamp; unifor
 
 /* Where each ghost sits on the line (0 is the center of the glass, 1 is as far past it as the lamp is before it), its
    size, its coating, how strong, and how hollow. */
+/** @type {[number, number, string, number, number][]} */
 const GHOSTS = [
   [-0.62, 0.13, '1., .74, .36', 0.55, 0], [-0.36, 0.3, '.56, .28, 1.', 0.26, 0.35], [-0.14, 0.09, '1., .86, .62', 0.7, 0],
   [0.2, 0.2, '1., .55, .16', 0.4, 0.2], [0.42, 0.5, '.50, .24, 1.', 0.24, 0.55], [0.6, 0.15, '1., .70, .30', 0.62, 0],
@@ -147,7 +148,7 @@ export default async function firstlight({ el, canvas, phone, env, wake }) {
   floor.position.z = -2;
   floor.renderOrder = 5;
   const spot = tape('#ffd9a0');
-  spot.children.forEach((m) => { m.material.transparent = true; m.renderOrder = 6; });
+  spot.children.forEach((/** @type {any} */ m) => { m.material.transparent = true; m.renderOrder = 6; });
   const under = contact({ power: 0.95 });
   under.renderOrder = 7;
   scene.add(floor, spot, under);
@@ -238,9 +239,9 @@ export default async function firstlight({ el, canvas, phone, env, wake }) {
     g.dim.value = there * (0.35 + 0.65 * near);
     g.open.value = smooth(0.2, 0.6, p);
     floor.material.uniforms.pool.value = smooth(0.74, 0.92, p);
-    spot.children.forEach((m) => { m.material.opacity = smooth(0.76, 0.9, p); });
+    spot.children.forEach((/** @type {any} */ m) => { m.material.opacity = smooth(0.76, 0.9, p); });
     const lampOn = smooth(0.74, 0.92, p);
-    spot.children.forEach((m) => { m.material.emissive.set(0xffb860); m.material.emissiveIntensity = 0.8 * lampOn; });
+    spot.children.forEach((/** @type {any} */ m) => { m.material.emissive.set(0xffb860); m.material.emissiveIntensity = 0.8 * lampOn; });
     const shown = smooth(0.8, 0.875, p);
     host.style.opacity = shown.toFixed(3);
     // Once he is standing there, the light is his.

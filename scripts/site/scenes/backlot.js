@@ -73,6 +73,13 @@ export default async function backlot({ el, canvas, phone, env, picture }) {
 
   /** One set: things are added by surface and drawn together, and everything that lights up is on one switch. */
   class Set1 {
+    /** @type {boolean} */ on;
+    /** What it does each frame while you can see it. @type {(dt: number, lit: number) => void} */ live;
+    /** What he does here: [seconds after he gets to his mark, what]. @type {[number, (f: any) => void][]} */ script;
+    /** Seconds until he does it all again. @type {number} */ again;
+    /** @type {(open: number) => void} */ iris;
+    count = 0;
+    slept = false;
     constructor(i) { this.g = new Group(); this.g.position.x = i * GAP; this.bins = new Map(); this.lights = []; this.lit = 0; this.v = 0; scene.add(this.g); }
     add(mat, ...geos) { if (!this.bins.has(mat)) this.bins.set(mat, []); this.bins.get(mat).push(...geos); return this; }
     mesh(geo, mat, x = 0, y = 0, z = 0) { const m = shade(new Mesh(geo, mat)); m.position.set(x, y, z); this.g.add(m); return m; }
@@ -164,7 +171,7 @@ export default async function backlot({ el, canvas, phone, env, picture }) {
   const lot = new Set1(0);
   const stageFace = (n) => paint(512, 512, (g, w, h) => { g.fillStyle = '#e9c790'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 16) { g.fillStyle = rgb('90,45,14', 0.1); g.fillRect(x, 0, 3, h); } words(g, 'Stage', 50, 150, 92, '#2a1c10'); words(g, n, 50, 330, 200, '#2a1c10'); g.fillStyle = '#3a2718'; g.fillRect(300, 250, 170, 262); g.fillStyle = rgb('255,200,120', 0.12); for (let y = 262; y < 512; y += 26) g.fillRect(300, y, 170, 3); age(g, w, h); });
   const roof = std({ color: '#a8622f', roughness: 0.7 });
-  [[-9, '1', -19, 13, 8.4], [7, '2', -24, 15, 10], [25, '3', -18, 13, 8], [41, '4', -25, 16, 11], [58, '5', -19, 13, 8.6], [74, '6', -25, 15, 10]].forEach(([x, n, z, w, h]) => {
+  /** @type {[number, string, number, number, number][]} */ ([[-9, '1', -19, 13, 8.4], [7, '2', -24, 15, 10], [25, '3', -18, 13, 8], [41, '4', -25, 16, 11], [58, '5', -19, 13, 8.6], [74, '6', -25, 15, 10]]).forEach(([x, n, z, w, h]) => {
     lot.add(std({ map: stageFace(n) }), put(new PlaneGeometry(w, h), x, h / 2, z + 0.02));
     // A long barrel roof on each one
     lot.add(roof, put(new CylinderGeometry(w / 2, w / 2, 8, 36, 1, false, Math.PI / 2, Math.PI).scale(1, 1, 0.42), x, h, z - 4, Math.PI / 2, 0, 0), box(w, h, 0.1, x, h / 2, z - 0.1));
@@ -268,7 +275,7 @@ export default async function backlot({ el, canvas, phone, env, picture }) {
       const spin = (1 - t) * 1.7;
       const P = Array.from({ length: N + 1 }, (_, i) => { const a = spin + (i / N) * TAU; return [Math.cos(a) * r, Math.sin(a) * r]; });
       const far = ([x, y], [nx, ny]) => { const l = Math.hypot(nx - x, ny - y) || 1; const ux = (nx - x) / l; const uy = (ny - y) / l; const b = nx * ux + ny * uy; const k = -b + Math.sqrt(Math.max(0, b * b - (nx * nx + ny * ny) + R * R)); return [nx + ux * k, ny + uy * k]; };
-      const Q = P.slice(0, N).map((p, i) => far(p, P[i + 1]));
+      const Q = P.slice(0, N).map((p, i) => far(/** @type {[number, number]} */ (p), /** @type {[number, number]} */ (P[i + 1])));
       for (let i = 0; i < N; i += 1) { const a = Q[i]; const b = Q[(i + N - 1) % N]; const a0 = Math.atan2(a[1], a[0]); let a1 = Math.atan2(b[1], b[0]); while (a1 > a0) a1 -= TAU; const pts = [P[i], P[i + 1]]; for (let k = 0; k <= ARC; k += 1) { const v = a0 + ((a1 - a0) * k) / ARC; pts.push([Math.cos(v) * R, Math.sin(v) * R]); } pts.forEach(([x, y], k) => xyz.set([x, y, (k === 0 ? 0.06 : 0.01) + i * 0.004], (i * per + k) * 3)); }
       geo.attributes.position.needsUpdate = true;
     };

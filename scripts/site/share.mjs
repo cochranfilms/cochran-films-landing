@@ -26,7 +26,7 @@ const PAGES = {
   'pricing.html': ['Prices and package builder', ['Tap it. Total it.', 'Book it.'], 'Pick what you need and watch the total as you go. No sales call.', 'point-left', [`${P}invoice-desk.webp`, `${P}event-community.webp`, `${P}cody-filming.webp`]],
   'careers.html': ['How to become a videographer', ['You love cameras.', 'Get paid for it.'], 'Eight steps, a day rate calculator and real tools to try.', 'thumbs', [`${P}cody-filming.webp`, `${P}event-community.webp`, '/assets/careers/kit-studio.webp']],
   'contact.html': ['We write back within 24 hours', ['Say hi.', 'We’re listening.'], 'Tell us about your event, video, photos or website.', 'listen', [`${P}event-interview.webp`, `${P}cody-filming.webp`]],
-  'flare.html': ['The Cochran Films character', ['Say hi', 'to Flare.'], 'Press a button to see Flare wave, walk, dance and take your picture.', 'wave', ['/assets/flare/cheer.webp', '/assets/flare/sleep.webp', '/assets/flare/point-up.webp']],
+  'flare.html': ['The Cochran Films character', ['Say hi', 'to Flare.'], 'See what he’s made of, ride through his backlot, and dress him for the premiere.', 'wave', ['/assets/flare/cheer.webp', '/assets/flare/sleep.webp', '/assets/flare/point-up.webp']],
   'resume.html': ['Resume', ['Cody Cochran', 'films it and', 'builds it.'], 'Founder of Cochran Films and Creator Collective in Atlanta.', 'point-right', [`${P}cody-portrait.webp`]],
   'checkout.html': ['Your invoice is ready', ['One step left.'], 'Look over your invoice and pay on Stripe’s secure page.', 'thumbs', [`${P}invoice-desk.webp`, `${P}cody-filming.webp`]],
   'privacy-policy.html': ['Privacy policy', ['Your info', 'is yours.'], 'How we collect, use and protect your information.', 'sleep', []],

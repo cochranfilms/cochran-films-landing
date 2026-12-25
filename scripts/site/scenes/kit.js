@@ -15,7 +15,13 @@ export const ball = (r, ...at) => put(new SphereGeometry(r, 18, 14), ...at);
 /** Many shapes, one draw. */
 export const weld = (list) => { const all = mergeGeometries(list.map((g) => (g.index ? g.toNonIndexed() : g))); list.forEach((g) => g.dispose()); return all; };
 
-/** A picture drawn by hand, used as a surface. */
+/**
+ * A picture drawn by hand, used as a surface.
+ * @param {number} w
+ * @param {number} h
+ * @param {(g: CanvasRenderingContext2D, w: number, h: number) => void} draw
+ * @param {{ color?: boolean, repeat?: number[] }} [look]
+ */
 export function paint(w, h, draw, { color = true, repeat } = {}) {
   const c = document.createElement('canvas');
   c.width = w;

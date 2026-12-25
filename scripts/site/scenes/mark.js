@@ -15,7 +15,10 @@ export class Mark {
   /** el: the section. canvas: the scene's own. The camera is moved for you. */
   constructor({ el, canvas, camera, near = 1, far = 90 }) {
     this.host = /** @type {any} */ (el.querySelector('.cx-cue'));
-    Object.assign(this, { canvas, camera, near, far });
+    this.canvas = canvas;
+    this.camera = camera;
+    this.near = near;
+    this.far = far;
     /** Where the mark is in the scene. Move it and the camera goes along, and he stays put on the page. */
     this.at = new Vector3();
     this.unit = 100;

@@ -194,7 +194,7 @@ export default async function premiere({ el, canvas, phone, env, wake }) {
   scene.add(front, behind, behind2, new HemisphereLight('#ffe6c8', '#3a0c0a', 0.35));
 
   const spot = tape('#ffb84a', 0.8);
-  spot.children.forEach((m) => { m.renderOrder = 4; m.material.transparent = true; });
+  spot.children.forEach((/** @type {any} */ m) => { m.renderOrder = 4; m.material.transparent = true; });
   spot.position.y = 0.012;
   const his = contact({ power: 0.9, long: 1.4 });
   his.position.y = 0.03;

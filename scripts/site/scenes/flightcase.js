@@ -224,7 +224,7 @@ export default async function flightcase({ el, canvas, phone, env, wake }) {
         const spin = (1 - t) * 1.7;
         const P = Array.from({ length: N + 1 }, (_, i) => { const a = spin + (i / N) * TAU; return [Math.cos(a) * r, Math.sin(a) * r]; });
         const far = ([x, y], [nx, ny]) => { const l = Math.hypot(nx - x, ny - y) || 1; const ux = (nx - x) / l; const uy = (ny - y) / l; const b = nx * ux + ny * uy; const k = -b + Math.sqrt(Math.max(0, b * b - (nx * nx + ny * ny) + R * R)); return [nx + ux * k, ny + uy * k]; };
-        const E2 = P.slice(0, N).map((p, i) => far(p, P[i + 1]));
+        const E2 = P.slice(0, N).map((p, i) => far(/** @type {[number, number]} */ (p), /** @type {[number, number]} */ (P[i + 1])));
         for (let i = 0; i < N; i += 1) {
           const from = E2[i];
           const to = E2[(i + N - 1) % N];
@@ -286,7 +286,7 @@ export default async function flightcase({ el, canvas, phone, env, wake }) {
     const tri = new Shape();
     // Rounded corners, the same as his nose
     const pts = [[-0.17, 0.25], [0.27, 0], [-0.17, -0.25]];
-    pts.forEach((p, i) => { const a = pts[(i + 2) % 3]; const b = pts[(i + 1) % 3]; const to = (v, k) => [p[0] + (v[0] - p[0]) * k, p[1] + (v[1] - p[1]) * k]; const s = to(a, 0.2); const e = to(b, 0.2); if (i === 0) tri.moveTo(...s); else tri.lineTo(...s); tri.quadraticCurveTo(p[0], p[1], ...e); });
+    pts.forEach((p, i) => { const a = pts[(i + 2) % 3]; const b = pts[(i + 1) % 3]; const to = (v, k) => /** @type {[number, number]} */ ([p[0] + (v[0] - p[0]) * k, p[1] + (v[1] - p[1]) * k]); const s = to(a, 0.2); const e = to(b, 0.2); if (i === 0) tri.moveTo(...s); else tri.lineTo(...s); tri.quadraticCurveTo(p[0], p[1], ...e); });
     const lit = new MeshStandardMaterial({ color: '#ffa200', emissive: '#ff8a00', emissiveIntensity: 0.25, roughness: 0.4 });
     const arrow = add(cap, new ExtrudeGeometry(tri, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 2 }), lit);
     arrow.position.z = 0.265;
@@ -426,7 +426,7 @@ export default async function flightcase({ el, canvas, phone, env, wake }) {
       soft.getContext('2d').drawImage(canvas, 0, 0);
     }
     soft.hidden = !on;
-    trunk.children.forEach((c) => { if (c !== f && !c.isLight) c.visible = !on; });
+    trunk.children.forEach((/** @type {any} */ c) => { if (c !== f && !c.isLight) c.visible = !on; });
     ground.visible = his.visible = spot.visible = !on;
   }
 

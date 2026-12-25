@@ -100,12 +100,12 @@
   .cx-3d .fl-case:not(.is-flat) .fl-case__stage { height: clamp(300px, 90vw, 440px); margin-top: 0; }
   .cx-3d .fl-case:not(.is-flat) .fl-case__stage .cx-cue { --s: 70%; left: 28%; bottom: 4%; }
   /* On a phone the pieces are buttons under the case, and the one you picked says its line. */
-  .is-live .fl-gear { position: relative; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-top: 104px; }
-  .is-live .fl-gear li { display: block; padding: 0; border-radius: 18px; }
-  .is-live .fl-gear button { min-height: 54px; padding: 0 12px; gap: 9px; font-size: 1.02rem; letter-spacing: -0.03em; }
-  .is-live .fl-gear button .cx-icon { width: 20px; height: 20px; }
-  .is-live .fl-gear p { position: absolute; left: 0; right: 0; top: 0; min-height: 84px; color: var(--cx-text); font-size: 1.08rem; opacity: 0; visibility: hidden; text-align: center; text-wrap: balance; transition: opacity 0.3s; }
-  .is-live .fl-gear .is-on p { opacity: 1; visibility: visible; }
+  .cx-3d .fl-case:not(.is-flat) .fl-gear { position: relative; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-top: 104px; }
+  .cx-3d .fl-case:not(.is-flat) .fl-gear li { display: block; padding: 0; border-radius: 18px; }
+  .cx-3d .fl-case:not(.is-flat) .fl-gear button { min-height: 54px; padding: 0 12px; gap: 9px; font-size: 1.02rem; letter-spacing: -0.03em; }
+  .cx-3d .fl-case:not(.is-flat) .fl-gear button .cx-icon { width: 20px; height: 20px; }
+  .cx-3d .fl-case:not(.is-flat) .fl-gear p { position: absolute; left: 0; right: 0; top: 0; min-height: 84px; color: var(--cx-text); font-size: 1.08rem; opacity: 0; visibility: hidden; text-align: center; text-wrap: balance; transition: opacity 0.3s; }
+  .cx-3d .fl-case:not(.is-flat) .fl-gear .is-on p { opacity: 1; visibility: visible; }
 }
 
 /* ——— The backlot ——— */
