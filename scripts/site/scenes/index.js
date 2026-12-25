@@ -7,12 +7,14 @@ import { ACESFilmicToneMapping, BoxGeometry, Color, Mesh, MeshBasicMaterial, PCF
 import lens from './lens.js';
 import ribbon from './ribbon.js';
 import prints from './prints.js';
+import room from './room.js';
 
 /* To take a scene out: delete its line here, its import, and the data-scene on its page. */
 const MAKERS = {
   lens,
   ribbon,
   prints,
+  room,
 };
 const mounts = new Set();
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
