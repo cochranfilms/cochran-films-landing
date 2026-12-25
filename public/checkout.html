@@ -1,489 +1,123 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  
-  <!-- Primary Meta Tags -->
-  <title>Booking Confirmed | Cochran Films</title>
-  <meta name="title" content="Booking Confirmed | Cochran Films" />
-  <meta name="description" content="Complete your Cochran Films service package booking with secure Stripe payment. Atlanta, Georgia creative agency for video production, photography, and web development." />
-  <meta name="robots" content="noindex, nofollow" />
-  <meta name="googlebot" content="noindex, nofollow" />
-  <meta name="bingbot" content="noindex, nofollow" />
-  <meta name="keywords" content="Cochran Films, Atlanta video production, Atlanta creative agency, Atlanta videographer, Atlanta photographer, web development Atlanta, real estate photography Atlanta, civic event production, white-label creative services, brand storytelling Atlanta, full-stack creative agency, film production Georgia, B2B media agency Atlanta, podcast production Atlanta, commercial video Atlanta" />
-  <meta name="classification" content="Creative Agency, Video Production, Web Development, Photography, Brand Storytelling, Media Production" />
-  <meta name="subject" content="Secure Cochran Films checkout for Atlanta, Georgia video production and creative services booking" />
-  <meta name="creator" content="Cody Cochran" />
-  <meta name="publisher" content="Cochran Films LLC" />
-  <meta name="geo.region" content="US-GA" />
-  <meta name="geo.placename" content="Douglasville, Georgia" />
-  <meta name="author" content="Cody Cochran, CEO & Founder" />
-  <meta name="theme-color" content="#ffffff" />
-  <link rel="canonical" href="https://www.cochranfilms.com/checkout" />
-  <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
-  <link rel="image_src" href="https://www.cochranfilms.com/assets/og/checkout-og.jpg" />
-  <meta property="og:type" content="website" />
-  <meta property="og:locale" content="en_US" />
-  <meta property="og:site_name" content="Cochran Films" />
-  <meta property="og:title" content="Cochran Films Checkout" />
-  <meta property="og:description" content="Complete your Cochran Films service package payment securely via Stripe." />
-  <meta property="og:url" content="https://www.cochranfilms.com/checkout" />
-  <meta property="og:image" content="https://www.cochranfilms.com/assets/og/checkout-og.jpg" />
-  <meta property="og:image:secure_url" content="https://www.cochranfilms.com/assets/og/checkout-og.jpg" />
-  <meta property="og:image:type" content="image/jpeg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Cochran Films secure booking checkout — thank you for booking." />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:site" content="@cochranfilmsllc" />
-  <meta name="twitter:creator" content="@cochranfilmsllc" />
-  <meta name="twitter:title" content="Cochran Films Checkout" />
-  <meta name="twitter:description" content="Complete your Cochran Films service package payment securely via Stripe." />
-  <meta name="twitter:image" content="https://www.cochranfilms.com/assets/og/checkout-og.jpg" />
-  <meta name="twitter:image:alt" content="Cochran Films secure booking checkout — thank you for booking." />
-  <link rel="icon" type="image/png" href="C_Logo.png" />
-  <link rel="apple-touch-icon" href="C_Logo.png" />
-  <link rel="preload" as="image" href="/assets/heroes/checkout-hero.webp" type="image/webp" fetchpriority="high">
-  <link rel="preload" as="image" href="/reference/logo.png" type="image/png">
-  <link rel="preload" as="image" href="assets/scrolling-banner/iHeartRadio.webp" type="image/webp">
-  <link rel="preload" as="image" href="assets/scrolling-banner/Braves.webp" type="image/webp">
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebSite",
-        "@id": "https://www.cochranfilms.com/#website",
-        "url": "https://www.cochranfilms.com/",
-        "name": "Cochran Films",
-        "description": "Atlanta full-stack creative agency for video production, photography, web development, and white-label media services.",
-        "inLanguage": "en-US",
-        "publisher": { "@id": "https://www.cochranfilms.com/#organization" }
-      },
-      {
-        "@type": ["Organization", "LocalBusiness", "ProfessionalService"],
-        "@id": "https://www.cochranfilms.com/#organization",
-        "name": "Cochran Films",
-        "legalName": "Cochran Films LLC",
-        "url": "https://www.cochranfilms.com/",
-        "logo": "https://www.cochranfilms.com/CF_Logo_White2025.png",
-        "image": "https://www.cochranfilms.com/assets/og/checkout-og.jpg",
-        "email": "info@cochranfilms.com",
-        "telephone": "+1-470-420-2169",
-        "founder": {
-          "@type": "Person",
-          "@id": "https://www.cochranfilms.com/resume#cody-cochran",
-          "name": "Cody Cochran",
-          "jobTitle": "Founder & CEO",
-          "url": "https://www.cochranfilms.com/resume"
-        },
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Douglasville",
-          "addressRegion": "GA",
-          "postalCode": "30134",
-          "addressCountry": "US"
-        },
-        "hasMap": "https://maps.app.goo.gl/hdZVSuKzztsKMKo28",
-        "areaServed": [
-          { "@type": "City", "name": "Douglasville" },
-          { "@type": "City", "name": "Atlanta" },
-          { "@type": "AdministrativeArea", "name": "Metro Atlanta" },
-          { "@type": "State", "name": "Georgia" },
-          { "@type": "Country", "name": "United States" }
-        ],
-        "description": "Cochran Films is an Atlanta-based full-stack creative agency delivering video production, photography, web development, real estate media, civic event coverage, and white-label services for businesses, founders, and creative teams.",
-        "knowsAbout": [
-          "Video production",
-          "Commercial videography",
-          "Photography",
-          "Real estate media",
-          "Web development",
-          "Brand storytelling",
-          "Civic event production",
-          "White-label creative services",
-          "Podcast production",
-          "Live event coverage"
-        ],
-        "hasOfferCatalog": {
-          "@type": "OfferCatalog",
-          "name": "Cochran Films Services",
-          "itemListElement": [
-            {
-              "@type": "Offer",
-              "itemOffered": {
-                "@type": "Service",
-                "name": "Video Production & Videography",
-                "description": "Commercial, corporate, event, podcast, and campaign video production with cinematic delivery.",
-                "areaServed": "Atlanta, Georgia"
-              }
-            },
-            {
-              "@type": "Offer",
-              "itemOffered": {
-                "@type": "Service",
-                "name": "Photography & Real Estate Media",
-                "description": "Professional photography, listing media, interior and exterior coverage, and blueprint deliverables.",
-                "areaServed": "Atlanta, Georgia"
-              }
-            },
-            {
-              "@type": "Offer",
-              "itemOffered": {
-                "@type": "Service",
-                "name": "Web Development & Digital Platforms",
-                "description": "Modern websites, brand experiences, and production-ready digital systems.",
-                "areaServed": "Atlanta, Georgia"
-              }
-            },
-            {
-              "@type": "Offer",
-              "itemOffered": {
-                "@type": "Service",
-                "name": "White-Label Creative Services",
-                "description": "Agency-ready production and development services deployable under partner brands.",
-                "areaServed": "United States"
-              }
-            }
-          ]
-        },
-                "sameAs": [
-          "https://www.linkedin.com/in/clcochran",
-          "https://www.instagram.com/cochran.films",
-          "https://www.youtube.com/@cochranfilmsllc",
-          "https://github.com/cochranfilms",
-          "https://www.cochranfilms.com/resume",
-          "https://maps.app.goo.gl/hdZVSuKzztsKMKo28"
-        ]
-      },
-      {
-        "@type": "WebPage",
-        "@id": "https://www.cochranfilms.com/#webpage",
-        "url": "https://www.cochranfilms.com/",
-        "name": "Cochran Films 2026 | Atlanta Video Production & Full-Stack Creative Agency",
-        "description": "Book Cochran Films for Atlanta video production, photography, web development, real estate media, and white-label creative services.",
-        "inLanguage": "en-US",
-        "dateModified": "2026-06-03",
-        "isPartOf": { "@id": "https://www.cochranfilms.com/#website" },
-        "about": { "@id": "https://www.cochranfilms.com/#organization" },
-        "primaryImageOfPage": {
-          "@type": "ImageObject",
-          "url": "https://www.cochranfilms.com/assets/og/checkout-og.jpg",
-          "width": 1200,
-          "height": 630
-        }
-      }
-    ]
-  }
-  </script>
-  
-  <!-- Fonts + Icons (CDN) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
-  
-  <!-- EmailJS -->
-  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script>
-    (function(){
-      // Secure EmailJS initialization with error handling
-      try {
-        if (typeof emailjs !== 'undefined') {
-          emailjs.init('p4pF3OWvh-DXtae4c');
-          console.log('✅ EmailJS initialized securely');
-        } else {
-          console.warn('⚠️ EmailJS not loaded - forms will fallback to manual submission');
-        }
-      } catch (error) {
-        console.error('❌ EmailJS initialization failed:', error);
-      }
-    })();
-  </script>
-  
-  <script>
-  (function () {
-    var paths = [
-      "assets/resume-portfolio/portfolio-highlight-2.webp",
-      "assets/kuts-by-lee/barber-bg3.webp",
-      "assets/creator-collective/Landing-Banner.webp",
-      "assets/course-creator-academy/hero-banner.webp",
-      "assets/real-estate/interior-01.webp",
-      "assets/real-estate/exterior-01.webp"
-    ];
-    function warm() {
-      paths.forEach(function (p) { var i = new Image(); i.decoding = "async"; i.src = p; });
-      document.querySelectorAll("picture source[type='image/webp']").forEach(function (s) {
-        var i = new Image(); i.decoding = "async"; i.src = s.getAttribute("srcset");
-      });
-    }
-    warm();
-    document.addEventListener("DOMContentLoaded", warm);
-  })();
-  </script>
-
-  <link rel="stylesheet" href="/css/site.css?v=20261219sc" />
-  <link rel="stylesheet" href="/css/studio-grade.css?v=20261214a" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pay Your Invoice | Cochran Films</title>
+  <meta name="description" content="Finish booking your Cochran Films package. Look over your invoice and pay on Stripe’s secure page. Video, photos and websites in Atlanta.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="author" content="Cody Cochran">
+  <meta name="theme-color" content="#0b0a08">
+  <link rel="canonical" href="https://www.cochranfilms.com/checkout">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="Cochran Films">
+  <meta property="og:title" content="Pay Your Invoice | Cochran Films">
+  <meta property="og:description" content="Finish booking your Cochran Films package. Look over your invoice and pay on Stripe’s secure page. Video, photos and websites in Atlanta.">
+  <meta property="og:url" content="https://www.cochranfilms.com/checkout">
+  <meta property="og:image" content="https://www.cochranfilms.com/assets/og/checkout-og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Cochran Films">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@cochranfilmsllc">
+  <meta name="twitter:title" content="Pay Your Invoice | Cochran Films">
+  <meta name="twitter:description" content="Finish booking your Cochran Films package. Look over your invoice and pay on Stripe’s secure page. Video, photos and websites in Atlanta.">
+  <meta name="twitter:image" content="https://www.cochranfilms.com/assets/og/checkout-og.jpg">
+  <link rel="icon" type="image/png" href="/C_Logo.png">
+  <link rel="apple-touch-icon" href="/C_Logo.png">
+  <!-- cf:head -->
+  <link rel="preload" href="/assets/fonts/poppins-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/cf-chrome.css?v=8d05f570">
+  <link rel="stylesheet" href="/css/cf.css?v=65dd5cba">
+  <script type="module" src="/js/cf.js?v=95560cd4"></script>
+<!-- /cf:head -->
 </head>
-<body class="page-checkout">
-  <!-- AI Neural Network Background -->
-  <div class="ai-background">
-    <canvas id="neuralCanvas"></canvas>
+<body>
+<!-- cf:header -->
+<a class="cx-skip" href="#main">Skip to the page</a>
+<header class="cx-head">
+  <div class="cx-head__in">
+    <a class="cx-head__logo" href="/"><img src="/assets/brand/logo-white.webp" alt="Cochran Films, home" width="520" height="224"></a>
+    <nav class="cx-nav" aria-label="Main">
+      <a href="/services">Services</a>
+      <a href="/portfolio">Portfolio</a>
+      <a href="/systems">Systems</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/blog/">Blog</a>
+      <a href="/contact">Contact</a>
+      <details><summary>More <svg class="cx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="cx-nav__more"><a href="/careers">Careers</a><a href="/resume">Resume</a><a href="https://collaborate.cochranfilms.com/">Creator Portal</a></div></details>
+    </nav>
+    <a class="cx-btn cx-btn--sm cx-head__book" href="/pricing#serviceBuilder">Book now</a>
+    <button class="cx-head__toggle" type="button" aria-expanded="false" aria-controls="cx-menu"><i></i><span class="cx-hide">Open the menu</span></button>
   </div>
-
-  <!-- Navigation -->
-  <nav class="nav-wrapper" role="navigation" aria-label="Main navigation">
-    <div class="nav-container">
-      <a href="/" class="nav-logo" aria-label="Cochran Films home">
-        <img loading="eager" src="/CF_Logo_White2025.png" alt="Cochran Films" width="220" height="52" decoding="async">
-      </a>
-      
-      <ul class="nav-menu" id="site-nav-menu">
-        <li class="nav-item">
-          <a href="/" class="nav-link">Home</a>
-        </li>
-                <li class="nav-item">
-          <a href="/systems" class="nav-link">Systems</a>
-        </li>
-<li class="nav-item">
-          <a href="/services" class="nav-link">Services</a>
-        </li>
-        <li class="nav-item">
-          <a href="/portfolio" class="nav-link">Portfolio</a>
-        </li>
-        <li class="nav-item">
-          <a href="/blog/" class="nav-link">Blog</a>
-        </li>
-        <li class="nav-item">
-          <a href="/resume" class="nav-link">Resume</a>
-        </li>
-        <li class="nav-item">
-          <a href="/contact" class="nav-link">Contact</a>
-        </li>
-        <li class="nav-item">
-          <a href="/pricing" class="nav-link nav-cta active">Book Services</a>
-        </li>
-      </ul>
-
-      <button class="mobile-menu-toggle" type="button" aria-label="Toggle mobile menu" aria-expanded="false" aria-controls="site-nav-menu">
-        <i class="fas fa-bars" aria-hidden="true"></i>
-      </button>
-    </div>
+</header>
+<div class="cx-menu" id="cx-menu">
+  <nav aria-label="Menu">
+    <ul class="cx-menu__big">
+      <li style="--i:0"><a href="/">Home<svg class="cx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></li>
+      <li style="--i:1"><a href="/services">Services<svg class="cx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></li>
+      <li style="--i:2"><a href="/portfolio">Portfolio<svg class="cx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></li>
+      <li style="--i:3"><a href="/systems">Systems<svg class="cx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></li>
+      <li style="--i:4"><a href="/pricing">Pricing<svg class="cx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></li>
+      <li style="--i:5"><a href="/blog/">Blog<svg class="cx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></li>
+      <li style="--i:6"><a href="/contact">Contact<svg class="cx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></li>
+    </ul>
+    <ul class="cx-menu__small"><li><a href="/careers">Careers</a></li><li><a href="/resume">Resume</a></li><li><a href="https://collaborate.cochranfilms.com/">Creator Portal</a></li><li><a href="tel:+14704202169">(470) 420-2169</a></li></ul>
   </nav>
-
-  <section class="page-opening-hero" aria-label="Continue with Cochran Films">
-    <div class="hero-banner hero-banner--page" aria-label="Continue with Cochran Films">
-      <div class="hero-banner-media">
-        <picture><source srcset="/assets/heroes/checkout-hero.webp" type="image/webp"><img src="/assets/heroes/checkout-hero.jpg" alt="Secure retail checkout representing Cochran Films booking payment" loading="eager" decoding="async" width="2400" height="1400"></picture>
+  <div class="cx-menu__end"><div><p>Know what you need?</p><a class="cx-btn cx-btn--sm cx-btn--ink" href="/pricing#serviceBuilder">Build a package</a></div><div class="cx-cue" data-cue="pointL" data-cue-shadow="0" data-cue-touch="off"><img src="/assets/cue/point-left.webp" alt="Cue, the Cochran Films camera, pointing at the button" width="820" height="820" loading="lazy" decoding="async"></div></div>
+</div>
+<!-- /cf:header -->
+<main class="cx-page" id="main">
+<section class="cx-hero cx-hero--page cx-pay" aria-labelledby="checkout-title">
+  <div class="cx-shell">
+    <div class="cx-pay__in" id="checkoutContent" aria-live="polite">
+      <div class="cx-pay__say" data-cue-scene>
+        <h1 id="checkout-title"><span data-pay-title>Your invoice is ready.</span><em>One step left.</em></h1>
+        <p class="cx-hero__lead" data-pay-lead>We emailed you a copy too. Pay now, or use the link in your email before it’s due.</p>
+        <div class="cx-cue" data-cue="cheer" data-cue-enter="drop" data-cue-delay="0.4"><img src="/assets/cue/cheer.webp" alt="Cue cheering with both arms up" width="760" height="820" fetchpriority="high" decoding="async"></div>
       </div>
-      <div class="hero-banner-overlay" aria-hidden="true"></div>
-      <div class="hero-banner-content">
-        <div class="hero-banner-kicker">Atlanta · Secure Booking Checkout</div>
-        <h1 class="hero-title">Thank you for booking</h1>
-        <p class="hero-subtitle">Your custom package invoice is ready. Complete your secure Stripe payment below to lock in your project with Cochran Films.</p>
-        <div class="hero-banner-actions">
-          <a href="#checkoutPayBtn" class="hero-cta"><i class="fas fa-lock" aria-hidden="true"></i> Complete Payment</a>
-          <a href="/contact" class="hero-banner-btn-secondary"><i class="fa-solid fa-message" aria-hidden="true"></i> Questions? Contact Us</a>
-        </div>
-      </div>
-    </div>
-      <section class="marquee marquee-logos" aria-label="Brands and partners Cochran Films has worked with">
-        <div class="tracks" aria-hidden="true">
-          <span class="logo-pill"><picture><source srcset="assets/scrolling-banner/Andre-Dickens.webp" type="image/webp"><img src="assets/scrolling-banner/Andre-Dickens.png" alt="Andre Dickens for Atlanta" loading="lazy" decoding="async"></picture></span>
-          <span class="logo-pill"><picture><source srcset="assets/scrolling-banner/iHeartRadio.webp" type="image/webp"><img src="assets/scrolling-banner/iHeartRadio.png" alt="iHeartRadio" loading="lazy" decoding="async"></picture></span>
-          <span class="logo-pill"><picture><source srcset="assets/scrolling-banner/Braves.webp" type="image/webp"><img src="assets/scrolling-banner/Braves.png" alt="Atlanta Braves" loading="lazy" decoding="async"></picture></span>
-          <span class="logo-pill"><picture><source srcset="assets/scrolling-banner/Georgia-Power.webp" type="image/webp"><img src="assets/scrolling-banner/Georgia-Power.png" alt="Georgia Power" loading="lazy" decoding="async"></picture></span>
-          <span class="logo-pill"><picture><source srcset="assets/scrolling-banner/Douglasville.webp" type="image/webp"><img src="assets/scrolling-banner/Douglasville.png" alt="Douglasville, Georgia" loading="lazy" decoding="async"></picture></span>
-          <span class="logo-pill"><picture><source srcset="assets/scrolling-banner/DCPR.webp" type="image/webp"><img src="assets/scrolling-banner/DCPR.png" alt="Douglas County Parks and Recreation" loading="lazy" decoding="async"></picture></span>
-          <span class="logo-pill"><picture><source srcset="assets/scrolling-banner/stagewing.webp" type="image/webp"><img src="assets/scrolling-banner/stagewing.png" alt="Stage Wing" loading="lazy" decoding="async"></picture></span>
-          <span class="logo-pill"><picture><source srcset="assets/scrolling-banner/bizzi-byte-logo.webp" type="image/webp"><img src="assets/scrolling-banner/bizzi-byte-logo.png" alt="Bizzi Byte" loading="lazy" decoding="async"></picture></span>
-          <span class="logo-pill"><picture><source srcset="assets/scrolling-banner/DJs-Logo.webp" type="image/webp"><img src="assets/scrolling-banner/DJs-Logo.png" alt="DJs Need Luv 2" loading="lazy" decoding="async"></picture></span>
-          <span class="logo-pill"><picture><source srcset="assets/scrolling-banner/Andre-Dickens.webp" type="image/webp"><img src="assets/scrolling-banner/Andre-Dickens.png" alt="" loading="lazy" decoding="async"></picture></span>
-          <span class="logo-pill"><picture><source srcset="assets/scrolling-banner/iHeartRadio.webp" type="image/webp"><img src="assets/scrolling-banner/iHeartRadio.png" alt="" loading="lazy" decoding="async"></picture></span>
-          <span class="logo-pill"><picture><source srcset="assets/scrolling-banner/Braves.webp" type="image/webp"><img src="assets/scrolling-banner/Braves.png" alt="" loading="lazy" decoding="async"></picture></span>
-          <span class="logo-pill"><picture><source srcset="assets/scrolling-banner/Georgia-Power.webp" type="image/webp"><img src="assets/scrolling-banner/Georgia-Power.png" alt="" loading="lazy" decoding="async"></picture></span>
-          <span class="logo-pill"><picture><source srcset="assets/scrolling-banner/Douglasville.webp" type="image/webp"><img src="assets/scrolling-banner/Douglasville.png" alt="" loading="lazy" decoding="async"></picture></span>
-          <span class="logo-pill"><picture><source srcset="assets/scrolling-banner/DCPR.webp" type="image/webp"><img src="assets/scrolling-banner/DCPR.png" alt="" loading="lazy" decoding="async"></picture></span>
-          <span class="logo-pill"><picture><source srcset="assets/scrolling-banner/stagewing.webp" type="image/webp"><img src="assets/scrolling-banner/stagewing.png" alt="" loading="lazy" decoding="async"></picture></span>
-          <span class="logo-pill"><picture><source srcset="assets/scrolling-banner/bizzi-byte-logo.webp" type="image/webp"><img src="assets/scrolling-banner/bizzi-byte-logo.png" alt="" loading="lazy" decoding="async"></picture></span>
-          <span class="logo-pill"><picture><source srcset="assets/scrolling-banner/DJs-Logo.webp" type="image/webp"><img src="assets/scrolling-banner/DJs-Logo.png" alt="" loading="lazy" decoding="async"></picture></span>
-        </div>
-      </section>
-  </section>
-  <main class="checkout-page" id="checkout">
-    <div class="checkout-shell">
-      <div id="checkoutContent" class="checkout-card" aria-live="polite">
-        <div class="checkout-success-badge" aria-hidden="true">
-          <div class="checkout-success-icon"><i class="fas fa-check"></i></div>
-        </div>
-
-        <ol class="checkout-progress" aria-label="Booking progress">
-          <li class="checkout-progress-step is-complete">
-            <span class="checkout-progress-dot" aria-hidden="true"><i class="fas fa-check"></i></span>
-            <span class="checkout-progress-label">Package built</span>
-          </li>
-          <li class="checkout-progress-step is-complete">
-            <span class="checkout-progress-dot" aria-hidden="true"><i class="fas fa-check"></i></span>
-            <span class="checkout-progress-label">Invoice created</span>
-          </li>
-          <li class="checkout-progress-step is-current" aria-current="step">
-            <span class="checkout-progress-dot" aria-hidden="true">3</span>
-            <span class="checkout-progress-label">Complete payment</span>
-          </li>
-        </ol>
-
-        <header class="checkout-header">
-          <p class="checkout-kicker">Booking confirmed</p>
-          <h1 class="checkout-title">Your invoice has been created</h1>
-          <p class="checkout-lede">Your package summary and Stripe invoice link were also sent to your email. Pay instantly below or use the invoice link anytime.</p>
-          <p class="checkout-customer" id="checkoutCustomer" hidden></p>
-        </header>
-
-        <section class="checkout-package" aria-labelledby="checkout-package-heading">
-          <h2 id="checkout-package-heading" class="checkout-section-label"><i class="fas fa-box-open" aria-hidden="true"></i> Your package</h2>
-          <div id="checkoutSummary" class="checkout-summary" hidden></div>
-        </section>
-
-        <section class="checkout-details" aria-label="Invoice details">
-          <div id="checkoutMeta" class="checkout-meta"></div>
-        </section>
-
-        <section class="checkout-payment-panel" aria-labelledby="checkout-payment-heading">
-          <div class="checkout-payment-panel-head">
-            <span class="checkout-payment-step">Final step</span>
-            <h2 id="checkout-payment-heading">Complete your payment</h2>
-            <p class="checkout-payment-note">Secure checkout powered by Stripe. Pay now to officially book your project, or use the invoice link from your inbox before the due date.</p>
-          </div>
-          <div class="checkout-actions">
-            <a id="checkoutPayBtn" class="btn-primary checkout-pay-btn" href="#" rel="noopener noreferrer">
-              <i class="fas fa-lock" aria-hidden="true"></i> Pay Now Securely
-            </a>
-            <a id="checkoutInvoiceLink" class="btn-secondary" href="#" target="_blank" rel="noopener noreferrer">
-              <i class="fas fa-file-invoice-dollar" aria-hidden="true"></i> Open Stripe Invoice
-            </a>
-            <a href="/pricing" class="btn-secondary checkout-back-link">
-              <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Package Builder
-            </a>
-          </div>
-          <ul class="checkout-trust" aria-label="Payment security">
-            <li><i class="fas fa-shield-halved" aria-hidden="true"></i> 256-bit SSL encryption</li>
-            <li><i class="fab fa-stripe" aria-hidden="true"></i> Powered by Stripe</li>
-            <li><i class="fas fa-envelope-circle-check" aria-hidden="true"></i> Receipt emailed instantly</li>
-          </ul>
-        </section>
-
-        <section class="checkout-next-steps" aria-labelledby="checkout-next-heading">
-          <h2 id="checkout-next-heading" class="checkout-section-label"><i class="fas fa-route" aria-hidden="true"></i> What happens next</h2>
-          <ol class="checkout-next-list" id="checkoutNextList">
-            <li><strong>Pay via Stripe</strong>. Your booking is confirmed once payment is received.</li>
-            <li><strong>We reach out within 24 hours</strong>. Our Atlanta team will connect to schedule kickoff and next steps.</li>
-            <li><strong>Production begins</strong>. We handle your scoped services as one full-stack creative partner.</li>
-          </ol>
-        </section>
-      </div>
-
-      <div id="checkoutEmpty" class="checkout-card checkout-empty" hidden>
-        <div class="checkout-success-badge checkout-success-badge--muted" aria-hidden="true">
-          <div class="checkout-success-icon"><i class="fas fa-file-invoice"></i></div>
-        </div>
-        <h1 class="checkout-title">No checkout session found</h1>
-        <p class="checkout-lede">Start by building a service package or open the payment link from your email.</p>
-        <div class="checkout-actions">
-          <a href="/pricing" class="btn-primary"><i class="fas fa-rocket" aria-hidden="true"></i> Go to Package Builder</a>
-          <a href="/contact" class="btn-secondary"><i class="fa-solid fa-message" aria-hidden="true"></i> Contact us</a>
-        </div>
+      <div class="cx-form cx-pay__card">
+        <h2>Your package</h2>
+        <div id="checkoutSummary" class="cx-pay__lines" hidden></div>
+        <a class="cx-btn" id="checkoutPayBtn" href="#" rel="noopener noreferrer"><svg class="cx-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Pay now</a>
+        <a class="cx-btn cx-btn--ghost" id="checkoutInvoiceLink" href="#" target="_blank" rel="noopener noreferrer"><svg class="cx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg> See the invoice</a>
+        <p class="cx-pay__safe">You pay on Stripe’s secure page. We don’t keep your card number.</p>
+        <dl id="checkoutMeta" class="cx-pay__meta"></dl>
       </div>
     </div>
-  </main>
-  <!-- Footer -->
-  <footer class="footer" role="contentinfo">
-    <div class="footer-shell">
-      <div class="footer-grid">
-        <div class="footer-brand-col">
-          <div class="footer-logo">
-            <a href="/" aria-label="Cochran Films home">
-              <img src="/reference/logo.png" alt="Cochran Films, cinematic production and full-stack creative agency" width="300" height="68" loading="eager" decoding="async">
-            </a>
-          </div>
-          <p class="footer-tagline">Atlanta's full-stack creative agency for cinematic production, modern engineering, and creator-ready systems built as one stack.</p>
-          <div class="footer-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Cochran Films · (470) 420-2169 · Douglasville, GA 30134 · Serving Atlanta</div>
-          <div class="footer-social-row">
-            <a href="https://www.instagram.com/cochran.films" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Cochran Films on Instagram">
-              <i class="fab fa-instagram" aria-hidden="true"></i> Instagram
-            </a>
-            <a href="https://www.youtube.com/@cochranfilmsllc" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Cochran Films on YouTube">
-              <i class="fab fa-youtube" aria-hidden="true"></i> YouTube
-            </a>
-            <a href="https://github.com/cochranfilms" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Cochran Films on GitHub">
-              <i class="fab fa-github" aria-hidden="true"></i> GitHub
-            </a>
-          </div>
-        </div>
-
-        <div>
-          <h3 class="footer-col-title">Explore</h3>
-          <ul class="footer-links">
-            <li><a href="/">Home</a></li>
-            <li><a href="/systems">Systems</a></li>
-            <li><a href="/services">Services</a></li>
-            <li><a href="/pricing">Pricing</a></li>
-            <li><a href="/careers">Careers</a></li>
-            <li><a href="/blog/">Blog</a></li>
-            <li><a href="/portfolio">Portfolio</a></li>
-            <li><a href="/resume">Resume</a></li>
-            <li><a href="/contact">Contact</a></li>
-            <li><a href="/event-photo-printing-atlanta">Event Photo Printing</a></li>
-            <li><a href="/videographer-douglasville">Douglasville</a></li>
-            <li><a href="/podcast-production-atlanta">Podcast Production</a></li>
-            <li><a href="/real-estate-media">Real Estate Media</a></li>
-            <li><a href="/event-videography-atlanta">Event Videography</a></li>
-            <li><a href="/videographer-atlanta">Atlanta Videographer</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <h3 class="footer-col-title">Services</h3>
-          <ul class="footer-links">
-            <li><a href="/services">Video Production</a></li>
-            <li><a href="/services">Photography</a></li>
-            <li><a href="/portfolio#portfolio-realestate">Real Estate Media</a></li>
-            <li><a href="/services">Web Development</a></li>
-            <li><a href="/systems">Systems</a></li>
-            <li><a href="/portfolio#portfolio-web">Platforms &amp; SaaS</a></li>
-            <li><a href="https://coursecreatoracademy.org/" target="_blank" rel="noopener noreferrer">Course Creator Academy</a></li>
-            <li><a href="/pricing">Build a Package</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <h3 class="footer-col-title">Contact</h3>
-          <ul class="footer-contact-list">
-            <li><i class="fa-solid fa-envelope" aria-hidden="true"></i><a href="mailto:info@cochranfilms.com">info@cochranfilms.com</a></li>
-            <li><i class="fa-solid fa-phone" aria-hidden="true"></i><a href="tel:+14704202169">(470) 420-2169</a></li>
-            <li><i class="fa-solid fa-globe" aria-hidden="true"></i><a href="https://cochranfilms.studio" target="_blank" rel="noopener noreferrer">cochranfilms.studio</a></li>
-            <li><i class="fa-solid fa-file-lines" aria-hidden="true"></i><a href="/resume">Cody Cochran Resume</a></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="footer-bottom">
-        <p class="footer-copyright">© 2026 Cochran Films LLC. All rights reserved.</p>
-        <div class="footer-legal">
-          <a href="/">Home</a>
-          <a href="/privacy-policy">Privacy Policy</a>
-          <a href="/terms">Terms</a>
-          <a href="https://collaborate.cochranfilms.com/">Creator Portal</a>
-          <a href="/resume">Resume</a>
-        </div>
-      </div>
+    <div class="cx-pay__none" id="checkoutEmpty" hidden data-cue-scene>
+      <div class="cx-cue" data-cue="think"><img src="/assets/cue/think.webp" alt="Cue looking for your package" width="760" height="820" loading="lazy" decoding="async"></div>
+      <h1><span>Nothing here yet.</span><em>Let’s build it.</em></h1>
+      <p class="cx-hero__lead">Pick what you need and your invoice shows up right here. Already have one? The link is in your email.</p>
+      <div class="cx-go cx-go--mid"><a class="cx-btn" href="/pricing#serviceBuilder">Build a package <svg class="cx-icon cx-icon--go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a><a class="cx-btn cx-btn--line" href="/contact"><svg class="cx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg> Ask us</a></div>
     </div>
-  </footer>
-  <script src="/js/turnstile.js?v=20261219ts" defer></script>
-  <script src="/js/site-core.js?v=20261219sc" defer></script>
-  <script src="/js/admin-shortcut.js?v=20260925a" defer></script>
-  <script src="/js/spb-cta.js?v=20261214sg" defer></script>
-  <script src="/js/checkout.js" defer></script>
+  </div>
+</section>
+<section class="cx-sec cx-white" id="checkoutNext" aria-labelledby="next-title">
+  <div class="cx-shell"><div class="cx-top"><h2 class="cx-title" id="next-title">Then what?</h2></div>
+    <ul class="cx-cards"><li class="cx-card"><span class="cx-card__mark"><svg class="cx-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><h3 data-pay-first>You pay</h3><p data-pay-first-line>That locks in your date.</p></li><li class="cx-card"><span class="cx-card__mark"><svg class="cx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg></span><h3>We reach out</h3><p>Within 24 hours, to plan the day with you.</p></li><li class="cx-card"><span class="cx-card__mark"><svg class="cx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12.296 3.464 3.02 3.956"/><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m6.18 5.276 3.1 3.899"/></svg></span><h3>We get to work</h3><p>And you get something you’ll want to show everybody.</p></li></ul></div>
+</section>
+</main>
+<!-- cf:footer -->
+<footer class="cx-foot">
+  <div class="cx-shell">
+    <div class="cx-foot__grid">
+      <div class="cx-foot__brand">
+        <div><a class="cx-foot__logo" href="/"><img src="/assets/brand/logo-white.webp" alt="Cochran Films, home" width="520" height="224" loading="lazy" decoding="async"></a>
+        <p>Video, photos, websites and systems. Based in Douglasville, Georgia. Serving Atlanta.</p></div>
+        <div class="cx-foot__talk"><a href="tel:+14704202169"><svg class="cx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg>(470) 420-2169</a><a href="mailto:info@cochranfilms.com"><svg class="cx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>info@cochranfilms.com</a>
+        <div class="cx-foot__social"><a href="https://www.instagram.com/cochran.films"><svg class="cx-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg><span class="cx-hide">Instagram</span></a><a href="https://www.youtube.com/@cochranfilmsllc"><svg class="cx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg><span class="cx-hide">YouTube</span></a><a href="https://github.com/cochranfilms"><svg class="cx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span class="cx-hide">GitHub</span></a></div></div>
+      </div>
+      <div><h2>Make something</h2><ul><li><a href="/event-videography-atlanta">Event video</a></li><li><a href="/podcast-production-atlanta">Podcasts</a></li><li><a href="/event-photo-printing-atlanta">Print booth</a></li><li><a href="/real-estate-media">Real estate</a></li><li><a href="/videographer-atlanta">Atlanta videographer</a></li><li><a href="/videographer-douglasville">Douglasville videographer</a></li><li><a href="/pricing">Build a package</a></li></ul></div>
+      <div><h2>Studio</h2><ul><li><a href="/services">Services</a></li><li><a href="/portfolio">Portfolio</a></li><li><a href="/systems">Systems</a></li><li><a href="/systems#partnership">60/40 partnership</a></li><li><a href="/blog/">Blog</a></li><li><a href="/careers">Careers</a></li><li><a href="/resume">Cody’s resume</a></li></ul></div>
+      <div><h2>Our family</h2><ul><li><a href="https://www.creatorcollective.media/">Creator Collective</a></li><li><a href="https://coursecreatoracademy.org/">Course Creator Academy</a></li><li><a href="https://collaborate.cochranfilms.com/">Creator Portal</a></li><li><a href="https://cochranfilms.studio">cochranfilms.studio</a></li><li><a href="https://maps.app.goo.gl/hdZVSuKzztsKMKo28">Google reviews</a></li></ul></div>
+    </div>
+    <div class="cx-foot__end"><p>© 2026 Cochran Films LLC. Douglasville, GA 30134.</p><ul><li><a href="/privacy-policy">Privacy</a></li><li><a href="/terms">Terms</a></li></ul></div>
+  </div>
+</footer>
+<!-- /cf:footer -->
+<script src="/js/admin-shortcut.js?v=20260925a" defer></script>
+<script src="/js/checkout.js?v=20261225a" defer></script>
 </body>
 </html>

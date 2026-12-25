@@ -1,0 +1,98 @@
+/* Careers: the parts only this page has. Everything else is in cf.css. */
+.cx-scope__say { margin-top: 14px; line-height: 1.55; }
+
+/* Eight steps */
+.cx-road, .cx-pipe { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.cx-road li, .cx-pipe li { display: grid; grid-template-rows: subgrid; align-content: start; gap: 0; }
+.cx-road li { grid-row: span 4; padding: 28px 26px; border-radius: 30px; background: rgba(255, 255, 255, 0.07); scroll-margin-top: 100px; transition: background 0.3s, color 0.3s; }
+.cx-road h3, .cx-pipe h3 { margin-top: 20px; font-size: 1.3rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.035em; }
+.cx-road h3 { color: #fff; }
+.cx-pipe h3 { color: var(--cx-ink); }
+.cx-road p, .cx-pipe p { margin-top: 9px; line-height: 1.55; }
+.cx-road__go { display: grid; align-content: start; gap: 4px; margin-top: 18px; }
+.cx-page .cx-road__go a { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--cx-gold); font-weight: 700; line-height: 1.3; text-decoration: none; }
+.cx-page .cx-road__go a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.cx-road__go .cx-icon { flex: none; width: 18px; height: 18px; }
+.cx-road li.is-yours { background: var(--cx-gold); color: #1c1608; }
+.cx-road li.is-yours h3, .cx-page .cx-road li.is-yours a { color: #000; }
+.cx-road li.is-yours .cx-card__mark { background: #000; color: var(--cx-gold); }
+.cx-pipe li { grid-row: span 3; padding: 28px 26px; border-radius: 30px; background: #fff; }
+
+/* Three ways in, and the gear */
+.cx-lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px 22px; }
+.cx-lane { display: grid; grid-row: span 4; grid-template-rows: subgrid; gap: 0; align-content: start; }
+.cx-lane > img { width: 100%; aspect-ratio: 16 / 10; border-radius: 28px; object-fit: cover; }
+.cx-lane h3 { margin-top: 20px; color: var(--cx-ink); font-size: 1.5rem; font-weight: 800; letter-spacing: -0.04em; }
+.cx-dark .cx-lane h3 { color: #fff; }
+.cx-lane p { margin-top: 8px; line-height: 1.55; }
+.cx-lane > div { display: grid; justify-items: start; margin-top: 10px; }
+.cx-lane .cx-more { min-height: 44px; margin: 0; }
+.cx-lane.is-yours > img { box-shadow: 0 0 0 5px var(--cx-gold); }
+
+/* The crew list */
+.cx-roster__done { display: block; text-align: center; }
+.cx-roster__done[hidden], .cx-form[hidden] { display: none; }
+.cx-roster__done .cx-card__mark { margin-inline: auto; }
+.cx-roster__done h3 { margin-top: 18px; color: var(--cx-ink); font: 800 1.9rem/1.1 var(--cx-display); letter-spacing: -0.05em; }
+.cx-roster__done p { margin: 12px 0 24px; }
+
+/* Open jobs, straight from the board */
+.cx-jobs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.cx-page a.cx-job { display: grid; align-content: start; padding: 26px; border-radius: 28px; background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.8); text-decoration: none; transition: background 0.2s, transform 0.2s; }
+.cx-page a.cx-job:hover { background: rgba(255, 255, 255, 0.14); transform: translateY(-3px); }
+.cx-job strong { margin-top: 10px; color: #fff; font-size: 1.25rem; line-height: 1.3; letter-spacing: -0.03em; }
+.cx-job small { font-size: 15px; }
+.cx-job span { margin-top: 8px; }
+.cx-job b { margin-top: 18px; color: var(--cx-gold); font-size: 1.1rem; }
+
+/* Real tools you can press */
+.cx-view--tools .cx-view__picks { justify-content: center; }
+.cx-view--tools .cx-view__stage p { margin-bottom: 18px; color: #fff; font-size: 1.1rem; text-align: center; }
+.cx-frame { overflow: hidden; border: 1px solid rgba(255, 178, 0, 0.55); border-radius: 26px; background: #0b0a08; box-shadow: 0 30px 90px rgba(255, 178, 0, 0.16); }
+.cx-frame iframe { display: block; width: 100%; height: min(760px, 84vh); border: 0; }
+
+.cx-card--list { padding: clamp(26px, 4vw, 44px); }
+.cx-card--list .cx-ticks { margin: 0; }
+.cx-small { font-size: 16px; }
+
+/* Your day rate */
+.cx-rate .cx-cue { width: 440px; height: 440px; margin: 0 0 -60px -40px; }
+.cx-rate__out { grid-column: 1 / -1; text-align: center; }
+.cx-rate__out b { display: block; color: var(--cx-ink); font: 800 clamp(3rem, 6vw, 4.6rem)/1 var(--cx-display); letter-spacing: -0.06em; }
+.cx-rate__out b.is-word { font-size: 1.8rem; }
+.cx-rate__out span { display: block; margin-top: 6px; }
+.cx-rate__more { grid-column: 1 / -1; text-align: center; }
+
+/* The years */
+.cx-years { display: grid; gap: 0; }
+.cx-years li { display: grid; grid-template-columns: 150px 1fr; gap: 20px; padding: 24px 0; border-bottom: 1px solid #e6dfd0; }
+.cx-years b { color: var(--cx-ink); font: 800 1.35rem/1.15 var(--cx-display); letter-spacing: -0.045em; }
+.cx-years p { line-height: 1.55; }
+.cx-pair--top { align-items: start; }
+.cx-pair--top .cx-photo { margin-top: 28px; }
+
+/* Films: one screen and a list */
+.cx-watch { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.cx-watch__list { display: grid; gap: 4px; }
+.cx-watch__list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 8px 16px; border: 0; border-radius: 16px; background: transparent; color: rgba(255, 255, 255, 0.84); font: 650 16px/1.3 var(--cx-body); text-align: left; cursor: pointer; transition: background 0.18s; }
+.cx-watch__list button:hover { background: rgba(255, 255, 255, 0.09); }
+.cx-watch__list button[aria-pressed='true'] { background: var(--cx-gold); color: #000; }
+.cx-watch__list .cx-icon { flex: none; width: 17px; height: 17px; }
+
+@media (max-width: 1100px) { .cx-road, .cx-pipe { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .cx-lanes, .cx-watch { grid-template-columns: minmax(0, 1fr); } .cx-lane { display: block; } }
+@media (max-width: 700px) {
+  .cx-road, .cx-pipe { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .cx-road li, .cx-pipe li { position: relative; display: block; padding: 22px 22px 22px 88px; border-radius: 26px; }
+  .cx-road .cx-card__mark, .cx-pipe .cx-card__mark { position: absolute; left: 20px; top: 22px; }
+  .cx-road h3, .cx-pipe h3 { margin-top: 0; }
+  .cx-road__go { margin-top: 10px; }
+  .cx-rate .cx-cue { width: 300px; height: 300px; margin: -6px auto -46px; }
+  .cx-years li { grid-template-columns: 1fr; gap: 6px; padding: 18px 0; }
+  .cx-frame { border-radius: 20px; }
+  .cx-view--tools .cx-view__picks button { flex: 1 1 100%; }
+}
+.cx-page [hidden] { display: none; }
+.cx-lane > div { align-content: start; }
+#tools .cx-card { grid-row: span 4; }
+#tools .cx-card .cx-more { margin-top: 12px; }
