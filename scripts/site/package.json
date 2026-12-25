@@ -1,0 +1,14 @@
+{
+  "name": "cochran-films-site-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "cue": "esbuild cue/index.js --bundle --minify --format=esm --target=es2020 --outfile=../../public/js/cue.js",
+    "chrome": "node chrome.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "lucide-static": "^1.96.0",
+    "three": "^0.170.0"
+  }
+}
