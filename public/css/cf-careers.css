@@ -96,3 +96,143 @@
 .cx-lane > div { align-content: start; }
 #tools .cx-card { grid-row: span 4; }
 #tools .cx-card .cx-more { margin-top: 12px; }
+
+/* ——— What you get: the real Creator Collective screens, one big card for each tool ——— */
+.cc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 22px); }
+.cc-card { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-rows: auto 1fr; gap: clamp(28px, 3.4vw, 48px); min-width: 0; padding: clamp(26px, 3.6vw, 54px) clamp(22px, 3.6vw, 54px) 0; border-radius: clamp(30px, 3.4vw, 46px); background: var(--cx-ground); color: rgba(255, 255, 255, 0.84); }
+.cc-card--wide { grid-column: 1 / -1; grid-template: auto / minmax(0, 0.82fr) minmax(0, 1fr); align-items: center; padding-bottom: clamp(26px, 3.6vw, 54px); }
+.cc-card--gift { background: radial-gradient(640px 560px at 76% 62%, rgba(58, 34, 255, 0.62), transparent 72%), var(--cx-ground); }
+.cc-card--site { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); background: radial-gradient(760px 520px at 88% 0%, rgba(255, 178, 0, 0.2), transparent 70%), var(--cx-ground); }
+.cc-card--dark { background: radial-gradient(620px 460px at 50% 104%, rgba(255, 178, 0, 0.26), transparent 70%), var(--cx-ground); }
+.cc-card--gold { background: var(--cx-gold); color: #1c1608; }
+.cc-card--paper { background: var(--cx-paper); color: var(--cx-text); }
+.cc-card__name { font-weight: 750; font-size: 16px; letter-spacing: -0.01em; }
+.cc-card h3 { max-width: 15ch; margin-top: 12px; color: #fff; font: 800 clamp(1.9rem, 3.2vw, 2.9rem)/1.03 var(--cx-display); letter-spacing: -0.052em; text-wrap: balance; }
+.cc-card--wide h3 { font-size: clamp(2.1rem, 4.4vw, 4rem); }
+.cc-card--gold h3, .cc-card--paper h3 { color: #000; }
+.cc-card__words > p:not([class]) { max-width: 44ch; margin-top: 16px; font-size: clamp(1.04rem, 1.25vw, 1.16rem); line-height: 1.55; text-wrap: pretty; }
+.cc-card__end { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 24px; }
+.cc-card__end p { font-size: 15.5px; font-weight: 650; line-height: 1.4; }
+.cc-card--gold .cx-btn { background: #000; color: #fff; }
+.cc-card--gold .cx-btn .cx-icon { color: var(--cx-gold); }
+.cc-note { max-width: 66ch; margin: 26px auto 0 !important; text-align: center; }
+
+/* A computer window and a phone, side by side, sitting on the bottom edge of the card */
+.cc-duo { position: relative; align-self: end; padding: 0 13% 0 0; }
+.cc-win { overflow: hidden; border-radius: clamp(12px, 1.4vw, 20px) clamp(12px, 1.4vw, 20px) 0 0; background: #fff; box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.55); }
+.cc-win > i { display: block; height: clamp(18px, 2.2vw, 28px); background: radial-gradient(circle at 16px 50%, #ff5f57 0 4px, transparent 4.6px), radial-gradient(circle at 31px 50%, #febc2e 0 4px, transparent 4.6px), radial-gradient(circle at 46px 50%, #28c840 0 4px, transparent 4.6px), #ece7db; }
+.cc-win__page { overflow: hidden; aspect-ratio: 16 / 10; }
+.cc-win__page img { width: 100%; height: auto; }
+.cc-phone { position: absolute; right: 0; bottom: 0; width: 27%; padding: clamp(4px, 0.5vw, 7px); padding-bottom: 0; border-radius: clamp(18px, 2.3vw, 34px) clamp(18px, 2.3vw, 34px) 0 0; background: #17150f; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 24px 54px -10px rgba(0, 0, 0, 0.6); }
+.cc-phone img { width: 100%; aspect-ratio: 640 / 1180; border-radius: clamp(14px, 2vw, 28px) clamp(14px, 2vw, 28px) 0 0; object-fit: cover; object-position: top; }
+.cc-card--gold .cc-duo { padding-right: 9%; }
+.cc-card--gold .cc-phone { width: 35%; }
+.cc-duo--site { padding: 0 9% 5% 0; }
+.cc-duo--site .cc-win { border-radius: clamp(12px, 1.4vw, 20px); }
+.cc-duo--site .cc-phone { width: 23%; padding-bottom: clamp(4px, 0.5vw, 7px); border-radius: clamp(18px, 2.3vw, 34px); }
+.cc-duo--site .cc-phone img { aspect-ratio: 560 / 1212; border-radius: clamp(14px, 2vw, 28px); }
+
+/* Pick a card, pick a website */
+.cc-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 420px; margin-top: 26px; }
+html:not(.cx-js) .cc-picks { display: none; }
+.cc-picks button { min-width: 0; padding: 0; border: 0; border-radius: 13px; background: none; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+.cc-picks button img { width: 100%; border-radius: 11px; }
+.cc-picks button:hover { transform: translateY(-3px); }
+.cc-picks button[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--cx-ground), 0 0 0 6px var(--cx-gold); }
+.cc-picks--sites { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.cc-picks--sites button { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 54px; padding: 13px 20px; border-radius: 18px; background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.86); font: 400 16px/1.3 var(--cx-body); text-align: left; }
+.cc-picks--sites button b { color: #fff; font-size: 17px; letter-spacing: -0.02em; }
+.cc-picks--sites button small { font-size: 15px; }
+.cc-picks--sites button:hover { background: rgba(255, 255, 255, 0.14); transform: none; }
+.cc-picks--sites button[aria-pressed='true'] { background: var(--cx-gold); color: #1c1608; box-shadow: none; }
+.cc-picks--sites button[aria-pressed='true'] b { color: #000; }
+
+/* The gift card envelope: its cards ride up out of it */
+.cc-envelope { position: relative; width: min(100%, 520px); margin: 0 auto; aspect-ratio: 540 / 640; }
+.cc-envelope > img { position: absolute; }
+.cc-envelope__back, .cc-envelope__front { left: 0; bottom: 0; width: 100%; }
+.cc-envelope__card { left: 9%; width: 82%; filter: drop-shadow(0 20px 26px rgba(0, 0, 0, 0.42)); }
+.cc-envelope__card--1 { bottom: 53%; transform: translateX(-9%) rotate(-13deg); }
+.cc-envelope__card--2 { bottom: 49%; transform: translateX(9%) rotate(9deg); }
+.cc-envelope__card--3 { bottom: 24%; transform: translateX(-2%) rotate(-3deg); }
+.cc-sold { position: absolute; right: -2%; top: 1%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 18px 12px 12px; border-radius: 20px; background: #fff; color: #0b0b12; line-height: 1.35; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45); }
+.cc-sold > span:first-child { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: #0f8a4f; color: #fff; }
+.cc-sold b { display: block; font-size: 15px; letter-spacing: -0.01em; }
+.cc-sold small { color: #5c5c6b; font-size: 14px; }
+.cc-sold strong { padding-left: 6px; color: #0a6b3f; font-size: 20px; letter-spacing: -0.03em; }
+
+/* The wedding, and the list that runs itself */
+.cc-card--photo { grid-template-rows: auto auto; align-content: space-between; padding-bottom: clamp(26px, 3.6vw, 54px); background: #17100a; }
+.cc-card__photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 53% 50%; }
+.cc-card--photo::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(13, 8, 4, 0.9) 0%, rgba(13, 8, 4, 0.78) 34%, rgba(13, 8, 4, 0.2) 62%, rgba(13, 8, 4, 0.1)); }
+.cc-list { justify-self: start; width: min(100%, 330px); padding: 18px; border-radius: 26px; background: #fff; color: #4a4a57; box-shadow: 0 30px 70px -10px rgba(0, 0, 0, 0.6); font-size: 15px; line-height: 1.3; }
+.cc-list > p:first-child { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid #ececf2; }
+.cc-list > p:first-child img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: 67% 40%; }
+.cc-list b { display: block; color: #0b0b12; font-size: 16px; letter-spacing: -0.02em; }
+.cc-list small { font-size: 14px; }
+.cc-list em { padding: 4px 10px; border-radius: 999px; background: #e3f6ea; color: #0a6b3f; font-size: 14px; font-style: normal; font-weight: 700; white-space: nowrap; }
+.cc-list em.is-star { background: #fdeecb; color: #7a4600; }
+.cc-list ol { position: relative; display: grid; gap: 11px; margin-top: 14px; }
+.cc-list ol::before { content: ''; position: absolute; left: 14px; top: 16px; bottom: 16px; width: 2px; background: #1b00ff; opacity: 0.35; }
+.cc-list li { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 36px; }
+.cc-list li > span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #1b00ff; color: #fff; }
+.cc-list li b { font-size: 15px; }
+.cc-list li .cx-icon { width: 15px; height: 15px; stroke-width: 3.4; }
+.cc-list__end { margin-top: 14px; padding: 11px; border-radius: 14px; background: #f2f2f8; color: #0b0b12; font-weight: 700; text-align: center; }
+
+.cx-field label small { display: block; margin-top: 3px; font-size: 14.5px; font-weight: 500; }
+
+/* Things move once, when you get to them. With motion turned off, or no script, they are simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .cx-js .cc-envelope__card, .cx-js .cc-phone, .cx-js .cc-win { transition: transform 1.05s cubic-bezier(0.2, 0.9, 0.25, 1.06); }
+  .cx-js .cc-envelope__card--1 { transition-delay: 0.12s; }
+  .cx-js .cc-envelope__card--2 { transition-delay: 0.26s; }
+  .cx-js .cc-envelope__card--3 { transition-delay: 0.42s; }
+  .cx-js .cc-envelope__card--3.is-down { transition: transform 0.3s ease-in; transform: translate(-2%, 78%) rotate(0deg); }
+  .cx-js .cc-envelope__card--3.is-up { transition: transform 0.75s cubic-bezier(0.2, 0.9, 0.25, 1.1); }
+  .cx-js .cc-card:not(.is-seen) .cc-envelope__card--1 { transform: translate(0, 86%); }
+  .cx-js .cc-card:not(.is-seen) .cc-envelope__card--2 { transform: translate(0, 74%); }
+  .cx-js .cc-card:not(.is-seen) .cc-envelope__card--3 { transform: translate(0, 34%); }
+  .cx-js .cc-sold { transition: transform 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) 1.25s, opacity 0.3s 1.25s; }
+  .cx-js .cc-card:not(.is-seen) .cc-sold { opacity: 0; transform: translateY(24px) scale(0.86); }
+  .cx-js .cc-card:not(.is-seen) .cc-win { transform: translateY(46px); }
+  .cx-js .cc-phone { transition-delay: 0.16s; }
+  .cx-js .cc-card:not(.is-seen) .cc-phone { transform: translateY(110px); }
+  .cx-js .cc-list li > span, .cx-js .cc-list li em, .cx-js .cc-list__end { transition: transform 0.45s cubic-bezier(0.2, 1.6, 0.4, 1), opacity 0.25s; transition-delay: calc(0.35s + var(--n, 0) * 0.36s); }
+  .cx-js .cc-card:not(.is-seen) .cc-list li > span { transform: scale(0.4); opacity: 0.25; }
+  .cx-js .cc-card:not(.is-seen) .cc-list li em, .cx-js .cc-card:not(.is-seen) .cc-list__end { transform: scale(0.7); opacity: 0; }
+  .cc-list li:nth-child(2) { --n: 1; } .cc-list li:nth-child(3) { --n: 2; } .cc-list li:nth-child(4) { --n: 3; } .cc-list li:nth-child(5) { --n: 4; } .cc-list__end { --n: 5.4; }
+  @supports (animation-timeline: view()) {
+    /* The website slides through its window as you scroll past it. */
+    .cc-win--tall { view-timeline: --cc-site block; }
+    .cc-win--tall img { animation: cc-page linear both; animation-timeline: --cc-site; animation-range: cover 34% cover 100%; }
+  }
+}
+@keyframes cc-page { to { transform: translateY(-62%); } }
+
+@media (max-width: 1100px) {
+  .cc-card--wide, .cc-card--site { grid-template: auto auto / minmax(0, 1fr); }
+  .cc-card--wide .cc-card__words { display: contents; }
+  .cc-card--wide { gap: 0; }
+  .cc-card--gift .cc-envelope, .cc-card--site .cc-duo { grid-row: auto; order: 1; margin-top: 34px; }
+  .cc-card--wide .cc-picks { order: 2; max-width: none; margin-top: 30px; }
+  .cc-card--wide .cc-card__end { order: 3; }
+  .cc-picks--sites { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cc-picks--sites button { display: grid; gap: 2px; align-content: center; }
+}
+@media (max-width: 860px) { .cc-grid { grid-template-columns: minmax(0, 1fr); } .cc-card h3 { max-width: 18ch; } }
+@media (max-width: 560px) {
+  .cc-card__end .cx-btn { width: 100%; }
+  .cc-picks { gap: 10px; }
+  .cc-picks--sites { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .cc-picks--sites button { display: flex; align-items: baseline; }
+  .cc-list { width: 100%; }
+  .cc-card--photo { gap: 270px; }
+  .cc-card__photo { inset: 210px 0 auto; height: 470px; object-position: 71% 50%; }
+  .cc-card--photo::before { background: linear-gradient(180deg, #17100a 210px, rgba(23, 16, 10, 0.55) 330px, rgba(23, 16, 10, 0) 460px, rgba(23, 16, 10, 0) 600px, #17100a 680px); }
+  .cc-card--gift .cc-envelope { margin-top: 70px; }
+  .cc-sold small { display: none; }
+  .cc-sold { left: 0; right: 0; top: auto; bottom: 96%; gap: 10px; padding: 10px 14px 10px 10px; }
+  .cc-sold > span:first-child { width: 34px; height: 34px; }
+  .cc-sold strong { font-size: 18px; }
+}

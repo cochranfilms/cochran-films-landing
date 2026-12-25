@@ -244,6 +244,12 @@
     var buttonLabel = button ? button.textContent : "Join the roster";
     var lastSubmit = 0;
     if (loaded) loaded.value = String(Date.now());
+    // "instagram.com/me" is a fine answer. Add the https:// so nobody gets stopped for leaving it off.
+    var link = form.querySelector('input[name="portfolioUrl"]');
+    if (link) link.addEventListener("change", function () {
+      var typed = link.value.trim();
+      if (typed && !/^[a-z][a-z0-9+.-]*:/i.test(typed) && /^[^\s@]+\.[^\s@]+$/.test(typed)) link.value = "https://" + typed.replace(/^\/+/, "");
+    });
     if (window.CFTurnstile) {
       window.CFTurnstile.mount(form, { action: "contact", before: button });
     }
@@ -333,7 +339,66 @@
     });
   }
 
+  /* What you get: cards rise out of the envelope, and a tap swaps the card or the website. */
+  function initTools() {
+    var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var cards = Array.prototype.slice.call(document.querySelectorAll(".cc-card"));
+    if (!("IntersectionObserver" in window)) {
+      cards.forEach(function (card) { card.classList.add("is-seen"); });
+    } else {
+      var watch = new IntersectionObserver(function (rows) {
+        rows.forEach(function (row) {
+          if (!row.isIntersecting) return;
+          row.target.closest(".cc-card").classList.add("is-seen");
+          watch.unobserve(row.target);
+        });
+      }, { threshold: 0.3 });
+      cards.forEach(function (card) { watch.observe(card.querySelector(".cc-envelope, .cc-duo, .cc-list")); });
+    }
+
+    // The new picture is ready before the old one leaves, so there is never an empty frame.
+    function ready(src) {
+      var next = new Image();
+      next.src = src;
+      return next.decode ? next.decode().catch(function () {}) : Promise.resolve();
+    }
+
+    Array.prototype.slice.call(document.querySelectorAll("[data-cc-picks]")).forEach(function (group) {
+      var card = group.closest(".cc-card");
+      var picks = Array.prototype.slice.call(group.querySelectorAll("button"));
+      var turn = 0;
+      picks.forEach(function (pick) {
+        pick.addEventListener("click", function () {
+          if (pick.getAttribute("aria-pressed") === "true") return;
+          var mine = ++turn;
+          picks.forEach(function (other) { other.setAttribute("aria-pressed", String(other === pick)); });
+          if (group.getAttribute("data-cc-picks") === "site") {
+            Promise.all([ready(pick.dataset.src), ready(pick.dataset.phone)]).then(function () {
+              if (mine !== turn) return;
+              var page = card.querySelector("[data-cc-site]");
+              page.src = pick.dataset.src;
+              page.alt = pick.dataset.alt;
+              card.querySelector("[data-cc-site-phone]").src = pick.dataset.phone;
+            });
+            return;
+          }
+          var gift = card.querySelector("[data-cc-card]");
+          card.classList.add("is-seen");
+          if (!calm.matches) { gift.classList.remove("is-up"); gift.classList.add("is-down"); }
+          Promise.all([ready(pick.dataset.src), new Promise(function (done) { window.setTimeout(done, calm.matches ? 0 : 300); })]).then(function () {
+            if (mine !== turn) return;
+            gift.src = pick.dataset.src;
+            gift.alt = pick.dataset.alt;
+            gift.classList.add("is-up");
+            gift.classList.remove("is-down");
+          });
+        });
+      });
+    });
+  }
+
   initPathFinder();
+  initTools();
   initCalculator();
   initOpportunities();
   initRoster();
