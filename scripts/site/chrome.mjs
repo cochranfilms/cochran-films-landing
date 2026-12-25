@@ -5,7 +5,7 @@
  *   npm run chrome -- --check  say which pages are out of date, change nothing
  *
  * The HTML files are the site. This only rewrites what sits between these marks:
- *   <!-- cf:head -->    ...  <!-- /cf:head -->      styles and script, with a version so browsers fetch new copies
+ *   <!-- cf:head -->    ...  <!-- /cf:head -->      styles and script, with a version so browsers fetch new copies (kind="blog" for the blog)
  *   <!-- cf:header -->  ...  <!-- /cf:header -->    skip link, header, phone menu
  *   <!-- cf:footer band="event" -->  ...  <!-- /cf:footer -->   booking band (leave band out for none) and footer
  * and turns <i data-i="camera"></i> into a Lucide icon.
@@ -121,8 +121,8 @@ function footer(bandName) {
 
 function head(kind) {
   const css = [`<link rel="preload" href="/assets/fonts/poppins-800.woff2" as="font" type="font/woff2" crossorigin>`, `<link rel="stylesheet" href="/css/cf-chrome.css?v=${hash('css/cf-chrome.css')}">`];
-  if (kind !== 'chrome') css.push(`<link rel="stylesheet" href="/css/cf.css?v=${hash('css/cf.css')}">`);
-  if (kind === 'chrome') css.push(`<link rel="stylesheet" href="/css/cf-older.css?v=${hash('css/cf-older.css')}">`);
+  const own = kind === 'blog' ? 'blog/assets/css/blog.css' : 'css/cf.css';
+  css.push(`<link rel="stylesheet" href="/${own}?v=${hash(own)}">`);
   return `${css.join('\n  ')}\n  <script type="module" src="/js/cf.js?v=${hash('js/cf.js')}"></script>`;
 }
 
@@ -133,7 +133,7 @@ const between = (html, tag, make) => {
 };
 const attr = (s, name) => (s.match(new RegExp(`${name}="([^"]*)"`)) || [])[1];
 
-/** One page in, the finished page out. The blog publisher uses this too. */
+/** One page in, the finished page out. The blog publisher copies its header and footer from a stamped post. */
 export function stamp(html, urlPath) {
   let out = html.replace(/<i data-i="([a-z0-9-]+)"(?: class="([^"]*)")?><\/i>/g, (_, n, c) => (BRAND[n] ? brand(n) : icon(n, c)));
   out = between(out, 'head', (a) => `  ${head(attr(a, 'kind'))}`);

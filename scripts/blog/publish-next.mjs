@@ -138,16 +138,41 @@ copyFileSync(cover, join(blog, "assets/img/covers", `${post.slug}.jpg`));
 copyFileSync(cover, join(blog, "assets/img/og", `${post.slug}.jpg`));
 
 const sample = readFileSync(join(blog, "posts/one-cloud-for-the-whole-job.html"), "utf8");
-const nav = sample.match(/<a class="skip"[\s\S]*?<\/nav>/)[0];
-const footer = sample.match(/<footer class="site-footer">[\s\S]*$/)[0];
+// The head links, header, footer, signup box and Cue all come from this post, so new posts match the rest.
+// scripts/site/chrome.mjs keeps the parts between the cf: marks up to date.
+function part(pattern, label) {
+  const match = sample.match(pattern);
+  if (!match) throw new Error(`Missing ${label} in the sample post`);
+  return match[0];
+}
+const styles = part(/<!-- cf:head[\s\S]*?<!-- \/cf:head -->/, "styles");
+const nav = part(/<!-- cf:header[\s\S]*?<!-- \/cf:header -->/, "header");
+const footer = part(/<!-- cf:footer[\s\S]*$/, "footer");
+const newsletter = part(/<section class="newsletter"[\s\S]*?<\/section>/, "signup box");
+const ctaCue = part(/<div class="cta-card-inner">[\s\S]*?<\/aside>/, "next step box").match(/<span class="cx-cue[\s\S]*?<\/span>|<div class="cx-cue[\s\S]*?<\/div>/)[0];
+const featureMatch = readFileSync(join(blog, "index.html"), "utf8").match(/<a class="feature-poster"[\s\S]*?<\/a>/);
+if (!featureMatch) throw new Error("Missing feature poster");
+const oldFeature = featureMatch[0];
+const oldSlug = oldFeature.match(/\/blog\/posts\/([a-z0-9-]+)\.html/)[1];
+const oldTitle = oldFeature.match(/<h2>([\s\S]*?)<\/h2>/)[1];
+const oldExcerpt = oldFeature.match(/<p class="excerpt">([\s\S]*?)<\/p>/)[1];
+const oldCategory = oldFeature.match(/<p class="eyebrow">([\s\S]*?)<\/p>/)[1];
+const oldAlt = oldFeature.match(/alt="([^"]*)"/)[1];
+const oldRead = oldFeature.match(/(\d+) min read/)[1];
+const displaced = card({
+  slug: oldSlug,
+  title: oldTitle,
+  excerpt: oldExcerpt,
+  category: oldCategory,
+  coverAlt: oldAlt,
+  read: oldRead
+});
+const listed = [join(blog, "index.html"), ...pageNumbers().map((n) => join(blog, "page", `${n}.html`))].flatMap(grabCards);
 const related = post.related.map((slug) => {
-  const files = [join(blog, "index.html"), ...pageNumbers().map((n) => join(blog, "page", `${n}.html`))];
-  for (const file of files) {
-    const html = readFileSync(file, "utf8");
-    const found = html.match(new RegExp(`<article class="post-card reveal"[\\s\\S]*?href="/blog/posts/${slug}\\.html"[\\s\\S]*?</article>`));
-    if (found) return found[0].replace(/<h2>/g, "<h3>").replace(/<\/h2>/g, "</h3>");
-  }
-  throw new Error(`Missing related card ${slug}`);
+  // The newest post is the big one at the top, not a card, so it gets a card made for it.
+  const found = slug === oldSlug ? displaced : listed.find((one) => one.includes(`href="/blog/posts/${slug}.html"`));
+  if (!found) throw new Error(`Missing related card ${slug}`);
+  return found.replace(/<h2>/g, "<h3>").replace(/<\/h2>/g, "</h3>");
 }).join("\n");
 
 const articleJson = {
@@ -202,13 +227,8 @@ const postHtml = `<!DOCTYPE html>
   <meta name="twitter:description" content="${esc(post.description)}">
   <meta name="twitter:image" content="${site}/blog/assets/img/og/${post.slug}.jpg">
   <link rel="icon" href="/C_Logo.png">
-  <meta name="theme-color" content="#0a0a0a">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/blog/assets/css/blog.css?v=20261214sg">
-  <link rel="stylesheet" href="/css/studio-grade.css?v=20261214a">
-  <script>document.documentElement.classList.add("js");</script>
+  <meta name="theme-color" content="#0b0a08">
+  ${styles}
 </head>
 <body>
 ${nav}
@@ -228,17 +248,18 @@ ${nav}
   </article>
   <aside class="cta-card">
     <div class="cta-card-inner">
-      <h2>${esc(post.ctaTitle)}</h2>
+      <div><h2>${esc(post.ctaTitle)}</h2>
       <p>${esc(post.ctaText)}</p>
-      <a class="btn" href="${post.ctaHref}">${esc(post.ctaLabel)}</a>
+      <a class="btn" href="${post.ctaHref}">${esc(post.ctaLabel)}</a></div>
+      ${ctaCue}
     </div>
   </aside>
-  <p class="advice-line">These are studio field notes, not tax, legal, or financial advice.</p>
+  <p class="advice-line">This is what worked for us. It isn’t tax, legal or money advice.</p>
   <aside class="studio-next">
     <p class="eyebrow">Cochran Films</p>
     <h2>${esc(post.studioTitle)}</h2>
     <p>${esc(post.studioText)}</p>
-    <div class="actions"><a class="btn btn-ghost" href="/systems">See the systems</a><a class="btn" href="/pricing">Book Services</a></div>
+    <div class="actions"><a class="btn btn-ghost" href="/systems">See the systems</a><a class="btn" href="/pricing">See prices</a></div>
   </aside>
   <section class="related" aria-labelledby="related-title">
     <h2 id="related-title">Keep reading</h2>
@@ -247,20 +268,7 @@ ${nav}
     </div>
   </section>
   <div class="wrap">
-    <section class="newsletter" aria-labelledby="list-title">
-      <div>
-        <h2 id="list-title">Join the Cochran Films list</h2>
-        <p>One note when a new essay is up. Production, clients, and the systems behind the work. Unsubscribe any time from the link in the letter, or by replying.</p>
-      </div>
-      <form data-newsletter action="/api/contact/send-inquiry" method="post">
-        <label class="visually-hidden" for="list-email-${post.slug}">Email address</label>
-        <input id="list-email-${post.slug}" name="email" type="email" autocomplete="email" required placeholder="Email address">
-        <button class="btn" type="submit">Join the list</button>
-        <label class="consent"><input type="checkbox" name="consent" required> Send me the journal. I agree to the <a href="/privacy-policy">privacy policy</a>.</label>
-        <p class="note" data-newsletter-note></p>
-        <input class="hp" type="text" name="cf_leave_blank" readonly tabindex="-1" autocomplete="off" aria-hidden="true">
-      </form>
-    </section>
+    ${newsletter}
   </div>
 </main>
 <script type="application/ld+json">
@@ -272,23 +280,6 @@ writeFileSync(join(blog, "posts", `${post.slug}.html`), postHtml);
 const indexCards = grabCards(join(blog, "index.html"));
 const numbered = pageNumbers();
 const rest = numbered.flatMap((n) => grabCards(join(blog, "page", `${n}.html`)));
-const featureMatch = readFileSync(join(blog, "index.html"), "utf8").match(/<a class="feature-poster"[\s\S]*?<\/a>/);
-if (!featureMatch) throw new Error("Missing feature poster");
-const oldFeature = featureMatch[0];
-const oldSlug = oldFeature.match(/\/blog\/posts\/([a-z0-9-]+)\.html/)[1];
-const oldTitle = oldFeature.match(/<h2>([\s\S]*?)<\/h2>/)[1];
-const oldExcerpt = oldFeature.match(/<p class="excerpt">([\s\S]*?)<\/p>/)[1];
-const oldCategory = oldFeature.match(/<p class="eyebrow">([\s\S]*?)<\/p>/)[1];
-const oldAlt = oldFeature.match(/alt="([^"]*)"/)[1];
-const oldRead = oldFeature.match(/(\d+) min read/)[1];
-const displaced = card({
-  slug: oldSlug,
-  title: oldTitle,
-  excerpt: oldExcerpt,
-  category: oldCategory,
-  coverAlt: oldAlt,
-  read: oldRead
-});
 const allCards = [displaced, ...indexCards, ...rest];
 const totalPages = Math.ceil(allCards.length / 6);
 const chunks = [];
@@ -338,7 +329,7 @@ for (let page = 2; page <= totalPages; page += 1) {
 
 const topicPath = join(blog, "topics", topics[post.category]);
 let topic = readFileSync(topicPath, "utf8");
-topic = topic.replace(/<h2 class="archive-title">(\d+) essays<\/h2>/, (_, count) => `<h2 class="archive-title">${Number(count) + 1} essays</h2>`);
+topic = topic.replace(/<h2 class="archive-title">(\d+) posts?<\/h2>/, (_, count) => `<h2 class="archive-title">${Number(count) + 1} posts</h2>`);
 topic = topic.replace('<div class="post-grid">', () => `<div class="post-grid">\n${card(post)}`);
 writeFileSync(topicPath, topic);
 
@@ -403,20 +394,22 @@ home = replaceOnce(
   home,
   /<section class="home-journal"[\s\S]*?<\/section>/,
   () => `<section class="home-journal" aria-labelledby="home-journal-title">
-        <div class="home-journal-copy">
-          <p class="home-journal-kicker">The journal</p>
-          <h2 id="home-journal-title">${esc(post.title)}</h2>
-          <p>${esc(post.excerpt)}</p>
-          <p class="home-journal-meta">Cody Cochran · ${esc(dateLabel)} · ${post.read} min</p>
-          <div class="home-journal-actions">
-            <a class="home-journal-btn" href="/blog/posts/${post.slug}.html">Read the essay</a>
-            <a class="home-journal-text" href="/blog/">All field notes</a>
-          </div>
-        </div>
-        <a class="home-journal-still" href="/blog/posts/${post.slug}.html">
-          <img src="/blog/assets/img/covers/${post.slug}.jpg" alt="${esc(post.coverAlt)}" width="1600" height="900">
-        </a>
-      </section>`,
+  <div class="home-journal-inner">
+  <div class="home-journal-copy">
+    <p class="home-journal-kicker">New on the blog</p>
+    <h2 id="home-journal-title">${esc(post.title)}</h2>
+    <p>${esc(post.excerpt)}</p>
+    <p class="home-journal-meta">Cody Cochran · ${esc(dateLabel)}</p>
+    <div class="home-journal-actions">
+      <a class="home-journal-btn" href="/blog/posts/${post.slug}.html">Read it</a>
+      <a class="home-journal-text" href="/blog/">See all posts</a>
+    </div>
+  </div>
+  <a class="home-journal-still" href="/blog/posts/${post.slug}.html">
+    <img src="/blog/assets/img/covers/${post.slug}.jpg" alt="${esc(post.coverAlt)}" width="1600" height="900" loading="lazy" decoding="async">
+  </a>
+  </div>
+</section>`,
   "homepage journal"
 );
 writeFileSync(join(root, "public/index.html"), home);

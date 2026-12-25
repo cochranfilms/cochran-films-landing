@@ -68,7 +68,7 @@ html.spb-modal-open { overflow: hidden; }
 .service-hours-row { display: grid; gap: 6px; }
 .service-hours-label { font-size: 14.5px; font-weight: 650; }
 .service-hours-select { min-height: 46px; padding: 0 38px 0 16px; border: 1.5px solid #cfc7b6; border-radius: 14px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2312100b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 13px center / 17px no-repeat; color: var(--cx-ink); font-size: 16px; font-weight: 650; -webkit-appearance: none; appearance: none; cursor: pointer; }
-.service-item-badge { position: absolute; left: 24px; top: -13px; padding: 6px 13px; border-radius: 999px; background: var(--cx-ink); color: var(--cx-gold); font-size: 13.5px; font-weight: 700; line-height: 1.1; }
+.service-item-badge { position: absolute; left: 24px; top: -13px; padding: 6px 13px; border-radius: 999px; background: var(--cx-ink); color: var(--cx-gold); font-size: 14px; font-weight: 700; line-height: 1.1; }
 .service-add-indicator { position: absolute; right: 20px; top: 24px; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #f1ebdd; color: var(--cx-ink); font-size: 16px; transition: background 0.18s, transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); }
 .service-item:not(.in-package):hover .service-add-indicator { background: var(--cx-gold); }
 .service-add-indicator .spb-ind-added, .in-package .service-add-indicator .spb-ind-add { display: none; }
