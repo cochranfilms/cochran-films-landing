@@ -168,14 +168,32 @@ if (!lite()) {
 const scenes = lite() || !window.WebGL2RenderingContext ? [] : $$('[data-scene]');
 if (scenes.length) {
   root.classList.add('cx-3d');
-  // They come along well before they are needed, and are put together in the quiet moments between scrolls.
+  // All of them are put together once the page has settled, the closest one first. Someone who scrolls fast moves theirs up.
   const close = new IntersectionObserver((rows) => rows.forEach((r) => {
     if (!r.isIntersecting) return;
     close.unobserve(r.target);
-    import(/* cf:scenes */'/js/scenes.js?v=ee8ff69e'/* /cf:scenes */).then((m) => m.mount(r.target)).catch(() => r.target.classList.add('is-flat'));
+    bring().then((m) => m.mount(r.target)).catch(() => r.target.classList.add('is-flat'));
   }), { rootMargin: '220% 0px' });
-  const watch = () => opened.then(() => scenes.forEach((el) => close.observe(el)));
+  const code = /* cf:scenes */'/js/scenes.js?v=e644ad28'/* /cf:scenes */;
+  const bring = () => import(code);
+  const watch = () => {
+    // The code comes along during the opening film, so it only has to be run afterwards.
+    const early = document.createElement('link');
+    early.rel = 'modulepreload';
+    early.href = code;
+    document.head.append(early);
+    return opened.then(() => { scenes.forEach((el) => close.observe(el)); return calmly(); }).then(bring).then((m) => scenes.forEach((el) => m.mount(el))).catch(() => { /* each one answers for itself above */ });
+  };
   if (document.readyState === 'complete') watch(); else addEventListener('load', watch);
+  // The theater's curtains are a picture until the real ones hang in the same place. If those take too long, the film shows anyway.
+  const hall = $('.cx-room[data-scene]');
+  if (hall) {
+    /** @type {any} */
+    let late = 0;
+    const ready = () => hall.matches('.is-live, .is-flat');
+    const seat = new IntersectionObserver((rows) => { clearTimeout(late); if (ready()) seat.disconnect(); else if (rows[rows.length - 1].isIntersecting) late = setTimeout(() => { if (!ready()) hall.classList.add('is-late'); }, 1800); }, { threshold: 0.4 });
+    seat.observe(hall);
+  }
 }
 /* ——— Meet Flare, the homepage film. It comes along when it is close, and brings its own styles. ——— */
 const reel = $('[data-flare-film]');

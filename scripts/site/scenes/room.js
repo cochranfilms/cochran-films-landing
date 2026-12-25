@@ -24,8 +24,8 @@ const STARTS = [0, 0.1, 0.375, 0.625];
 const TRAILER = [[3, ''], [1, '/assets/video/reel-interview.webp'], [2, '/assets/video/reel-kids.webp']];
 const EACH = 3.4;
 /* The curtains: how long they take, how far the hem trails behind the top, how far they hang in front of the screen. */
-const PARTS = 2.1;
-const TRAIL = 0.34;
+const PARTS = 1.7;
+const TRAIL = 0.28;
 const HANGS = 0.24;
 const ROWS = 13;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -388,7 +388,7 @@ export default async function room({ el, canvas, phone, wake }) {
   let dim = -1;
 
   return {
-    scene, camera, cap: 1.5, textures: [show], watch: el,
+    scene, camera, cap: 1.5, textures: [show], watch: el, also: [[beamOnly, still]],
     size(w, h, dpr) {
       const c = canvas.getBoundingClientRect();
       const s = film.getBoundingClientRect();
@@ -421,6 +421,8 @@ export default async function room({ el, canvas, phone, wake }) {
       air.setSize(Math.max(8, Math.round((w * dpr) / 4)), Math.max(8, Math.round((h * dpr) / 4)));
       place();
       aim();
+      // The film was let through before the curtains were ready, so it stays in view.
+      if (T < 0 && el.classList.contains('is-late')) { T = PARTS + 9; parting = true; opened = true; }
       hang();
     },
     /** The beam, off to the side, before the room is drawn. */
@@ -434,10 +436,9 @@ export default async function room({ el, canvas, phone, wake }) {
       if (on) begun = true;
       const box1 = film.getBoundingClientRect();
       const seenPart = (Math.min(innerHeight, box1.bottom) - Math.max(0, box1.top)) / box1.height;
-      // Someone who is already looking at the screen gets it as it is. Everyone else gets the curtain.
-      if (T < 0 && dt > 0) { T = seenPart > 0.12 ? PARTS + 9 : 0; if (T) { parting = true; opened = true; } }
+      if (T < 0 && dt > 0) T = 0;
       if (!begun && !on && opened && seenPart < -0.02) { T = 0; parting = false; opened = false; part = ''; turnAt = 0; }
-      if (!parting && seenPart > (phone ? 0.75 : 0.62)) parting = true;
+      if (!parting && seenPart > (phone ? 0.6 : 0.5)) parting = true;
       if (parting) T += dt;
       act();
       if (host && host.offsetWidth !== placed) place();

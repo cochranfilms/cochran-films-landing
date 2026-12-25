@@ -50,6 +50,7 @@ function open() {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.autoClear = true;
+  renderer.debug.checkShaderErrors = !!window.cxSoft; // asking makes the page wait for the graphics chip
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); [...mounts].forEach((m) => m.fall()); });
   studio = { renderer, canvas, w: 0, h: 0, env: softboxes(renderer) };
   return studio;
@@ -59,19 +60,36 @@ function open() {
 let moved = 0;
 addEventListener('scroll', () => { moved = performance.now(); }, { passive: true });
 const pause = (ms) => new Promise((go) => { setTimeout(go, ms); });
-const idle = () => new Promise((go) => { if (window.requestIdleCallback) requestIdleCallback(() => go(), { timeout: 300 }); else setTimeout(go, 24); });
-/** Waits for a quiet moment. Someone who is nearly there waits less, and nobody waits forever. */
+const idle = (ms) => new Promise((go) => { if (window.requestIdleCallback) requestIdleCallback(() => go(), { timeout: ms }); else setTimeout(go, 24); });
+/** How far a scene is from the screen, in screens. One further down counts as closer than one already passed. */
+const far = (el) => { const r = el.getBoundingClientRect(); return (r.top > innerHeight ? r.top - innerHeight : r.bottom < 0 ? -r.bottom * 2 : 0) / innerHeight; };
+/** Waits for a quiet moment. Someone who is nearly there waits less, and nobody looks at a section that is still waiting. */
 async function quiet(el) {
+  let rush = false;
   for (let i = 0; i < 40; i += 1) {
-    const r = el.getBoundingClientRect();
-    const close = r.top < innerHeight * 1.5 && r.bottom > -innerHeight * 0.5;
-    if (performance.now() - moved > (close ? 90 : 180) || (close && i > 14)) break;
-    await pause(60);
+    const gap = far(el);
+    rush = gap === 0 || waiting.some((m) => far(m.el) < 0.4);
+    if (performance.now() - moved > (gap < 0.5 ? 90 : 180) || (rush && i > 1) || (gap < 0.5 && i > 8)) break;
+    await pause(50);
   }
-  await idle();
+  // Flare is nearly always moving somewhere, so a free moment may never come. Each piece of work is small enough to go ahead.
+  await idle(rush ? 16 : 60);
 }
-/** One at a time, in the order they come up. */
-let line = Promise.resolve();
+/** The closest one next. While nobody is near any of them the theater goes first: it is quick to build and the first thing anyone would miss. */
+const turn = (m) => { const d = far(m.el); return d < 2.5 ? d : m.el.dataset.scene === 'room' ? 2.5 : 3 + d; };
+/** One at a time. */
+const waiting = [];
+let working = false;
+async function work() {
+  if (working) return;
+  working = true;
+  while (waiting.length) {
+    waiting.sort((a, b) => turn(a) - turn(b));
+    const m = waiting.shift();
+    try { if (!m.gone) await m.start(); } catch (e) { if (window.cxSoft) console.error(e); m.fall(); }
+  }
+  working = false;
+}
 
 /** A dark room with a few big soft lights: what every shiny thing in the scenes reflects. */
 function softboxes(renderer) {
@@ -150,7 +168,7 @@ class Mount {
     if (this.gone) { this.act.off?.(); return; }
     this.cap = Math.min(devicePixelRatio || 1, this.act.cap || 2);
     for (const t of this.act.textures || []) { await quiet(el); if (this.gone) return; s.renderer.initTexture(t); }
-    if (s.renderer.compileAsync) await Promise.race([s.renderer.compileAsync(this.act.scene, this.act.camera), pause(3000)]);
+    if (s.renderer.compileAsync) await Promise.race([Promise.all([[this.act.scene, this.act.camera], ...(this.act.also || [])].map(([a, b]) => s.renderer.compileAsync(a, b))), pause(3000)]);
     await quiet(el);
     if (this.gone) { this.act.off?.(); return; }
     this.size();
@@ -371,7 +389,9 @@ export function mount(el) {
   el.cxScene = m;
   mounts.add(m);
   if (low(el)) { m.fall(); return m; }
-  line = line.then(() => m.start()).catch((e) => { if (window.cxSoft) console.error(e); m.fall(); });
+  waiting.push(m);
+  // A moment later, so that scenes asked for together are put in order first
+  Promise.resolve().then(work);
   return m;
 }
 /* A phone on its side has no room for words and a scene that holds still, so Flare's page shows its pictures there. */
