@@ -21,6 +21,7 @@ const DAY = {
   firstlight: () => import('./firstlight.js'),
   flightcase: () => import('./flightcase.js'),
   backlot: () => import('./backlot.js'),
+  premiere: () => import('./premiere.js'),
 };
 const mounts = new Set();
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -217,7 +218,11 @@ export function mount(el) {
   const m = new Mount(el);
   el.cxScene = m;
   mounts.add(m);
+  if (low(el)) { m.fall(); return m; }
   m.start().catch((e) => { if (window.cxSoft) console.error(e); m.fall(); });
   return m;
 }
+/* A phone on its side has no room for words and a scene that holds still, so Flare's page shows its pictures there. */
+const low = (el) => innerWidth <= 960 && innerHeight < 480 && innerWidth > innerHeight && ['firstlight', 'backlot', 'premiere'].includes(el.dataset.scene);
+addEventListener('resize', () => [...mounts].forEach((m) => { if (low(m.el)) m.fall(); }));
 window.CFScenes = { mount, mounts, open };

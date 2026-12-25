@@ -111,7 +111,11 @@
 /* ——— The backlot ——— */
 .fl-lot { position: relative; padding: clamp(64px, 8vw, 110px) 0; background: linear-gradient(180deg, var(--cx-paper) 0, #fbd48a 13%, #f5a742 34%, #d96d2c 58%, #7c3520 80%, #1d0f0c 100%); }
 .fl-lot__top .fl-slate, .fl-lot__top .cx-title { color: #000; }
-.fl-stops { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 16px; margin-top: 40px !important; }
+.fl-stops { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; margin-top: 40px !important; }
+.fl-stops > li { grid-column: span 2; }
+.fl-stops > li:nth-child(n + 4) { grid-column: span 3; }
+@media (max-width: 1040px) { .fl-stops > li:nth-child(n) { grid-column: span 3; } .fl-stops > li:last-child { grid-column: 1 / -1; } }
+@media (max-width: 700px) { .fl-stops > li:nth-child(n) { grid-column: 1 / -1; } }
 .fl-stop { display: grid; align-content: end; padding: 22px 26px 28px; border-radius: 32px; background: #fffaf0; color: var(--cx-text); }
 .fl-stop img { width: 100%; height: 270px; object-fit: contain; }
 .fl-stop h3 { margin-top: 12px; color: #000; font: 800 clamp(1.6rem, 2.4vw, 2.2rem)/1.08 var(--cx-display); letter-spacing: -0.05em; }
@@ -178,20 +182,26 @@
 .cx-3d .fl-premiere:not(.is-flat) .fl-premiere__stage { position: absolute; inset: 0; }
 .cx-3d .fl-premiere:not(.is-flat) .fl-premiere__in { height: 100%; padding: 0; pointer-events: none; opacity: var(--words, 1); }
 .cx-3d .fl-premiere:not(.is-flat) .fl-premiere__in :is(button) { pointer-events: auto; }
+.is-live .fl-premiere__in::before { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 calc(50% - 50vw); width: 52vw; background: linear-gradient(90deg, rgba(10, 4, 4, 0.72), rgba(10, 4, 4, 0.5) 55%, transparent); }
+/* The floor turns to the gold of the closing section, so there is no line between them */
+.is-live .fl-premiere__stage::after { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: 24%; background: linear-gradient(180deg, transparent, var(--cx-gold) 88%); opacity: var(--gold, 0); pointer-events: none; }
+.is-live .fl-premiere__stage .cx-cue { z-index: 2; }
 .cx-3d .fl-premiere.is-out:not(.is-flat) .fl-premiere__in { visibility: hidden; }
 @media (min-width: 901px) {
   .fl-premiere__stick { display: grid; align-items: center; min-height: 100vh; min-height: 100svh; }
   .fl-premiere__stage { position: absolute; inset: 0; }
   .fl-premiere__stage .cx-cue { position: absolute; right: 10%; top: 50%; width: 540px; transform: translateY(-50%); }
   .fl-premiere__in { padding: 80px 0; }
-  .fl-premiere__words { max-width: 500px; }
+  .fl-premiere__words { max-width: min(500px, 38vw); }
   .cx-3d .fl-premiere:not(.is-flat) .fl-premiere__in { display: grid; align-items: center; }
   .cx-3d .fl-premiere:not(.is-flat) .fl-premiere__stage .cx-cue { --s: min(66vh, 42vw); --s: min(66svh, 42vw); right: auto; left: calc(68% - var(--s) / 2); top: auto; bottom: 9vh; bottom: 9svh; width: var(--s); height: var(--s); transform: none; }
 }
 @media (max-width: 900px) {
   .cx-3d .fl-premiere:not(.is-flat) { height: 165vh; height: 165svh; }
-  .cx-3d .fl-premiere:not(.is-flat) .fl-premiere__stage .cx-cue { --s: min(90vw, 45vh); --s: min(90vw, 45svh); left: calc(50% - var(--s) / 2); top: calc(var(--cx-head) + 1svh); width: var(--s); height: var(--s); }
+  .cx-3d .fl-premiere:not(.is-flat) .fl-premiere__stick { --s: min(90vw, 45vh); --at: calc(var(--cx-head) + 8px); }
+  .cx-3d .fl-premiere:not(.is-flat) .fl-premiere__stage .cx-cue { left: calc(50% - var(--s) / 2); top: var(--at); width: var(--s); height: var(--s); }
   .cx-3d .fl-premiere:not(.is-flat) .fl-premiere__in { display: grid; align-items: end; padding-bottom: 24px; }
+  .is-live .fl-premiere__in::before { inset: calc(var(--floor, 50%) - 34px) auto 0 calc(50% - 50vw); width: 100vw; background: linear-gradient(180deg, transparent, rgba(10, 4, 4, 0.84) 90px); }
   .fl-premiere .cx-title--big { font-size: clamp(2.1rem, 9.4vw, 3rem); }
   .fl-premiere .cx-lead { margin-top: 10px !important; font-size: 1.05rem; line-height: 1.5; }
   .fl-premiere .cx-meet__wear { margin-top: 16px; }
