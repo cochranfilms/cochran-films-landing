@@ -281,8 +281,18 @@ a.cx-tile:hover .cx-tile__go .cx-icon { transform: translateX(5px); }
 .cx-photo.is-live { background: #f0a000; }
 .cx-photo.is-live > img { visibility: hidden; }
 .cx-photo.is-live > .cx-scene { opacity: 1; pointer-events: auto; transition: opacity 0.4s; }
+/* A picture of the printer before its first print, there from the start. The real one takes over in the same place. */
+.cx-3d .cx-photo[data-scene="prints"]:not(.is-flat)::after { content: ''; position: absolute; inset: 0; background: #ffb200 url(/assets/ride/printer-desk.webp) center / cover no-repeat; pointer-events: none; }
+.cx-3d .cx-prints[data-scene="prints"]:not(.is-flat)::after { background-image: url(/assets/ride/printer-wide.webp); }
+@media (max-width: 760px) {
+  .cx-3d .cx-photo[data-scene="prints"]:not(.is-flat)::after { background-image: url(/assets/ride/printer-phone.webp); }
+  .cx-3d .cx-prints[data-scene="prints"]:not(.is-flat)::after { background-image: url(/assets/ride/printer-square.webp); }
+}
+.cx-3d .cx-photo[data-scene="prints"].is-live::after { opacity: 0; transition: opacity 0.3s ease-out; }
+.cx-3d .cx-photo[data-scene="prints"].is-live > .cx-scene { transition: none; }
 .cx-photo > .cx-prints__snap { position: absolute; left: clamp(14px, 3vw, 26px); bottom: clamp(14px, 3vw, 26px); z-index: 1; opacity: 0; }
-.cx-photo.is-live > .cx-prints__snap { opacity: 1; }
+.cx-photo.is-live > .cx-prints__snap { opacity: 1; animation: cx-on 0.3s ease-out; }
+@keyframes cx-on { from { opacity: 0; } }
 @media (max-width: 760px) { .cx-photo > .cx-prints__snap { min-height: 46px; padding: 10px 20px; } }
 .cx-prints__snap.is-busy { transform: scale(0.96); }
 .cx-prints__look { position: absolute; left: 50%; top: 18px; z-index: 1; padding: 11px 18px; border: 0; border-radius: 999px; background: #fff; color: #000; font: 700 16px/1.2 var(--cx-body); opacity: 0; pointer-events: none; transform: translateX(-50%); }
