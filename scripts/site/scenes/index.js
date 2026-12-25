@@ -6,11 +6,13 @@
 import { ACESFilmicToneMapping, BoxGeometry, Color, Mesh, MeshBasicMaterial, PCFShadowMap, PMREMGenerator, Scene, SRGBColorSpace, Texture, WebGLRenderer } from 'three';
 import lens from './lens.js';
 import ribbon from './ribbon.js';
+import prints from './prints.js';
 
 /* To take a scene out: delete its line here, its import, and the data-scene on its page. */
 const MAKERS = {
   lens,
   ribbon,
+  prints,
 };
 const mounts = new Set();
 const calm = matchMedia('(prefers-reduced-motion: reduce)');

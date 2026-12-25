@@ -239,6 +239,20 @@ a.cx-tile:hover .cx-tile__go .cx-icon { transform: translateX(5px); }
 .cx-photo { position: relative; overflow: hidden; border-radius: 34px; background: var(--cx-ground); }
 .cx-photo img { width: 100%; height: 100%; object-fit: cover; }
 .cx-photo--45 { aspect-ratio: 4 / 5; }
+/* The print drop (js/scenes.js). On its own, wide slot it only shows when it can run. */
+.cx-photo > .cx-scene { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.cx-photo.is-live { background: #f0a000; }
+.cx-photo.is-live > img { visibility: hidden; }
+.cx-photo.is-live > .cx-scene { opacity: 1; pointer-events: auto; transition: opacity 0.4s; }
+.cx-photo > .cx-prints__snap { position: absolute; left: clamp(14px, 3vw, 26px); bottom: clamp(14px, 3vw, 26px); z-index: 1; opacity: 0; }
+.cx-photo.is-live > .cx-prints__snap { opacity: 1; }
+@media (max-width: 760px) { .cx-photo > .cx-prints__snap { min-height: 46px; padding: 10px 20px; } }
+.cx-prints__snap.is-busy { transform: scale(0.96); }
+.cx-prints__look { position: absolute; left: 50%; top: 18px; z-index: 1; padding: 11px 18px; border: 0; border-radius: 999px; background: #fff; color: #000; font: 700 16px/1.2 var(--cx-body); opacity: 0; pointer-events: none; transform: translateX(-50%); }
+.cx-prints__look:focus-visible { opacity: 1; outline: 3px solid #000; outline-offset: 3px; }
+.cx-prints { display: none; }
+.cx-3d .cx-prints { display: block; aspect-ratio: 16 / 7; margin-bottom: 30px; }
+@media (max-width: 760px) { .cx-3d .cx-prints { aspect-ratio: 1 / 1; } }
 .cx-photo--43 { aspect-ratio: 4 / 3; }
 .cx-photo--169 { aspect-ratio: 16 / 9; }
 .cx-ticks { display: grid; gap: 12px; margin-top: 22px !important; }
