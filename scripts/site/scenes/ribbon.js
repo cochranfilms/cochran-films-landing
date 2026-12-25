@@ -170,10 +170,10 @@ export default async function ribbon({ el, canvas, phone, renderer, rest }) {
   /* Moving it */
   const wrap = (x, m) => ((x % m) + m) % m;
   const ALL = PITCH * N;
-  let pull = 0; // where the hand has put it
+  let pull = PITCH / 2; // where the hand has put it. It starts at rest, the way the picture that stands in for it shows it.
   let speed = 0;
   let held = null;
-  let run = 0;
+  let run = pull;
   let quiet = 0;
   let lastTop = null;
   let hover = null;
@@ -243,7 +243,7 @@ export default async function ribbon({ el, canvas, phone, renderer, rest }) {
   links.addEventListener('keydown', keys);
   const sit = (o, s) => { const q = spot(s); o.P.value.copy(q.p); o.T.value.copy(q.T); o.U.value.copy(q.U); o.Z.value.copy(q.Z); };
   let shownRun = NaN;
-  let lift = 0;
+  let lift = 1;
   let shownHover = null;
   let shownAsked = null;
   let shownLift = -1;

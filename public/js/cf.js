@@ -168,13 +168,16 @@ if (!lite()) {
 const scenes = lite() || !window.WebGL2RenderingContext ? [] : $$('[data-scene]');
 if (scenes.length) {
   root.classList.add('cx-3d');
+  // Through the lens starts out as a light version that needs nothing but a few pictures. The 3D one takes over when it is ready.
+  scenes.filter((el) => el.dataset.scene === 'lens').forEach((el) => import(/* cf:ride */'/js/ride.js?v=2cb952de'/* /cf:ride */).then((m) => m.ride(el)).catch(() => el.classList.add('is-plain')));
+  setTimeout(() => scenes.forEach((el) => el.classList.add('is-plain')), 6000); // whatever happens, the photo is never kept waiting
   // All of them are put together once the page has settled, the closest one first. Someone who scrolls fast moves theirs up.
   const close = new IntersectionObserver((rows) => rows.forEach((r) => {
     if (!r.isIntersecting) return;
     close.unobserve(r.target);
     bring().then((m) => m.mount(r.target)).catch(() => r.target.classList.add('is-flat'));
   }), { rootMargin: '220% 0px' });
-  const code = /* cf:scenes */'/js/scenes.js?v=e644ad28'/* /cf:scenes */;
+  const code = /* cf:scenes */'/js/scenes.js?v=b28d749c'/* /cf:scenes */;
   const bring = () => import(code);
   const watch = () => {
     // The code comes along during the opening film, so it only has to be run afterwards.

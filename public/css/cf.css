@@ -177,17 +177,20 @@ body:has(> .cx-page) { margin: 0; background: var(--cx-ground); }
 @keyframes cx-rise { from { transform: translateY(70px); } to { transform: none; } }
 /* Through the lens (js/scenes.js): the section holds still while you scroll through it. */
 .cx-scene { display: block; pointer-events: none; }
-.cx-3d .cx-pin:not(.is-flat) { height: 250vh; height: 250svh; }
-.cx-3d .cx-pin:not(.is-flat) .cx-pin__stick { position: sticky; top: 0; height: 100vh; height: 100svh; }
-.cx-3d .cx-pin:not(.is-flat) .cx-day { height: 100%; min-height: 0; }
-.cx-3d .cx-pin:not(.is-flat) .cx-day > img { animation: none; transform: none; }
+.cx-3d .cx-pin:is(.is-ride, :not(.is-flat)) { height: 250vh; height: 250svh; }
+.cx-3d .cx-pin:is(.is-ride, :not(.is-flat)) .cx-pin__stick { position: sticky; top: 0; height: 100vh; height: 100svh; }
+.cx-3d .cx-pin:is(.is-ride, :not(.is-flat)) .cx-day { height: 100%; min-height: 0; }
+.cx-3d .cx-pin:is(.is-ride, :not(.is-flat)) .cx-day > img { animation: none; transform: none; }
 .cx-day > .cx-scene { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; visibility: hidden; }
 .cx-pin.is-live .cx-scene { visibility: visible; }
-.cx-pin.is-live .cx-day::before { opacity: var(--shade, 0); }
-.cx-pin.is-live .cx-day__copy { opacity: var(--rise, 0); transform: translateY(calc((1 - var(--rise, 0)) * 70px)); }
+.cx-day > .cx-ride { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; pointer-events: none; }
+.cx-3d .cx-pin:not(.is-ride, .is-live, .is-flat, .is-plain) .cx-day > :is(img, .cx-day__copy) { opacity: 0; }
+.cx-day > .cx-ride.is-done { opacity: 0; transition: opacity 0.45s ease-out; }
+.cx-pin:is(.is-live, .is-ride) .cx-day::before { opacity: var(--shade, 0); }
+.cx-pin:is(.is-live, .is-ride) .cx-day__copy { opacity: var(--rise, 0); transform: translateY(calc((1 - var(--rise, 0)) * 70px)); }
 @media (max-width: 760px) {
-  .cx-3d .cx-pin:not(.is-flat) { height: 180vh; height: 180svh; }
-  .cx-3d .cx-pin:not(.is-flat) .cx-day__copy { padding-bottom: 124px; }
+  .cx-3d .cx-pin:is(.is-ride, :not(.is-flat)) { height: 180vh; height: 180svh; }
+  .cx-3d .cx-pin:is(.is-ride, :not(.is-flat)) .cx-day__copy { padding-bottom: 124px; }
 }
 @keyframes cx-zoom { from { transform: scale(1.14); } to { transform: none; } }
 @supports (animation-timeline: view()) {
@@ -247,6 +250,12 @@ a.cx-tile:hover .cx-tile__go .cx-icon { transform: translateX(5px); }
 .cx-wall > .cx-scene { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .cx-wall.is-live > .cx-scene { visibility: visible; pointer-events: auto; }
 .cx-wall.is-live .cx-wall__tilt { visibility: hidden; }
+/* A picture of the ribbon at rest, there from the start. The real one takes over in the same place. */
+.cx-3d .cx-wall[data-scene]:not(.is-flat) .cx-wall__tilt { opacity: 0; }
+.cx-3d .cx-wall[data-scene]:not(.is-flat)::after { content: ''; position: absolute; inset: 0; background: url(/assets/wall/ribbon-wide.webp) center / auto 100% no-repeat; pointer-events: none; }
+@media (max-width: 1640px) { .cx-3d .cx-wall[data-scene]:not(.is-flat)::after { background-image: url(/assets/wall/ribbon-desk.webp); } }
+@media (max-width: 759px) { .cx-3d .cx-wall[data-scene]:not(.is-flat)::after { background-image: url(/assets/wall/ribbon-tall.webp); } }
+.cx-3d .cx-wall[data-scene].is-live::after { opacity: 0; transition: opacity 0.4s ease-out 0.05s; }
 .cx-wall .cx-reel a { position: absolute; left: 50%; bottom: 22px; max-width: calc(100% - 40px); padding: 11px 18px; border-radius: 999px; background: #fff; color: #000; font-weight: 700; text-decoration: none; opacity: 0; pointer-events: none; transform: translateX(-50%); }
 .cx-wall .cx-reel a:focus-visible { opacity: 1; outline: 3px solid var(--cx-gold); outline-offset: 3px; }
 @supports (animation-timeline: view()) {

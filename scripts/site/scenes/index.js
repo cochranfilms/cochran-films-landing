@@ -283,7 +283,8 @@ class Mount {
     this.canvas.after(studio.canvas);
     this.paint();
     // Someone who got here before it was ready sees it come up, not pop in
-    if (performance.now() - this.born < 400) studio.canvas.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' });
+    // (unless it has a stand-in on top, which fades to show it)
+    if (performance.now() - this.born < 400 && !this.el.matches('.is-ride, .cx-wall')) studio.canvas.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' });
   }
 
   /**
