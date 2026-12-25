@@ -572,3 +572,30 @@ html:not(.cx-js) .cx-view__picks { display: none; }
 .cx-price__line { font-size: 1.05rem; font-weight: 600; line-height: 1.4; }
 .cx-hero li.cx-spot { cursor: default; }
 .cx-tile--phone > img { box-sizing: border-box; height: 70%; padding: 20px 28px 0 45%; background: var(--cx-gold); }
+
+/* ——— Ask us: words and Cue on one side, the form on the other ——— */
+.cx-ask { overflow: hidden; }
+.cx-ask__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 580px); gap: clamp(30px, 5vw, 80px); align-items: center; }
+.cx-ask .cx-cue { width: 320px; height: 346px; margin: 6px 0 -40px -24px; }
+.cx-page .cx-reach--ink a, .cx-reach--ink .cx-icon { color: #000; }
+.cx-page .cx-reach--ink a:hover { color: #000; text-decoration: underline; text-underline-offset: 4px; }
+.cx-form__status { color: var(--cx-ink); font-weight: 700; text-align: center; }
+.cx-form__status:empty { display: none; }
+/* One review, said out loud */
+.cx-oneword figure { max-width: 940px; margin: 0 auto; text-align: center; }
+.cx-oneword blockquote { margin: 28px 0 0; color: #fff; font: 700 clamp(1.25rem, 2.5vw, 1.9rem)/1.42 var(--cx-body); letter-spacing: -0.025em; text-wrap: pretty; }
+.cx-oneword figcaption { margin-top: 24px; }
+.cx-oneword figcaption b { display: block; color: #fff; font-size: 1.15rem; }
+.cx-film--tall { width: min(360px, 100%); margin-inline: auto; aspect-ratio: 9 / 16; }
+.cx-photo--plan { background: #fff; }
+.cx-photo--plan img { object-fit: contain; }
+.cx-photo--hero { border-radius: 34px; box-shadow: 0 0 0 1px rgba(255, 178, 0, 0.5), 0 40px 120px rgba(255, 178, 0, 0.22); }
+/* How far a fundraiser got */
+.cx-goal { position: relative; display: flex; align-items: center; justify-content: space-between; height: clamp(110px, 15vw, 170px); overflow: hidden; border-radius: 999px; background: #efe8d8; }
+.cx-goal i { position: absolute; inset: 0 25% 0 0; border-radius: 999px; background: var(--cx-gold); transform-origin: 0 50%; }
+.cx-goal b { position: relative; padding-left: clamp(26px, 5vw, 60px); color: #000; font: 800 clamp(2.2rem, 7vw, 5rem)/1 var(--cx-display); letter-spacing: -0.06em; }
+.cx-goal span { position: relative; padding-right: clamp(14px, 3vw, 44px); color: var(--cx-ink); font: 800 clamp(0.95rem, 2.2vw, 1.8rem)/1 var(--cx-display); letter-spacing: -0.04em; }
+@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { .cx-goal i { animation: cx-fill linear both; animation-timeline: view(); animation-range: entry 40% cover 48%; } } }
+@keyframes cx-fill { from { transform: scaleX(0.2); } }
+@media (max-width: 1040px) { .cx-ask__in { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) { .cx-ask .cx-cue { width: 230px; height: 248px; margin: 0 auto -30px; } }

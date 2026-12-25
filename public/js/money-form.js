@@ -73,7 +73,8 @@
         last = Date.now();
         form.reset();
         if (loaded) loaded.value = String(Date.now());
-        if (status) status.textContent = "Message sent. We respond within 24 hours.";
+        if (status) status.textContent = "Got it! We’ll write back within 24 hours.";
+        form.dispatchEvent(new CustomEvent("cf:sent", { bubbles: true }));
       }).catch(function (error) {
         if (status) status.textContent = error.message || "Unable to send. Call (470) 420-2169.";
       }).finally(function () {

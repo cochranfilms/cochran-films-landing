@@ -126,6 +126,12 @@ document.addEventListener('cue:tap', (e) => {
   el.cxBoard = ((el.cxBoard || 0) + 1) % boards.length;
   setTimeout(() => el.cueStage && el.cueStage.setSlate(boards[el.cxBoard]), 260);
 });
+/* A note went out: Cue cheers. */
+document.addEventListener('cf:sent', (e) => {
+  const scene = e.target.closest('[data-cue-scene]');
+  const el = scene && $('[data-cue-sent]', scene);
+  if (el && el.cueStage) el.cueStage.pose('cheer', 4200);
+});
 /* Links that Cue points at. */
 $$('[data-point]').forEach((a) => {
   const point = () => {
