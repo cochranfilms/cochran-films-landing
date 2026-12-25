@@ -246,7 +246,8 @@ export class Stage {
     if (this.squash > 0) { this.squash -= dt; s.sq -= Math.max(0, this.squash) * 0.5; }
     // Way in
     if (!this.entered && this.visible) {
-      this.enterT += dt;
+      // Real seconds, not drawn ones, so a slow phone lands on time instead of leaving an empty stage.
+      this.enterT += this.wall || dt;
       const how = this.el.dataset.cueEnter;
       const f = Math.min(1, this.enterT / 0.95);
       const wait = Number(this.el.dataset.cueDelay || 0);
@@ -310,6 +311,8 @@ function loop(now) {
     for (const s of stages) if (s.visible && s.w > 1) { any = true;
       // A tiny Cue looks the same at half the frames, and a phone stays cool.
       s.owed = (s.owed || 0) + dt;
+      s.wall = s.seenAt && !s.entered ? (now - s.seenAt) / 1000 : 0;
+      if (!(s.w <= 190 && s.owed < 0.03)) s.seenAt = now;
       if (s.w <= 190 && s.owed < 0.03) continue;
       s.measure(); s.draw(s.step(Math.min(0.05, s.owed))); s.owed = 0;
     }
