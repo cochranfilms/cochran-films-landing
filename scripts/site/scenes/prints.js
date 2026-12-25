@@ -11,7 +11,8 @@ const H = 1.08;
 const MOST = 8;
 const SLOT = { y: 0.62, z: 0.44 };
 const P = '/assets/photos/';
-/* What comes out: [picture, middle of the crop across and down, how much of it] */
+/** What comes out: [picture, middle of the crop across and down, how much of it]
+ * @type {[string, number, number, number][]} */
 const SHOTS = [
   [`${P}inaugural-ball.webp`, 0.5, 0.55, 1], [`${P}event-community.webp`, 0.62, 0.45, 0.94], [`${P}event-interview.webp`, 0.5, 0.5, 0.96], [`${P}inaugural-ball.webp`, 0.47, 0.56, 0.44],
   [`${P}dj-popo.webp`, 0.47, 0.42, 0.72], [`${P}inaugural-ball.webp`, 0.2, 0.56, 0.4], ['/assets/films/black-business.webp', 0.9, 0, 0.5], [`${P}inaugural-ball.webp`, 0.78, 0.56, 0.42],

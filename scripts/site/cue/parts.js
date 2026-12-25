@@ -87,17 +87,18 @@ export function materials() {
     [shine('#ffffff', { vertexColors: true }), ['gold', 'barrel']],
     [new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.06 }), ['eye', 'iris', 'pupil', 'nose']],
   ];
-  const kin = new Map(kinds.flatMap(([material, names]) => names.map((n) => [mats[n], { material, color: mats[n].color }])));
+  const kin = new Map(kinds.flatMap(([material, names]) => /** @type {string[]} */ (names).map((n) => /** @type {[any, any]} */ ([mats[n], { material, color: mats[n].color }]))));
   mats.family = (m) => kin.get(m) || null;
   let worn = 'cream';
   mats.wear = (name) => { const j = JACKETS[name] ? name : 'cream'; if (j === worn) return; worn = j; mats.jacket.color.set(JACKETS[j][0]); mats.trim.color.set(JACKETS[j][1]); };
   return mats;
 }
 
+/** @type {(geo: any, mat: any, parent?: any, pos?: number[], rot?: number[]) => any} */
 const mesh = (geo, mat, parent, pos, rot) => {
   const m = new Mesh(geo, mat);
-  if (pos) m.position.set(...pos);
-  if (rot) m.rotation.set(...rot);
+  if (pos) m.position.fromArray(pos);
+  if (rot) m.rotation.set(rot[0], rot[1], rot[2]);
   m.castShadow = true;
   m.receiveShadow = true;
   if (parent) parent.add(m);
@@ -376,7 +377,7 @@ export function face(mats) {
   const at = (a, r) => [Math.sin(a) * r, Math.cos(a) * r];
   const corners = [Math.PI / 3, Math.PI, -Math.PI / 3].map((a) => at(a, R));
   const mid = (p, q, k) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k];
-  corners.forEach((c, i) => { const n = corners[(i + 1) % 3]; const p = corners[(i + 2) % 3]; const a = mid(c, p, 0.3); const b = mid(c, n, 0.3); if (!i) tri.moveTo(...a); else tri.lineTo(...a); tri.quadraticCurveTo(...c, ...b); });
+  corners.forEach((c, i) => { const n = corners[(i + 1) % 3]; const p = corners[(i + 2) % 3]; const a = mid(c, p, 0.3); const b = mid(c, n, 0.3); if (!i) tri.moveTo(a[0], a[1]); else tri.lineTo(a[0], a[1]); tri.quadraticCurveTo(c[0], c[1], b[0], b[1]); });
   tri.closePath();
   const nose = mesh(smooth(new ExtrudeGeometry(tri, { depth: 0.05, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.075, bevelSegments: 8, curveSegments: 14 }), 1.2), mats.nose, g);
   nose.scale.set(0.86, 0.68, 0.9);
@@ -642,6 +643,7 @@ const _c = new Color();
 export function slate(mats) {
   const g = new Group();
   const board = mesh(new RoundedBoxGeometry(1.5, 1.0, 0.09, 4, 0.045), mats.dark, g);
+  /** @type {Mesh<BufferGeometry, any>} */
   const face = new Mesh(new RingGeometry(0, 1, 4), new MeshPhysicalMaterial({ roughness: 0.6 }));
   face.geometry.dispose();
   const plane = new BufferGeometry();

@@ -110,7 +110,7 @@ function footer(bandName) {
         <div class="cx-foot__talk"><a href="tel:+14704202169">${icon('phone')}(470) 420-2169</a><a href="mailto:info@cochranfilms.com">${icon('mail')}info@cochranfilms.com</a>
         <div class="cx-foot__social"><a href="https://www.instagram.com/cochran.films">${brand('instagram')}<span class="cx-hide">Instagram</span></a><a href="https://www.youtube.com/@cochranfilmsllc">${brand('youtube')}<span class="cx-hide">YouTube</span></a><a href="https://github.com/cochranfilms">${brand('github')}<span class="cx-hide">GitHub</span></a></div></div>
       </div>
-      ${COLS.map(([t, links]) => `<div><h2>${t}</h2><ul>${links.map(([a, h]) => `<li><a href="${h}">${a}</a></li>`).join('')}</ul></div>`).join('\n      ')}
+      ${/** @type {[string, string[][]][]} */ (COLS).map(([t, links]) => `<div><h2>${t}</h2><ul>${links.map(([a, h]) => `<li><a href="${h}">${a}</a></li>`).join('')}</ul></div>`).join('\n      ')}
     </div>
     <div class="cx-foot__end"><p>© 2026 Cochran Films LLC. Douglasville, GA 30134.</p><ul><li><a href="/privacy-policy">Privacy</a></li><li><a href="/terms">Terms</a></li></ul></div>
   </div>

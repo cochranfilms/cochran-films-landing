@@ -5,7 +5,9 @@
 const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const path = (location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1')) || '/';
+/** @type {(s: string, el?: ParentNode) => any} */
 const $ = (s, el = document) => el.querySelector(s);
+/** @type {(s: string, el?: ParentNode) => any[]} */
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 root.classList.add('cx-js');
 
@@ -114,7 +116,7 @@ const cues = $$('.cx-cue[data-cue]');
 let loaded = null;
 const lite = () => calm.matches || (navigator.connection && navigator.connection.saveData);
 function load() {
-  if (!loaded) loaded = import(/* cf:cue */'/js/cue.js?v=6e6c6ab8'/* /cf:cue */).then(() => { window.CFCue.wear(outfit()); return window.CFCue.ready(); }).then(() => window.CFCue).catch(() => null);
+  if (!loaded) loaded = import(/* cf:cue */'/js/cue.js?v=d2fc9d4b'/* /cf:cue */).then(() => { window.CFCue.wear(outfit()); return window.CFCue.ready(); }).then(() => window.CFCue).catch(() => null);
   return loaded;
 }
 function live(el) { return load().then((cue) => (cue ? cue.mount(el) : null)); }
@@ -132,7 +134,7 @@ if (scenes.length) {
   const close = new IntersectionObserver((rows) => rows.forEach((r) => {
     if (!r.isIntersecting) return;
     close.unobserve(r.target);
-    import(/* cf:scenes */'/js/scenes.js?v=4527e5e7'/* /cf:scenes */).then((m) => m.mount(r.target)).catch(() => r.target.classList.add('is-flat'));
+    import(/* cf:scenes */'/js/scenes.js?v=c4b9f82c'/* /cf:scenes */).then((m) => m.mount(r.target)).catch(() => r.target.classList.add('is-flat'));
   }), { rootMargin: '600px 0px' });
   const watch = () => scenes.forEach((el) => close.observe(el));
   if (document.readyState === 'complete') watch(); else addEventListener('load', watch);
@@ -140,7 +142,7 @@ if (scenes.length) {
 /* A clap of the board snaps the aperture behind it. */
 document.addEventListener('cue:clap', (e) => { const i = e.target.closest('[data-cue-scene]') && $('[data-iris]', e.target.closest('[data-cue-scene]')); if (i && i.cxIris) i.cxIris.snap(); });
 document.addEventListener('cue:tap', (e) => {
-  const el = e.target;
+  const el = /** @type {HTMLElement} */ (e.target);
   const boards = (el.dataset.cueBoards || '').split('||').filter(Boolean);
   if (!boards.length || !el.cueStage) return;
   el.cxBoard = ((el.cxBoard || 0) + 1) % boards.length;
@@ -149,6 +151,7 @@ document.addEventListener('cue:tap', (e) => {
 /* ——— Pointing. Whatever you are about to press, the Flare beside it points straight at it for as long as you are on it. ——— */
 let aimer = null;
 let aimed = null;
+/** @type {any} */
 let letGo = 0;
 function besides(a) {
   const area = a.closest('.cx-menu, .cx-guide__panel, .cta-card, section');
@@ -349,7 +352,7 @@ function guide() {
   };
   btn.addEventListener('click', () => open(true));
   $('.cx-guide__close', box).addEventListener('click', () => { open(false); btn.focus({ preventScroll: true }); });
-  document.addEventListener('pointerdown', (e) => { if (isOpen() && !box.contains(e.target)) open(false); });
+  document.addEventListener('pointerdown', (e) => { if (isOpen() && !box.contains(/** @type {Node} */ (e.target))) open(false); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) { open(false); btn.focus({ preventScroll: true }); } });
   panel.addEventListener('click', (e) => { const a = e.target.closest('a'); if (a) { tell('guide_click', { href: a.getAttribute('href') }); open(false); } });
   // Any page can open it: <button data-guide>
@@ -379,6 +382,7 @@ function guide() {
 
   // Says a few short things on the way down, never more than three.
   let said = 0;
+  /** @type {any} */
   let quiet = 0;
   function hush() { clearTimeout(quiet); box.classList.remove('is-saying'); }
   function say(words, pose) {
@@ -449,6 +453,7 @@ document.addEventListener('cf:none', (e) => feel(e.target, 'shrug', 3200));
 document.addEventListener('cf:sent', (e) => { const s = feel(e.target, 'cheer', 4200); if (s) s.hop(1); });
 
 let dozing = null;
+/** @type {any} */
 let quietT = 0;
 const stir = () => {
   clearTimeout(quietT);

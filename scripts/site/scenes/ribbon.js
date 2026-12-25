@@ -8,6 +8,7 @@ import { BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Doubl
 const TALL = 0.686;
 const WIDE = TALL * 1.6;
 const PITCH = WIDE * 2 + 0.115;
+/** @type {[RegExp, string][]} */
 const SECTION = [[/tpain/, 'iheart'], [/shawnta/, 'shawnta'], [/house|drone|kitchen/, 'realestate'], [/ball/, 'civic'], [/./, 'production']];
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
@@ -170,7 +171,7 @@ export default async function ribbon({ el, canvas, picture, phone, renderer }) {
     a.textContent = img.alt;
     links.append(a);
   });
-  const doors = [...links.children];
+  const doors = [...links.querySelectorAll('a')];
   el.append(canvas, links);
 
   /* Moving it */
@@ -232,7 +233,7 @@ export default async function ribbon({ el, canvas, picture, phone, renderer }) {
   canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('pointerleave', away);
   links.addEventListener('focusin', (e) => {
-    const n = doors.indexOf(e.target);
+    const n = doors.indexOf(/** @type {HTMLAnchorElement} */ (e.target));
     // The nearest copy of that picture
     const base = Math.floor(run / PITCH);
     asked = base + wrap(n - base + 7, N) - 7;
@@ -241,7 +242,7 @@ export default async function ribbon({ el, canvas, picture, phone, renderer }) {
   links.addEventListener('focusout', () => { asked = null; });
   const keys = (e) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    const n = doors.indexOf(document.activeElement);
+    const n = doors.indexOf(/** @type {HTMLAnchorElement} */ (document.activeElement));
     if (n < 0) return;
     e.preventDefault();
     doors[wrap(n + (e.key === 'ArrowRight' ? 1 : -1), N)].focus({ preventScroll: true });

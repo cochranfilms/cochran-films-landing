@@ -83,6 +83,8 @@ class Mount {
     this.live = false;
     this.w = 0;
     this.h = 0;
+    this.W = 0;
+    this.H = 0;
     this.step = 0;
     this.slow = 0;
     this.pace = 16;

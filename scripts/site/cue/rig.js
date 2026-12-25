@@ -116,10 +116,10 @@ export class Rig {
   }
 
   arm(skin, h, side, s) {
-    const to = a.set(...s.p);
-    F.set(...s.f).normalize();
-    this.limb(skin, p1.set(side * 0.44, 0.74, 0.03), to, X.set(...s.e).multiplyScalar(0.6), 1.15);
-    Q.set(...s.q);
+    const to = a.fromArray(s.p);
+    F.fromArray(s.f).normalize();
+    this.limb(skin, p1.set(side * 0.44, 0.74, 0.03), to, X.fromArray(s.e).multiplyScalar(0.6), 1.15);
+    Q.fromArray(s.q);
     Q.addScaledVector(F, -Q.dot(F)).normalize();
     X.crossVectors(F, Q);
     m4.makeBasis(X, F, Q);

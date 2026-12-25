@@ -6,6 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
+    "typecheck": "npm --prefix scripts/site run typecheck",
+    "build": "npm --prefix scripts/site run build",
     "test": "node scripts/portfolio-builder-smoke.js",
     "cleanup-tests": "node scripts/cleanup-tests.js --dry-run",
     "cleanup-tests:list": "node scripts/cleanup-tests.js --list",

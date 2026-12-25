@@ -108,7 +108,7 @@ function makeWorld() {
   const camera = new PerspectiveCamera(19, 1, 1, 60);
   const rig = new Rig();
   scene.add(rig.scene);
-  world = { canvas, renderer, scene, camera, rig, w: 0, h: 0, slow: 0, frames: 0 };
+  world = { canvas, renderer, scene, camera, rig, w: 0, h: 0, slow: 0, frames: 0, ready: Promise.resolve(), go: false };
   // Built away from the page's own work where the browser can, so nothing freezes while the surfaces are made ready.
   world.ready = renderer.compileAsync ? Promise.race([renderer.compileAsync(scene, camera), new Promise((go) => setTimeout(go, 2500))]).catch(() => {}) : Promise.resolve();
   world.ready.then(() => { world.go = true; kick(); });
@@ -129,6 +129,8 @@ const STILL = { pointL: 'point-left', pointR: 'point-right', pointD: 'point-down
 export class Stage {
   constructor(el) {
     this.el = el;
+    this.nx = 0;
+    this.wall = 0;
     this.name = POSES[el.dataset.cue] ? el.dataset.cue : 'stand';
     this.home = this.name;
     this.frame = FRAMES[el.dataset.cueFrame] || FRAMES.full;
@@ -370,9 +372,8 @@ export class Stage {
     }
     // Looks at you: the eyes get there first, then the head, then the shoulders
     if (this.look) {
-      const idle = this.gaze || performance.now() - pointer.at > 3200;
-      if (this.gaze) this.at = this.gaze;
-      else if (idle) {
+      const idle = performance.now() - pointer.at > 3200;
+      if (idle) {
         this.glance = (this.glance || 0) - dt;
         if (this.glance < 0) { this.glance = 1.1 + Math.random() * 2.2; this.at = Math.random() < 0.45 ? [0, 0] : [Math.random() * 1.3 - 0.65, Math.random() * 0.7 - 0.3]; }
       }
@@ -436,7 +437,7 @@ export class Stage {
 
   /** Mane, tail and tape have weight: they are pulled along by the body, late, and settle after it stops. */
   trail(s, dt) {
-    const air = s.up + (this.entered ? 0 : this.air || 0) + (this.lift || 0);
+    const air = s.up + (this.entered ? 0 : this.air || 0);
     const at = [s.x + s.lz * -2 + Math.sin(s.ry) * 0.4, s.y + air + s.sq * 1.6, s.ry + s.by + s.hy, s.hx + s.lx, s.hz + s.lz];
     const { lag } = this;
     if (!this.was || dt <= 0) { this.was = at; return; }
@@ -475,7 +476,7 @@ export class Stage {
     const H = Math.round(this.h * dpr);
     if (world.w < W || world.h < H) { world.w = Math.max(world.w, W); world.h = Math.max(world.h, H); renderer.setSize(world.w, world.h, false); }
     if (this.canvas.width !== W || this.canvas.height !== H) { this.canvas.width = W; this.canvas.height = H; }
-    rig.apply(s, { lag: this.lag, ripple: this.ripple, slate: this.slate, shadow: this.shadow, air: (this.entered ? 0 : this.air) + (this.lift || 0), jacket: this.el.dataset.cueJacket || look.jacket, shades: look.shades });
+    rig.apply(s, { lag: this.lag, ripple: this.ripple, slate: this.slate, shadow: this.shadow, air: this.entered ? 0 : this.air, jacket: this.el.dataset.cueJacket || look.jacket, shades: look.shades });
     rig.scene.scale.setScalar(this.grow || 1);
     const f = this.frame;
     const aspect = W / H;

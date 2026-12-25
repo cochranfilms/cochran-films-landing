@@ -76,7 +76,8 @@ function lines(title) {
   return { white: words.slice(0, at).join(' '), gold: words.slice(at).join(' ') };
 }
 
-const jobs = Object.entries(PAGES).map(([file, [eyebrow, head, lead, pose, prints, name]]) => ({ file, eyebrow, white: head.slice(0, -1).join('<br>'), gold: head[head.length - 1], lead, pose, prints, name: name || file.replace(/\.html$/, '').replace('index', 'home').replace('work/', 'work-') }));
+/** @type {any[]} */
+const jobs = Object.entries(/** @type {Record<string, any[]>} */ (PAGES)).map(([file, [eyebrow, head, lead, pose, prints, name]]) => ({ file, eyebrow, white: head.slice(0, -1).join('<br>'), gold: head[head.length - 1], lead, pose, prints, name: name || file.replace(/\.html$/, '').replace('index', 'home').replace('work/', 'work-') }));
 readdirSync(new URL('blog/posts/', root)).filter((f) => f.endsWith('.html')).sort().forEach((f, i) => {
   const slug = f.replace('.html', '');
   const html = readFileSync(new URL(`blog/posts/${f}`, root), 'utf8');
@@ -145,12 +146,15 @@ if (!args.includes('--tags')) {
   mkdirSync(new URL('assets/share/', root), { recursive: true });
   for (const j of picked) {
     html = page(j);
-    await tab.goto(`http://localhost:${server.address().port}/`, { waitUntil: 'load' });
+    await tab.goto(`http://localhost:${/** @type {import('node:net').AddressInfo} */ (server.address()).port}/`, { waitUntil: 'load' });
     const bad = await tab.evaluate(async () => {
       await document.fonts.ready;
       await Promise.all([document.fonts.load('800 80px Poppins'), document.fonts.load('700 23px Inter')]);
       // The biggest size at which every line fits its box
-      const h = document.querySelector('h1'); const box = document.querySelector('.words'); const eye = document.querySelector('.eye');
+      /** @type {(s: string) => any} */
+      const one = (s) => document.querySelector(s);
+      const h = one('h1'); const box = one('.words'); const eye = one('.eye');
+      /** @type {any[]} */
       const spans = [...h.children];
       for (let s = 92; s > 34; s -= 1) { h.style.fontSize = `${s}px`; if (h.scrollWidth <= box.clientWidth && spans.every((x) => x.offsetWidth <= box.clientWidth + 1) && h.offsetHeight + eye.offsetHeight + 16 <= box.clientHeight) break; }
       return [...document.images].filter((i) => !i.naturalWidth).map((i) => i.src);

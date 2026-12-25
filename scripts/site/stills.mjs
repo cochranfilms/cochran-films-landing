@@ -24,7 +24,7 @@ const server = createServer(async (req, res) => {
     res.end(path ? await readFile(path) : '<!doctype html><link rel="stylesheet" href="/css/cf-chrome.css"><body style="background:none;font-family:Poppins">');
   } catch { res.statusCode = 404; res.end(); }
 }).listen(0);
-const base = `http://localhost:${server.address().port}/`;
+const base = `http://localhost:${/** @type {import('node:net').AddressInfo} */ (server.address()).port}/`;
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1000, height: 1000 }, reducedMotion: 'reduce' });
 await page.addInitScript(() => { window.cxSoft = true; });
@@ -41,9 +41,9 @@ for (const [name, [pose, frame, w, h, board]] of Object.entries(STILLS)) {
     d.style.cssText = `position:relative;width:${W}px;height:${H}px`;
     Object.assign(d.dataset, { cue: p, cueFrame: f, cueSlate: b || '' });
     document.body.append(d);
-    const s = CFCue.mount(d);
+    const s = window.CFCue.mount(d);
     const url = s.canvas.toDataURL('image/webp', 0.9);
-    CFCue.unmount(d);
+    window.CFCue.unmount(d);
     return url;
   }, [pose, frame, w, h, board]);
   const buf = Buffer.from(data.split(',')[1], 'base64');

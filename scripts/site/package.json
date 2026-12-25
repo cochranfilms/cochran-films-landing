@@ -9,8 +9,11 @@
     "chrome": "node chrome.mjs"
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/three": "^0.170.0",
     "esbuild": "^0.24.0",
     "lucide-static": "^1.96.0",
-    "three": "^0.170.0"
+    "three": "^0.170.0",
+    "typescript": "5.7"
   }
 }
