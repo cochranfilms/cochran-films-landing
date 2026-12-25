@@ -114,7 +114,7 @@ const cues = $$('.cx-cue[data-cue]');
 let loaded = null;
 const lite = () => calm.matches || (navigator.connection && navigator.connection.saveData);
 function load() {
-  if (!loaded) loaded = import(/* cf:cue */'/js/cue.js?v=27f49e4c'/* /cf:cue */).then(() => { window.CFCue.wear(outfit()); return window.CFCue.ready(); }).then(() => window.CFCue).catch(() => null);
+  if (!loaded) loaded = import(/* cf:cue */'/js/cue.js?v=8c800437'/* /cf:cue */).then(() => { window.CFCue.wear(outfit()); return window.CFCue.ready(); }).then(() => window.CFCue).catch(() => null);
   return loaded;
 }
 function live(el) { return load().then((cue) => (cue ? cue.mount(el) : null)); }
@@ -124,6 +124,18 @@ if (!lite()) {
   const near = new IntersectionObserver((rows) => rows.forEach((r) => { if (r.isIntersecting) { near.unobserve(r.target); live(r.target); } }), { rootMargin: '300px' });
   const start = () => (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(() => cues.forEach((el) => { if (!el.closest('.cx-menu')) near.observe(el); }), { timeout: 1200 });
   if (document.readyState === 'complete') start(); else addEventListener('load', start);
+}
+/* ——— The 3D scenes. Each one loads when it is close, and gives its section back as it was if it can't run. ——— */
+const scenes = lite() || !window.WebGL2RenderingContext ? [] : $$('[data-scene]');
+if (scenes.length) {
+  root.classList.add('cx-3d');
+  const close = new IntersectionObserver((rows) => rows.forEach((r) => {
+    if (!r.isIntersecting) return;
+    close.unobserve(r.target);
+    import(/* cf:scenes */'/js/scenes.js?v=aad92d1e'/* /cf:scenes */).then((m) => m.mount(r.target)).catch(() => r.target.classList.add('is-flat'));
+  }), { rootMargin: '600px 0px' });
+  const watch = () => scenes.forEach((el) => close.observe(el));
+  if (document.readyState === 'complete') watch(); else addEventListener('load', watch);
 }
 /* A clap of the board snaps the aperture behind it. */
 document.addEventListener('cue:clap', (e) => { const i = e.target.closest('[data-cue-scene]') && $('[data-iris]', e.target.closest('[data-cue-scene]')); if (i && i.cxIris) i.cxIris.snap(); });

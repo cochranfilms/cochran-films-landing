@@ -523,7 +523,9 @@ function loop(now) {
     // Falling behind for half a second or so means a step down. One long pause (a tab waking up) does not count.
     if (any && raw < 1500 && document.readyState === 'complete') {
       world.pace = (world.pace || raw) * 0.92 + raw * 0.08;
-      world.slow = raw > level.due ? world.slow + Math.min(6, raw / level.due) : Math.max(0, world.slow - 0.6);
+      // While a scene shares the screen, slow frames are the scene's to fix.
+      const alone = now - (window.cxBusy || 0) > 400;
+      world.slow = alone && raw > level.due ? world.slow + Math.min(6, raw / level.due) : Math.max(0, world.slow - 0.6);
       if (world.slow > 34) {
         world.slow = 0;
         level.down(world.pace);

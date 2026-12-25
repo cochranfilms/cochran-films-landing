@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "cue": "esbuild cue/index.js --bundle --minify --format=esm --target=es2020 --outfile=../../public/js/cue.js",
+    "bundle": "node build.mjs",
+    "build": "npm run typecheck && npm run bundle && npm run chrome",
+    "typecheck": "tsc -p .",
     "chrome": "node chrome.mjs"
   },
   "devDependencies": {
