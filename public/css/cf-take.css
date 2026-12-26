@@ -56,6 +56,8 @@ html:not(.cx-3d) .cx-one, .cx-3d:has(.cx-take.is-flat) .cx-one { display: none; 
 .cx-inside p { margin: 0 14px 0 0; color: rgba(255, 255, 255, 0.8); font-size: 1rem; }
 .cx-inside strong { margin-right: 8px; color: #fff; font: 800 1.25rem/1 var(--cx-display, var(--cx-body)); }
 .cx-inside__back { border-color: var(--cx-gold) !important; }
+.cx-inside a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 22px; background: var(--cx-gold); color: #000; font: 700 0.95rem/1 var(--cx-body); text-decoration: none; }
+.cx-inside a:is(:hover, :focus-visible) { background: #fff; color: #000; }
 @keyframes cx-inside { from { opacity: 0; transform: translate(-50%, 10px); } }
 .cx-take:has(.is-in) .cx-take__shade { opacity: 0; transition: opacity 0.5s; }
 .cx-take.is-over { cursor: pointer; }

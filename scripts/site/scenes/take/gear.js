@@ -37,15 +37,23 @@ export const lens = (deg) => 12 / Math.tan((deg * Math.PI) / 360);
 
 const POS = new Vector3();
 const LOOK = new Vector3();
-/** Puts the camera on its mark. A tall screen steps back by `back` so the subject still fits. */
-export function shoot(camera, track, x, { back = 1, dx = 0, dy = 0 } = {}) {
+/** Slides the picture on the film plane, the way a view camera does: the subject stands to one side and nothing leans. In screens. */
+export function shift(camera, sx, sy) {
+  camera.updateProjectionMatrix();
+  camera.projectionMatrix.elements[8] = -2 * sx; camera.projectionMatrix.elements[9] = -2 * sy;
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+}
+/** Puts the camera on its mark. A tall screen steps back by `back` so the subject still fits. sx, sy: how far off center the subject stands. */
+export function shoot(camera, track, x, { back = 1, dx = 0, dy = 0, sx = 0, sy = 0 } = {}) {
   const mm = track.at(x, POS, LOOK);
   camera.position.copy(POS).sub(LOOK).multiplyScalar(back).add(LOOK);
   camera.position.x += dx;
   camera.position.y += dy;
   camera.lookAt(LOOK);
   const f = fov(mm);
-  if (Math.abs(camera.fov - f) > 1e-4) { camera.fov = f; camera.updateProjectionMatrix(); }
+  const e = camera.projectionMatrix.elements;
+  if (Math.abs(camera.fov - f) > 1e-4 || Math.abs(e[8] + 2 * sx) > 1e-5 || Math.abs(e[9] + 2 * sy) > 1e-5) { camera.fov = f; shift(camera, sx, sy); }
+  camera.updateMatrixWorld();
 }
 
 /* ——— The hidden cuts. The thing that passes close is really there in the set. This is what it looks like when it fills
@@ -116,14 +124,17 @@ export function veil() {
 
 /* ——— The visitor's hands: a sideways drag with a little weight, where the mouse leans, and a tap. ——— */
 const PRESS = 'a, button, input, select, textarea, label, summary, video, iframe, [data-keep]';
-export function hands(el, { tap, wake }) {
-  const me = { x: 0, y: 0, vx: 0, on: false, lx: 0, ly: 0, tx: 0, ty: 0, moved: 0, last: 0, nx: 0, ny: 0 };
+/** grab(x, y) says what is under the hand: a name, and that thing gets the drag, or nothing, and the whole set does. */
+/** @param {any} el @param {{ tap: Function, wake: Function, grab?: (x: number, y: number) => string }} how */
+export function hands(el, { tap, wake, grab = (_x, _y) => '' }) {
+  const me = { x: 0, y: 0, vx: 0, on: false, lx: 0, ly: 0, tx: 0, ty: 0, moved: 0, last: 0, nx: 9, ny: 9, grip: '', got: /** @type {Record<string, number>} */ ({}), vg: 0, turned: 0, seen: 0 };
   let from = null;
   const spot = (e) => { me.nx = (e.clientX / innerWidth) * 2 - 1; me.ny = 1 - (e.clientY / innerHeight) * 2; };
   const down = (e) => {
     if (e.button || e.target.closest(PRESS)) return;
     from = { id: e.pointerId, x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, t: performance.now(), far: 0 };
     spot(e);
+    me.grip = grab(me.nx, me.ny) || ''; me.vx = 0; me.vg = 0;
     wake();
   };
   const move = (e) => {
@@ -136,14 +147,15 @@ export function hands(el, { tap, wake }) {
     if (!me.on) { me.on = true; el.classList.add('is-held'); }
     spot(e);
     // On a finger, only sideways: up and down is the page's
-    me.x += dx / innerWidth; if (e.pointerType === 'mouse') me.y += dy / innerHeight;
-    me.vx = me.vx * 0.6 + (dx / innerWidth) * 0.4 * 60;
+    const go = dx / innerWidth;
+    if (me.grip) { me.got[me.grip] = (me.got[me.grip] || 0) + go; me.vg = me.vg * 0.6 + go * 0.4 * 60; if (e.pointerType === 'mouse') me.got[`${me.grip}-y`] = (me.got[`${me.grip}-y`] || 0) + dy / innerHeight; } else { me.x += go; me.vx = me.vx * 0.6 + go * 0.4 * 60; if (e.pointerType === 'mouse') me.y += dy / innerHeight; }
+    me.turned = (me.turned || 0) + 1;
     me.moved = performance.now();
   };
   const up = (e) => {
     if (!from || e.pointerId !== from.id) return;
     const quick = from.far < 7 && performance.now() - from.t < 500 && e.type === 'pointerup';
-    if (performance.now() - me.moved > 90) me.vx = 0;
+    if (performance.now() - me.moved > 90) { me.vx = 0; me.vg = 0; }
     from = null; me.on = false; el.classList.remove('is-held');
     if (quick) { spot(e); tap(me.nx, me.ny, e); }
   };
@@ -160,8 +172,9 @@ export function hands(el, { tap, wake }) {
       const a = me.lx; const b = me.ly;
       me.lx += (me.tx - me.lx) * k; me.ly += (me.ty - me.ly) * k;
       if (!me.on && Math.abs(me.vx) > 0.0005) { me.x += me.vx * dt; me.vx *= Math.exp(-dt * 3.2); } else if (!me.on) me.vx = 0;
-      const change = Math.abs(a - me.lx) + Math.abs(b - me.ly) > 0.0004 || Math.abs(me.x - me.last) > 1e-5;
-      me.last = me.x;
+      if (!me.on && Math.abs(me.vg) > 0.0005 && me.grip) { me.got[me.grip] += me.vg * dt; me.vg *= Math.exp(-dt * 5); me.turned += 1; } else if (!me.on) me.vg = 0;
+      const change = Math.abs(a - me.lx) + Math.abs(b - me.ly) > 0.0004 || Math.abs(me.x - me.last) > 1e-5 || me.turned !== me.seen;
+      me.last = me.x; me.seen = me.turned;
       return change;
     },
     off() {
@@ -169,6 +182,19 @@ export function hands(el, { tap, wake }) {
       document.documentElement.removeEventListener('pointerleave', gone); el.classList.remove('is-held');
     },
   });
+}
+/** A small name that floats next to something in the picture. */
+export function tag(stage) {
+  const p = document.createElement('p'); p.className = 'cx-tag'; p.setAttribute('aria-hidden', 'true'); stage.append(p);
+  const v = new Vector3(); let said = null;
+  return {
+    /** @param {string} text nothing puts it away @param {any} [at] where, in the set @param {any} [camera] */
+    say(text, at, camera, W = 1, H = 1, up = 0) {
+      if (text && at) { v.copy(at).project(camera); p.style.transform = `translate(${((v.x * 0.5 + 0.5) * W).toFixed(1)}px, ${((0.5 - v.y * 0.5) * H - up).toFixed(1)}px) translate(-50%, -50%)`; }
+      if (text !== said) { if (text) p.textContent = text; p.classList.toggle('is-on', !!text); said = text; }
+    },
+    off() { p.remove(); },
+  };
 }
 /** Throws away everything a set was made of. */
 export function strike(scene, more = []) {

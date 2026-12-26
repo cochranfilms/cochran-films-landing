@@ -50,7 +50,7 @@ export default async function take({ el, canvas, picture, env, renderer, phone, 
   const dark = { scene: new Scene(), camera: new PerspectiveCamera(37, 1, 0.1, 10) };
   cut.into(dark.scene);
 
-  const hand = hands(el, { wake, tap: (x, y, e) => { const s = shots[now]; if (s && s.set && !(cut.mat.uniforms.on.value > 0.4)) s.set.tap?.(x, y, e); } });
+  const hand = hands(el, { wake, grab: (x, y) => shots[now]?.set?.grab?.(x, y) || '', tap: (x, y, e) => { const s = shots[now]; if (s && s.set && !(cut.mat.uniforms.on.value > 0.4)) s.set.tap?.(x, y, e); } });
 
   /** Beats into px from the top of the section, and back. */
   const px = (s, b) => { const i = Math.min(3, Math.max(0, Math.floor(b))); return s.beats[i] + (s.beats[i + 1] - s.beats[i]) * (b - i); };
