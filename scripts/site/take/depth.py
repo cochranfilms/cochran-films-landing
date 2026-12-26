@@ -29,7 +29,7 @@ KEEP = ROOT / 'reference/models/depth'  # the model's own answers, so the hand w
 
 # size: the cut's width. far: the depth's width. eps: how far in front of the wall somebody has to be
 PHOTOS = {
-    'podcast-hero': dict(size=960, far=480, bump=640, eps=0.05, clear=15, layers=[
+    'podcast-hero': dict(shelf=.196, size=960, far=480, bump=640, eps=0.05, clear=15, layers=[
         dict(LOOSE=[[(.1, 1), (.1, .76), (.15, .66), (.2, .57), (.33, .5), (.33, .36), (.35, .03), (.45, .0), (.57, .05), (.6, .32), (.58, .45), (.68, .55), (.74, .85), (.75, 1)]]),
         dict(LOOSE=[[(0, .5), (.14, .53), (.25, .59), (.3, .57), (.39, .57), (.43, .7), (.41, .87), (.35, .9), (.34, .99), (.15, .99), (.14, .72), (0, .66)]], eps=.11)]),
     # the ball: the drapes, then the flowers and the back row, then the front row
@@ -121,6 +121,18 @@ def fill(a, hole):
     return v
 
 
+def carry(rgb, hole, shelf):
+    """What is behind them when it is all straight lines: above the shelf the posters carry straight down, and below it the wall carries straight across."""
+    h, w = hole.shape; out = fill(rgb, hole); y0 = round(shelf * h); own = np.where(hole[..., None], 0, rgb)
+    for x in range(w):  # each column, from the last thing seen above it
+        see = np.where(~hole[:y0, x])[0]
+        if len(see): i = np.searchsorted(see, np.arange(y0), side='right') - 1; ok = hole[:y0, x] & (i >= 0); out[:y0, x][ok] = own[see[i[ok]], x]
+    for y in range(y0, h):  # each row, from one side of them to the other
+        see = np.where(~hole[y])[0]
+        if len(see): out[y] = np.stack([np.interp(np.arange(w), see, own[y, see, c]) for c in range(3)], -1)
+    return out
+
+
 def guided(I, p, r, eps):
     """A soft cut that follows the photo: hair stays hair."""
     f = lambda v: uniform_filter(v, size=(2 * r + 1, 2 * r + 1) + ((0,) if False else ()), mode='nearest')
@@ -194,7 +206,7 @@ def main(names):
         hidden = binary_fill_holes(binary_closing(binary_dilation(over > .04, iterations=spec.get('clear', max(2, round(w * .006)))), iterations=8) | (over > .04)); back = fill(d, hidden); far.append(np.where(hidden, gaussian_filter(back, w * .012), back)); far = far[::-1]
         out = (OUT if not name.startswith('shawnta') else KEEP / 'out') / name; out.mkdir(parents=True, exist_ok=True); fw = spec.get('far', 190); fh = round(fw * H / W)
         gray(cuts, out / 'cut.webp', 82); gray([small(f, fw, fh) for f in far], out / 'far.webp', 86)
-        plate = fill(rgb, hidden); plate = np.where(hidden[..., None], np.stack([gaussian_filter(plate[..., i], w * .012) for i in range(3)], -1), plate)
+        plate = carry(rgb, hidden, spec['shelf']) if 'shelf' in spec else fill(rgb, hidden); plate = np.where(hidden[..., None], np.stack([gaussian_filter(plate[..., i], w * (.003 if 'shelf' in spec else .012)) for i in range(3)], -1), plate)
         if spec.get('behind'):  # and what the back row looks like behind the front row
             m = binary_dilation(cuts[-1] > .04, iterations=5); q = fill(rgb, m); q = np.where(m[..., None], np.stack([gaussian_filter(q[..., i], w * .008) for i in range(3)], -1), q); plate = np.concatenate([plate, q], 0)
         pw = 240 if W > H else 152; Image.fromarray((np.clip(plate, 0, 1) * 255).astype(np.uint8)).resize((pw, round(pw * plate.shape[0] / w)), Image.LANCZOS).save(out / 'fill.webp', quality=74, method=6)

@@ -78,27 +78,31 @@ void main(){
   gl_FragColor = vec4(mix(got, home, uHouse), a);
 }` });
   // The shadows are worked out once per move of the lamp, small and soft, for all three layers at the same time: room, him, microphone
-  const small = [phone ? 288 : 480, phone ? 162 : 270]; const dark = new WebGLRenderTarget(small[0], small[1], { depthBuffer: false }); u.uDark = { value: dark.texture };
+  const small = [phone ? 288 : 480, phone ? 162 : 270]; const dark = new WebGLRenderTarget(small[0], small[1], { depthBuffer: false }); const rough = dark.clone(); u.uDark = { value: dark.texture };
   const caster = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ uniforms: { uBlock: u.uBlock, uFar: { value: far }, uLamp: u.uLamp }, depthTest: false, depthWrite: false, toneMapped: false, defines: { STEPS: phone ? 26 : 48 },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
     fragmentShader: `uniform sampler2D uBlock, uFar; uniform vec3 uLamp; varying vec2 vUv; const vec2 FRAME = vec2(${WIDE.toFixed(5)}, ${TALL.toFixed(5)});
 float away(float n){ return 1. / (.388 + .612 * n); }
 /** From here to the lamp, through whoever is in the way. The further they are from what their shadow lands on, the softer it is. */
-float shadow(vec3 p, vec2 own, float his){
+float shadow(vec3 p, vec2 own, float his, float from){
   vec3 d = uLamp - p; float dark = 0.;
   for (int i = 0; i < STEPS; i++) {
-    float t = (float(i) + .8) / float(STEPS) * .94; vec3 q = p + d * t; float z = -q.z; vec2 k = q.xy / (z * FRAME) + .5; vec2 edge = smoothstep(vec2(-.02), vec2(.03), k) * smoothstep(vec2(1.02), vec2(.97), k); if (edge.x * edge.y <= 0.) continue;
+    float t = (float(i) + from) / float(STEPS) * .94; vec3 q = p + d * t; float z = -q.z; vec2 k = q.xy / (z * FRAME) + .5; vec2 edge = smoothstep(vec2(-.02), vec2(.03), k) * smoothstep(vec2(1.02), vec2(.97), k); if (edge.x * edge.y <= 0.) continue;
     vec4 s = textureLod(uBlock, k, 1.4 + t * 4.2); float a = z - away(s.g); float b = z - away(s.a);
     dark = max(dark, edge.x * max(s.r * his * smoothstep(own.x, own.y, a) * (1. - smoothstep(.26, .42, a)), s.b * smoothstep(.02, .05, b) * (1. - smoothstep(.1, .18, b))));
   }
   return dark;
 }
+float two(vec2 a){ a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); }
 vec3 at(float n){ float z = away(n); return vec3((vUv - .5) * FRAME * z, -z); }
 void main(){ vec4 b = texture2D(uBlock, vUv); float room = 0.; for (int i = 0; i < 25; i++) { vec2 q = clamp(vUv + (vec2(float(i % 5), float(i / 5)) - 2.) * vec2(.009, .016), vec2(.002, .006), vec2(.998, .994)); room += texture2D(uFar, vec2(q.x, (q.y + 2.) / 3.)).r / 25.; } // a wall, not the grain of its depth map
+  // On the wall, every dot starts its walk to the lamp a little further along than its neighbor. Smoothed after, that leaves no steps.
   // His own shadow on himself stays soft: light, never a new line on a face
-  gl_FragColor = vec4(shadow(at(room), vec2(.03, .085), 1.), shadow(at(b.g), vec2(.09, .34), .3), shadow(at(b.a), vec2(.03, .085), 1.), 1.); }` })); caster.frustumCulled = false;
-  const booth = new Scene(); booth.add(caster); const flat = new OrthographicCamera(-1, 1, 1, -1, 0, 1); const cast = new Vector3(9, 9, 9);
-  function shade() { if (cast.distanceToSquared(u.uLamp.value) < 1e-7) return; cast.copy(u.uLamp.value); const was = renderer.getRenderTarget(); renderer.setRenderTarget(dark); renderer.render(booth, flat); renderer.setRenderTarget(was); }
+  gl_FragColor = vec4(shadow(at(room), vec2(.03, .085), 1., two(gl_FragCoord.xy * .5) * .25 + two(gl_FragCoord.xy)), shadow(at(b.g), vec2(.09, .34), .3, .8), shadow(at(b.a), vec2(.03, .085), 1., .8), 1.); }` })); caster.frustumCulled = false;
+  const wipe = new Mesh(caster.geometry, new ShaderMaterial({ uniforms: { uRough: { value: rough.texture } }, depthTest: false, depthWrite: false, toneMapped: false, vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: `uniform sampler2D uRough; void main(){ ivec2 c = ivec2(gl_FragCoord.xy); ivec2 end = textureSize(uRough, 0) - 1; float wall = 0.; for (int i = 0; i < 16; i++) wall += texelFetch(uRough, clamp(c + ivec2(i % 4, i / 4) - 1, ivec2(0), end), 0).r / 16.; gl_FragColor = vec4(wall, texelFetch(uRough, c, 0).gb, 1.); }` })); wipe.frustumCulled = false;
+  const booth = new Scene(); booth.add(caster); const after = new Scene(); after.add(wipe); const flat = new OrthographicCamera(-1, 1, 1, -1, 0, 1); const cast = new Vector3(9, 9, 9);
+  function shade() { if (cast.distanceToSquared(u.uLamp.value) < 1e-7) return; cast.copy(u.uLamp.value); const was = renderer.getRenderTarget(); renderer.setRenderTarget(rough); renderer.render(booth, flat); renderer.setRenderTarget(dark); renderer.render(after, flat); renderer.setRenderTarget(was); }
   const o = { w, h, wide: WIDE, tall: TALL };
   [[sheet(room, away, { ...o, over: 0.36, fine: 3 }), 0], [sheet(him, away, { ...o, cut: cutHim }), 1], [sheet(mic, away, { ...o, cut: cutMic }), 2]].forEach(([g, i]) => { const m = new Mesh(/** @type {any} */ (g), layer(Number(i))); m.renderOrder = Number(i); m.frustumCulled = false; scene.add(m); });
   await breath();
@@ -155,6 +159,6 @@ void main(){ vec4 b = texture2D(uBlock, vUv); float room = 0.; for (int i = 0; i
     note: () => [(side - zone[0]) / (zone[1] - zone[0]), rise, Object.keys(LOOKS).indexOf(look)],
     /** For the tests, and for the visitor's own cut. */
     get side() { return side; }, get look() { return look; }, u, lamp, get wide() { return W; },
-    off() { el.removeEventListener('click', choose); range?.removeEventListener('input', typed); el.parentElement.classList.remove('is-lamp'); dark.dispose(); caster.geometry.dispose(); caster.material.dispose(); strike(scene, [...all, block]); },
+    off() { el.removeEventListener('click', choose); range?.removeEventListener('input', typed); el.parentElement.classList.remove('is-lamp'); dark.dispose(); rough.dispose(); wipe.material.dispose(); caster.geometry.dispose(); caster.material.dispose(); strike(scene, [...all, block]); },
   };
 }
