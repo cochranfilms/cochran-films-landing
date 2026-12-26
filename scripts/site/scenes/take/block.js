@@ -77,7 +77,7 @@ export default async function block({ el, stage, hand, picture, phone, breath, w
   let W = 1; let H = 1; let upright = false; let track; let run; let yaw; let back = 1; let shown = NaN; let mine = 0; let took = [0, 0]; let P = null; let over = -1; let t = 0.2; let byKey = 0; let spun = 0; let seats = [];
   const A = new Vector3(); const C = new Vector3(); const M = new Matrix4(); const ray = new Raycaster(); const spot = new Vector2();
   const typed = () => { if (range) { mine = Number(range.value) / SECONDS - run(P ? P.x : 0); byKey = performance.now(); wake(); } };
-  const spins = () => { if (spinner) { spun = (Number(spinner.value) * Math.PI) / 180; byKey = performance.now(); wake(); } };
+  const spins = () => { if (spinner) { spun = (Number(spinner.value) * Math.PI) / 180; hand.x = 0; hand.vx = 0; byKey = performance.now(); wake(); } };
   range?.addEventListener('input', typed); spinner?.addEventListener('input', spins);
   const aim = (x, y) => { spot.set(x, y); ray.setFromCamera(spot, camera); };
   /** What is under the hand. The film, or the blade around it, moves the blade. Anything else turns the whole thing. */
@@ -115,7 +115,7 @@ export default async function block({ el, stage, hand, picture, phone, breath, w
       const sx = cut ? 0 : (upright ? 0 : 0.14) * smooth(0.5, 1.1, p.b) * (1 - smooth(2.9, 3.4, p.b)); const sy = cut ? 0 : (upright ? 0.05 : -0.05) * smooth(0.5, 1.1, p.b) * (1 - smooth(2.9, 3.4, p.b));
       shoot(camera, track, p.x, { back: mix(back, 1, Math.max(1 - smooth(0.2, 0.9, p.b), smooth(3.1, 3.7, p.b))), dx: hand.lx * 0.16 * free, dy: -hand.ly * 0.1 * free, sx, sy });
       // Turning it: as far as its side, and no further, with a soft stop
-      const want = hand.x * (upright ? 2.6 : 3.4) + spun; const base = yaw(p.x); const go = (base + want * free) + 0.62; const soft = 0.92; const r = -0.62 + Math.tanh(go / soft) * soft;
+      const want = hand.x * (upright ? 2.6 : 3.4) + spun; if (spinner && hand.x) spinner.value = String((want * 180) / Math.PI); /* the slider follows the hand, so the keys go on from where it is */ const base = yaw(p.x); const go = (base + want * free) + 0.62; const soft = 0.92; const r = -0.62 + Math.tanh(go / soft) * soft;
       turn.rotation.y = this.put ? this.put[1] : mix(base, r, free); under.rotation.y = turn.rotation.y; turn.updateMatrixWorld(true); under.updateMatrixWorld(true); measure();
       // The blade follows the finger along the film
       const gx = hand.got.blade || 0; const gy = hand.got['blade-y'] || 0; const len = Math.max(span.length(), W * 0.16);
@@ -144,7 +144,7 @@ export default async function block({ el, stage, hand, picture, phone, breath, w
       return true;
     },
     tap(x, y) { const i = pick(x, y); if (i >= 0) play(six[i]); },
-    front: true, fresh() { mine = 0; took = [hand.got.blade || 0, hand.got['blade-y'] || 0]; },
+    front: true, fresh() { mine = 0; spun = 0; if (spinner) spinner.value = '0'; took = [hand.got.blade || 0, hand.got['blade-y'] || 0]; },
     cutAt: (p) => { if (p.exit <= 0) return [0, 0]; A.copy(knife.position).setX(0).applyMatrix4(turn.matrixWorld).project(camera); return [clamp(A.x, -1, 1), 0]; },
     /** What there is to say about it, for the visitor's own film. In that film, put holds the blade and the turn, and settled waits for the sharp frame. */
     note: () => [t, turn.rotation.y], put: null, settled: () => shelf.get(asked)?.catch(() => {}),

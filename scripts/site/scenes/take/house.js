@@ -15,7 +15,7 @@ import { shade, shared, skin } from './rise.js';
 import { corners, PAGE, sheet, shingles, siding, stone, walnut } from './sheets.js';
 
 const PAPER = -2;
-/** A room's photo comes from the full-size camera file: 1600 wide for the way in and on phones, 3000 wide once the camera lands, more than any screen shows. See scripts/site/take/listing.py. */
+/** A room's photo comes from the full-size camera file: 1600 wide for the way in and for small screens, 3000 wide once the camera lands, more than any screen shows. See scripts/site/take/listing.py. */
 const ORIGINAL = (name, wide = 1600) => `/assets/real-estate/${name}-${wide}.jpg`;
 const LAMP = [-78, 68, 60];
 
@@ -118,7 +118,7 @@ export default async function house({ el, stage, picture, phone, breath, wake, h
     if (film || name === held) return;
     held = name; ready = false; real.classList.remove('is-on'); if (!name) { real.alt = ''; return; }
     const img = /** @type {HTMLImageElement | null} */ (el.querySelector(`.cx-view__picks img[src$="/${name}-480.webp"]`));
-    real.src = ORIGINAL(name, phone ? 1600 : 3000); real.alt = img?.alt || '';
+    real.src = ORIGINAL(name, Math.min(W, H * 1.5) * devicePixelRatio > 1700 ? 3000 : 1600); /* as much as this screen can show */ real.alt = img?.alt || '';
     real.decode().then(() => { if (held !== name) return; ready = true; if (now && now.photo === name && r >= 1) real.classList.add('is-on'); }).catch(() => {}); // it can't be shown: the 3D one stays up
   }
   function lay(b, landed) {

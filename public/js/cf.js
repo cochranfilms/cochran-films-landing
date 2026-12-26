@@ -240,7 +240,7 @@ if (scenes.length) {
     close.unobserve(r.target);
     bring().then((m) => m.mount(r.target)).catch(() => r.target.classList.add('is-flat'));
   }), { rootMargin: '220% 0px' });
-  const code = /* cf:scenes */'/js/scenes.js?v=8d2c4bc2'/* /cf:scenes */;
+  const code = /* cf:scenes */'/js/scenes.js?v=2565a046'/* /cf:scenes */;
   const bring = () => import(code);
   const watch = () => {
     // The code comes along during the opening film, so it only has to be run afterwards.
@@ -461,20 +461,28 @@ $$('[data-view]').forEach((box) => {
   const items = [...$('.cx-view__stage', box).children];
   const picks = $$('.cx-view__picks button', box);
   const go = (n) => {
+    meet(n);
     items.forEach((el, i) => { el.classList.toggle('is-on', i === n); el.inert = i !== n; });
     picks.forEach((b, i) => b.setAttribute('aria-pressed', String(i === n)));
+  };
+  // A photo is not loaded before somebody goes for it. Its own small button stands in for it until then.
+  const meet = (n) => {
+    const img = $('img[data-full]', items[n]);
+    const small = picks[n] && $('img', picks[n]);
+    if (img && small && !items[n].classList.contains('is-met')) img.style.background = `url("${small.currentSrc || small.src}") center / cover`;
+    items[n].classList.add('is-met');
   };
   // A photo at this size comes from the full-size file, not the small copy. It loads once somebody picks it, and the small one stays up until it is ready.
   const full = (el) => {
     const img = $('img[data-full]', el);
     if (!img || (navigator.connection && navigator.connection.saveData)) return;
-    const url = (innerWidth <= 760 && img.dataset.fullM) || img.dataset.full;
+    const url = (el.clientWidth * devicePixelRatio <= 1700 && img.dataset.fullM) || img.dataset.full; // as much as this screen can show
     delete img.dataset.full;
     const big = new Image();
     big.src = url;
     big.decode().then(() => { img.decoding = 'sync'; img.removeAttribute('srcset'); img.removeAttribute('sizes'); img.src = url; }).catch(() => {});
   };
-  picks.forEach((b, i) => b.addEventListener('click', () => { go(i); full(items[i]); }));
+  picks.forEach((b, i) => { b.addEventListener('click', () => { go(i); full(items[i]); }); b.addEventListener('pointerenter', () => meet(i)); });
   if ($('[data-full]', box) && innerWidth > 760) new IntersectionObserver((seen, eye) => { if (seen.some((e) => e.isIntersecting)) { eye.disconnect(); full(items[0]); } }).observe(box);
   // A sideways swipe on the picture goes to the next one.
   let x = null;

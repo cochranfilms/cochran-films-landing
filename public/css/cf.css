@@ -589,6 +589,7 @@ html:not(.cx-js) .cx-view__picks { display: none; }
   .cx-view--sites .cx-view__picks [aria-pressed='true'] span { opacity: 1; }
 }
 .cx-view--pics .cx-view__stage img { width: 100%; aspect-ratio: 16 / 9.6; border-radius: 30px; object-fit: cover; }
+.cx-js .cx-view--pics .cx-view__stage > :not(.is-met) img[data-full] { display: none; }
 .cx-view--pics .cx-view__stage .is-plan img { background: #fff; object-fit: contain; }
 .cx-view--pics .cx-view__stage figcaption { margin-top: 12px; color: var(--cx-ink); font-weight: 650; }
 .cx-dark .cx-view--pics .cx-view__stage figcaption { color: #fff; }
