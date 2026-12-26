@@ -129,16 +129,18 @@ const PRESS = 'a, button, input, select, textarea, label, summary, video, iframe
 export function hands(el, { tap, wake, grab = (_x, _y) => '' }) {
   const me = { x: 0, y: 0, vx: 0, on: false, lx: 0, ly: 0, tx: 0, ty: 0, moved: 0, last: 0, nx: 9, ny: 9, grip: '', got: /** @type {Record<string, number>} */ ({}), vg: 0, turned: 0, seen: 0 };
   let from = null;
+  let due = false; let later = /** @type {any} */ (0); let ease = 0; // left alone for a while, what they turned comes back around to its front
+  const wait = () => { clearTimeout(later); due = false; later = setTimeout(() => { later = 0; due = true; wake(); }, 4000); };
   const spot = (e) => { me.nx = (e.clientX / innerWidth) * 2 - 1; me.ny = 1 - (e.clientY / innerHeight) * 2; };
   const down = (e) => {
     if (e.button || e.target.closest(PRESS)) return;
     from = { id: e.pointerId, x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, t: performance.now(), far: 0 };
     spot(e);
-    me.grip = grab(me.nx, me.ny) || ''; me.vx = 0; me.vg = 0;
+    me.grip = grab(me.nx, me.ny) || ''; me.vx = 0; me.vg = 0; clearTimeout(later); later = 0; due = false;
     wake();
   };
   const move = (e) => {
-    if (e.pointerType === 'mouse') { me.tx = (e.clientX / innerWidth - 0.5) * 2; me.ty = (e.clientY / innerHeight - 0.5) * 2; spot(e); }
+    if (e.pointerType === 'mouse') { me.tx = (e.clientX / innerWidth - 0.5) * 2; me.ty = (e.clientY / innerHeight - 0.5) * 2; spot(e); if (later && !from) wait(); }
     if (!from || e.pointerId !== from.id) return;
     const dx = e.clientX - from.px; const dy = e.clientY - from.py;
     from.px = e.clientX; from.py = e.clientY;
@@ -156,7 +158,7 @@ export function hands(el, { tap, wake, grab = (_x, _y) => '' }) {
     if (!from || e.pointerId !== from.id) return;
     const quick = from.far < 7 && performance.now() - from.t < 500 && e.type === 'pointerup';
     if (performance.now() - me.moved > 90) { me.vx = 0; me.vg = 0; }
-    from = null; me.on = false; el.classList.remove('is-held');
+    from = null; me.on = false; el.classList.remove('is-held'); wait();
     if (quick) { spot(e); tap(me.nx, me.ny, e); }
   };
   const gone = () => { me.tx = 0; me.ty = 0; };
@@ -166,8 +168,18 @@ export function hands(el, { tap, wake, grab = (_x, _y) => '' }) {
   addEventListener('pointercancel', up);
   document.documentElement.addEventListener('pointerleave', gone);
   return Object.assign(me, {
-    /** One frame of weight. @returns {boolean} whether anything is still moving */
-    step(dt) {
+    /** Facing front again, all at once: nothing turned in one shot is ever carried into another. */
+    home() { me.x = 0; me.y = 0; me.vx = 0; me.vg = 0; me.got.look = 0; ease = 0; due = false; clearTimeout(later); later = 0; },
+    /**
+     * One frame of weight. @returns {boolean} whether anything is still moving
+     * @param {number} dt @param {boolean} [front] this set has a front, and comes back to it @param {boolean} [rolling] the page is being scrolled
+     */
+    step(dt, front = false, rolling = false) {
+      const off = Math.abs(me.x) + Math.abs(me.y) + Math.abs(me.got.look || 0);
+      if (front && !me.on && off > 0 && (rolling || due)) {
+        ease = Math.min(1, ease + dt / 0.5); me.vx = 0; if (me.grip === 'look') me.vg = 0;
+        const left = off < 0.0008 ? 0 : Math.exp(-dt * (rolling ? 3.4 : 2.2) * ease); me.x *= left; me.y *= left; me.got.look = (me.got.look || 0) * left; me.turned += 1; if (!left) due = false;
+      } else ease = Math.max(0, ease - dt / 0.3);
       const k = 1 - Math.exp(-dt * 4.5);
       const a = me.lx; const b = me.ly;
       me.lx += (me.tx - me.lx) * k; me.ly += (me.ty - me.ly) * k;
@@ -178,7 +190,7 @@ export function hands(el, { tap, wake, grab = (_x, _y) => '' }) {
       return change;
     },
     off() {
-      el.removeEventListener('pointerdown', down); removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      clearTimeout(later); el.removeEventListener('pointerdown', down); removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
       document.documentElement.removeEventListener('pointerleave', gone); el.classList.remove('is-held');
     },
   });

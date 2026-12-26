@@ -43,7 +43,7 @@ void main(){
     vec2 e = smoothstep(vec2(0.), vec2(.1, .16), vec2(min(vUv.x, 1. - vUv.x), 1. - vUv.y)); a = e.x * e.y; // the cloth goes on past the edge of the photo
   #endif
   #ifdef L1
-    c = mix(c, texture2D(uFill, q * vec2(1., .5)).rgb, smoothstep(lo, hi, front)); a = mix(back, smoothstep(.1, .85, back), uLean) * smoothstep(.0, .07, min(vUv.x, 1. - vUv.x));
+    c = mix(c, texture2D(uFill, q * vec2(1., .5)).rgb, smoothstep(lo, hi, front)); a = mix(back, smoothstep(.1, .85, back), uLean) * smoothstep(.0, .045, min(vUv.x, 1. - vUv.x));
   #endif
   #ifdef L2
     a = mix(front, smoothstep(.15, .9, front), uLean);
@@ -122,7 +122,7 @@ void main(){
 
       // Before it: the scroll and the hand walk the camera from side to side, and there is room between everyone
       const free = taken ? 0 : (1 - still) * smooth(0.5, 0.95, p.b); const side = mix(-0.42, 0.34, smooth(0.75, 1.5, p.b)); const dx = (side + hand.lx * 0.5 - (hand.got.look || 0) * 1.1) * free; const dy = -hand.ly * 0.14 * free; const [sx, sy] = lift(b);
-      shoot(camera, track, when(b), { dx: clamp(dx, -0.75, 0.75), dy, sx, sy }); u.uLean.value = smooth(0.01, 0.16, Math.hypot(camera.position.x, camera.position.y) + Math.abs(camera.position.z) * 0.2);
+      shoot(camera, track, when(b), { dx: Math.tanh(dx / 0.52) * 0.52, dy, sx, sy }); u.uLean.value = smooth(0.01, 0.16, Math.hypot(camera.position.x, camera.position.y) + Math.abs(camera.position.z) * 0.2);
 
       // The curtain in front opens on it
       const open = smooth(0.3, 0.92, p.b); near.forEach((c, k) => { const s = k ? 1 : -1; const r = view[0] * 1.6 + 0.8; c.visible = open < 0.999; c.u.uX.value.set(s * (r + open * 1.6), s * mix(-0.06, r + 0.7, open)); c.u.uDeep.value = 0.07 + 0.13 * open; c.u.uSwing.value = s * -0.35 * Math.sin(open * Math.PI); c.u.uPool.value.set(-0.4, 0.3, 2.4); c.u.uLit.value = 1.35; });
@@ -134,7 +134,7 @@ void main(){
       const say = (1 - smooth(2.02, 2.3, p.b)).toFixed(2); if (words && say !== said) { said = say; words.style.opacity = say; words.style.visibility = Number(say) < 0.02 ? 'hidden' : ''; } // the words are done before the screen passes behind them
       past = p.b; return true;
     },
-    cutIn: (k) => 1 - smooth(0, 0.5, k),
+    front: true, cutIn: (k) => 1 - smooth(0, 0.5, k),
     cutOut: () => 0,
     grab: () => (P && P.b > 0.4 && !taken ? 'look' : ''), tap: (_x, y) => { if (y > -0.25) fire(); },
     /** For the tests, and for the visitor's own cut. */

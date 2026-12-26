@@ -192,7 +192,7 @@ export default async function take({ el, canvas, picture, env, renderer, phone, 
       const was = now;
       now = find(at);
       const s = shots[now];
-      if (was !== now) shots[was].set?.left?.();
+      if (was !== now) { shots[was].set?.left?.(); hand.home(); shots[now].set?.fresh?.(); } // every shot starts out facing front
       if (was !== now || this.b === undefined) { keep(); shots.forEach((o, i) => o.el.classList.toggle('is-on', i === now)); }
       const p = pack(s, at - s.from);
       // Coming back the other way, the set before this one is built in time too
@@ -212,7 +212,7 @@ export default async function take({ el, canvas, picture, env, renderer, phone, 
       if (cover > on) { if (kind === 'aerial') kind = 'black'; on = Math.max(on, smooth(0, 1, cover)); }
       const spot = s.set?.cutAt?.(p) || [0, 0];
       if (kind !== 'aerial') change = cut.set(kind, on, spot[0], spot[1]) || change; else change = cut.set('black', 0) || change;
-      const moved = hand.step(dt);
+      const moved = hand.step(dt, !!s.set?.front, Math.abs(speed) > V * 0.05);
       if (ready) change = s.set.pose(p, dt, moved) || change;
       jot(dt, now, p.b, hand, speed / V, ready ? s.set : null);
       const cam = act.camera;

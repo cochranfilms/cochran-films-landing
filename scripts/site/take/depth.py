@@ -33,28 +33,11 @@ PHOTOS = {
         dict(LOOSE=[[(.1, 1), (.1, .76), (.15, .66), (.2, .57), (.33, .5), (.33, .36), (.35, .03), (.45, .0), (.57, .05), (.6, .32), (.58, .45), (.68, .55), (.74, .85), (.75, 1)]]),
         dict(LOOSE=[[(0, .5), (.14, .53), (.25, .59), (.3, .57), (.39, .57), (.43, .7), (.41, .87), (.35, .9), (.34, .99), (.15, .99), (.14, .72), (0, .66)]], eps=.11)]),
     # the ball: the drapes, then the flowers and the back row, then the front row
-    'inaugural-ball': dict(size=1000, far=360, eps=.1, clear=7, behind=True, layers=[
+    'inaugural-ball': dict(size=1440, far=360, eps=.1, clear=10, behind=True, people=True, layers=[
         dict(LOOSE=[[(.000, .254), (.053, .254), (.063, .343), (.107, .325), (.110, .391), (.143, .367), (.143, .272), (.170, .256), (.198, .272), (.201, .325), (.247, .367), (.248, .296), (.273, .279), (.301, .302), (.303, .379), (.319, .391), (.319, .331), (.350, .311), (.385, .355), (.388, .391), (.421, .367), (.421, .284), (.450, .267), (.477, .284), (.478, .379), (.485, .402), (.489, .361), (.510, .350), (.535, .379), (.536, .462), (.557, .414), (.555, .325), (.580, .308), (.605, .331), (.657, .379), (.667, .364), (.705, .385), (.708, .473), (.722, .450), (.722, .349), (.750, .329), (.780, .349), (.780, .414), (.795, .355), (.800, .302), (.827, .302), (.860, .367), (.920, .355), (.933, .237), (.953, .204), (.965, .225), (.955, .343), (1.000, .343), (1.000, 1.000), (.000, 1.000)]],
             ADD=[[(.563, .337), (.572, .321), (.589, .321), (.599, .346), (.601, .391), (.621, .497), (.579, .511), (.581, .414), (.564, .385)],
             [(.489, .450), (.491, .402), (.497, .375), (.509, .362), (.522, .367), (.531, .393), (.533, .438), (.528, .459), (.537, .467), (.533, .757), (.468, 1.000), (.467, .757), (.485, .509), (.485, .479)],
-            [(.660, .459), (.659, .408), (.669, .381), (.683, .375), (.697, .396), (.703, .444), (.714, .483), (.719, .663), (.721, 1.000), (.657, 1.000), (.667, .769), (.687, .615), (.683, .497)]]),
-        dict(LOOSE=[[(.175, .325), (.230, .325), (.235, .414), (.263, .400), (.293, .414), (.293, .485), (.320, .533), (.325, .473), (.337, .414), (.373, .400), (.400, .426), (.398, .509), (.383, .533), (.405, .615), (.404, 1.000), (.120, 1.000), (.128, .769), (.141, .639), (.141, .509), (.160, .445), (.177, .438)],
-            [(.497, .509), (.530, .503), (.530, .408), (.560, .396), (.590, .408), (.590, .379), (.620, .353), (.660, .391), (.663, .456), (.687, .467), (.693, .615), (.673, .781), (.693, 1.000), (.557, 1.000), (.520, .828), (.493, .805), (.495, .663)],
-            [(.787, .355), (.840, .353), (.867, .456), (.890, .497), (.903, .639), (.888, .828), (.883, 1.000), (.767, 1.000), (.780, .757), (.795, .639), (.795, .497), (.787, .450)]],
-            CORE=[[(.190, .349), (.217, .349), (.222, .408), (.212, .440), (.215, .497), (.207, .556), (.200, .663), (.223, .698), (.223, .724), (.212, .724), (.167, .645), (.155, .598), (.159, .503), (.175, .456), (.190, .444), (.185, .402)],
-            [(.163, .639), (.207, .698), (.217, .805), (.220, .994), (.137, .994), (.143, .710)],
-            [(.248, .432), (.283, .420), (.285, .473), (.273, .507), (.257, .503), (.247, .473)],
-            [(.230, .491), (.283, .515), (.311, .544), (.309, .580), (.283, .645), (.277, .781), (.253, .805), (.213, .757), (.197, .627), (.203, .533)],
-            [(.227, .805), (.279, .805), (.277, .994), (.237, .994)],
-            [(.347, .420), (.383, .420), (.390, .467), (.385, .509), (.367, .521), (.343, .503), (.335, .485)],
-            [(.320, .538), (.373, .538), (.392, .604), (.393, .734), (.392, .828), (.397, .994), (.325, .994), (.319, .757), (.311, .686), (.312, .580)],
-            [(.543, .414), (.580, .414), (.584, .456), (.577, .497), (.543, .497), (.539, .456)],
-            [(.517, .515), (.595, .511), (.597, .663), (.592, .828), (.585, .994), (.567, .994), (.533, .828), (.525, .734), (.508, .757), (.503, .686), (.507, .556)],
-            [(.505, .734), (.523, .734), (.522, .793), (.511, .793)],
-            [(.600, .369), (.640, .367), (.653, .414), (.649, .462), (.627, .473), (.605, .450), (.596, .408)],
-            [(.605, .521), (.640, .473), (.665, .495), (.682, .523), (.685, .615), (.665, .757), (.655, .805), (.665, .899), (.679, .994), (.598, .994), (.592, .911), (.601, .663)],
-            [(.798, .373), (.833, .372), (.840, .414), (.835, .462), (.810, .462), (.798, .414)],
-            [(.803, .488), (.867, .483), (.882, .529), (.894, .627), (.881, .734), (.877, .899), (.869, .994), (.785, .994), (.791, .769), (.807, .627)]])]),
+            [(.660, .459), (.659, .408), (.669, .381), (.683, .375), (.697, .396), (.703, .444), (.714, .483), (.719, .663), (.721, 1.000), (.657, 1.000), (.667, .769), (.687, .615), (.683, .497)]])]),
     'shawnta-01': dict(LOOSE=[[(0, .6), (.12, .5), (.22, .42), (.27, .23), (.45, .2), (.7, .23), (.8, .45), (1, .47), (1, 1), (0, 1)]]),
     'shawnta-08': dict(LOOSE=[[(.2, 1), (.15, .75), (.13, .5), (.24, .32), (.3, .08), (.45, .03), (.64, .05), (.78, .22), (.86, .42), (.92, .7), (.88, 1)]]),
     'shawnta-07': dict(LOOSE=[[(.18, 1), (.18, .6), (.22, .42), (.32, .32), (.36, .18), (.6, .17), (.7, .3), (.74, .42), (.86, .6), (.86, 1)]]),
@@ -157,6 +140,43 @@ def cut(rgb, d, spec, eps):
     return m.astype(np.float32), back
 
 
+def whole(rgb, flowers, kept):
+    """The ball, from what people.py found: the flowers and the back row, then the front row. From the shoulders down everything is
+    solid. There may be a bit of cloth between two people there, and it moves with them, but no hole can ever open in anybody."""
+    h, w = flowers.shape; z = np.load(kept); x, y = np.meshgrid((np.arange(w) + .5) / w, (np.arange(h) + .5) / h); r = max(3, round(w * .004))
+    side = np.maximum(np.clip((.13 - x) / .012, 0, 1), np.clip((x - .795) / .012, 0, 1)); edge = np.maximum(np.clip((.11 - x) / .012, 0, 1), np.clip((x - .89) / .012, 0, 1)); below = np.clip((y - (.455 - .03 * edge)) / .012, 0, 1)
+    every = np.clip((small(z['everyone'].astype(np.float32), w, h) - .04) / .92, 0, 1); green = flowers * side
+    deep = np.maximum.accumulate(np.maximum(every, green * (green > .5)), 0); back = np.maximum(np.maximum(every, green), deep * below)
+    hard = np.zeros((h, w), bool)
+    for n in z.files:
+        if n != 'everyone': hard |= small(z[n].astype(np.float32), w, h) > .5
+    hard |= shape([[(.522, .83), (.556, .83), (.572, 1), (.518, 1)], [(.8, .78), (.868, .78), (.872, 1), (.783, 1), (.79, .85)]], w, h)  # a shoe and the slit it shows through, and black cloth on black cloth
+    foot = round(h * .972); hard[foot:] = hard[foot]
+    hard = binary_fill_holes(binary_closing(np.pad(hard, 12), iterations=5)[12:-12, 12:-12])
+    soft = guided(rgb, hard.astype(np.float32), r, 2e-5); near = gaussian_filter(hard.astype(np.float32), 1.1); edge = binary_dilation(hard, iterations=r) & ~binary_erosion(hard, iterations=2, border_value=1)
+    front = np.where(edge, np.clip((np.where(hard, np.maximum(soft, near), np.minimum(soft, near * 1.6 + .25)) - .06) / .88, 0, 1), hard); front = np.where(y > .985, np.maximum(front, hard), front)
+    return [np.maximum(back, front).astype(np.float32), front.astype(np.float32)]
+
+
+def drapes(rgb, hole):
+    """The gold cloth behind everybody: each fold carries straight on down from the last of it that can be seen. The blue letters are not cloth."""
+    h, w = hole.shape; blue = binary_dilation((rgb[..., 2] > rgb[..., 0] * .92) & (np.arange(h)[:, None] < h * .42), iterations=max(3, round(w * .004))); soft = fill(rgb, hole); cloth = fill(rgb, blue | hole); out = rgb.copy()
+    clean = np.where((blue | hole)[..., None], cloth, rgb); clean = np.stack([gaussian_filter(clean[..., i], (w * .006, w * .0012)) for i in range(3)], -1); flower = binary_dilation(gaussian_filter((rgb[..., 2] > rgb[..., 0] * 1.02).astype(np.float32), 2) > .35, iterations=round(w * .006)); clean = np.where(flower[..., None], cloth, clean)
+    for x in range(w):
+        bad = np.where(hole[:, x])[0]
+        if not len(bad): continue
+        top = max(0, bad[0] - round(w * .006)); y = np.arange(bad[0], h); t = np.clip((y - bad[0]) / (h * .5), 0, 1)[:, None]
+        out[y, x] = np.where(hole[y, x][:, None], clean[top, x] * (1 - t * .45) + soft[y, x] * t * .45, rgb[y, x])
+    q = np.stack([gaussian_filter(out[..., i], (w * .004, w * .0008)) for i in range(3)], -1); return np.where(hole[..., None], q, rgb)
+
+
+def beside(rgb, hole):
+    """What somebody behind looks like a little further in, where the front row hides them: their own edge, carried on across."""
+    from scipy.ndimage import distance_transform_edt
+    out = fill(rgb, hole); far, (iy, ix) = distance_transform_edt(hole, return_indices=True); near = np.stack([gaussian_filter(rgb[..., i] * ~hole, 2) / np.maximum(gaussian_filter((~hole).astype(np.float64), 2), 1e-3) for i in range(3)], -1)[iy, ix]
+    t = np.clip(far / (rgb.shape[1] * .035), 0, 1)[..., None]; q = near * (1 - t) + out * t; q = np.stack([gaussian_filter(q[..., i], rgb.shape[1] * .0022) for i in range(3)], -1); return np.where(hole[..., None], q, rgb)
+
+
 def gray(tiles, path, q):
     Image.fromarray((np.clip(np.concatenate(tiles, 0), 0, 1) * 255 + .5).astype(np.uint8)).save(path, quality=q, method=6)
 
@@ -199,6 +219,7 @@ def main(names):
         layers = spec.get('layers') or [spec]; cuts = []; fars = []; taken = np.zeros((h, w), bool)
         for s in layers:
             m, _ = cut(rgb, d, s, s.get('eps', spec.get('eps', .06))); cuts.append(m)
+        if spec.get('people'): cuts = whole(rgb, cuts[0], KEEP / f'{name}.people.npz')
         # each layer: its own nearness, running on past its edge. A layer in front of another takes its place there
         over = np.zeros((h, w), np.float32); far = []
         for m in cuts[::-1]:
@@ -206,10 +227,10 @@ def main(names):
         hidden = binary_fill_holes(binary_closing(binary_dilation(over > .04, iterations=spec.get('clear', max(2, round(w * .006)))), iterations=8) | (over > .04)); back = fill(d, hidden); far.append(np.where(hidden, gaussian_filter(back, w * .012), back)); far = far[::-1]
         out = (OUT if not name.startswith('shawnta') else KEEP / 'out') / name; out.mkdir(parents=True, exist_ok=True); fw = spec.get('far', 190); fh = round(fw * H / W)
         gray(cuts, out / 'cut.webp', 82); gray([small(f, fw, fh) for f in far], out / 'far.webp', 86)
-        plate = carry(rgb, hidden, spec['shelf']) if 'shelf' in spec else fill(rgb, hidden); plate = np.where(hidden[..., None], np.stack([gaussian_filter(plate[..., i], w * (.003 if 'shelf' in spec else .012)) for i in range(3)], -1), plate)
+        plate = drapes(rgb, hidden) if spec.get('people') else carry(rgb, hidden, spec['shelf']) if 'shelf' in spec else fill(rgb, hidden); plate = plate if spec.get('people') else np.where(hidden[..., None], np.stack([gaussian_filter(plate[..., i], w * (.003 if 'shelf' in spec else .012)) for i in range(3)], -1), plate)
         if spec.get('behind'):  # and what the back row looks like behind the front row
-            m = binary_dilation(cuts[-1] > .04, iterations=5); q = fill(rgb, m); q = np.where(m[..., None], np.stack([gaussian_filter(q[..., i], w * .008) for i in range(3)], -1), q); plate = np.concatenate([plate, q], 0)
-        pw = 240 if W > H else 152; Image.fromarray((np.clip(plate, 0, 1) * 255).astype(np.uint8)).resize((pw, round(pw * plate.shape[0] / w)), Image.LANCZOS).save(out / 'fill.webp', quality=74, method=6)
+            m = binary_dilation(cuts[-1] > .04, iterations=11); q = beside(rgb, m); plate = np.concatenate([plate, q], 0)
+        pw = 720 if spec.get('people') else 240 if W > H else 152; Image.fromarray((np.clip(plate, 0, 1) * 255).astype(np.uint8)).resize((pw, round(pw * plate.shape[0] / w)), Image.LANCZOS).save(out / 'fill.webp', quality=74, method=6)
         if 'bump' in spec: bump(near, cuts, far, spec['bump'], out / 'bump.webp')
         np.savez_compressed(KEEP / f'{name}.layers.npz', cuts=np.stack(cuts), far=np.stack(far), plate=plate[:h].astype(np.float32))
         kb = sum(f.stat().st_size for f in out.iterdir()) / 1024; total += kb; print(f'{name}: {len(cuts)} in front, {kb:.0f} KB', flush=True)

@@ -240,7 +240,7 @@ if (scenes.length) {
     close.unobserve(r.target);
     bring().then((m) => m.mount(r.target)).catch(() => r.target.classList.add('is-flat'));
   }), { rootMargin: '220% 0px' });
-  const code = /* cf:scenes */'/js/scenes.js?v=ad9fd077'/* /cf:scenes */;
+  const code = /* cf:scenes */'/js/scenes.js?v=8d2c4bc2'/* /cf:scenes */;
   const bring = () => import(code);
   const watch = () => {
     // The code comes along during the opening film, so it only has to be run afterwards.
@@ -464,11 +464,11 @@ $$('[data-view]').forEach((box) => {
     items.forEach((el, i) => { el.classList.toggle('is-on', i === n); el.inert = i !== n; });
     picks.forEach((b, i) => b.setAttribute('aria-pressed', String(i === n)));
   };
-  // A photo at this size is the original file, not the small copy. It loads once somebody picks it, and the small one stays up until it is ready.
+  // A photo at this size comes from the full-size file, not the small copy. It loads once somebody picks it, and the small one stays up until it is ready.
   const full = (el) => {
     const img = $('img[data-full]', el);
     if (!img || (navigator.connection && navigator.connection.saveData)) return;
-    const url = img.dataset.full;
+    const url = (innerWidth <= 760 && img.dataset.fullM) || img.dataset.full;
     delete img.dataset.full;
     const big = new Image();
     big.src = url;

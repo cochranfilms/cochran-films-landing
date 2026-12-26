@@ -9,7 +9,6 @@ PUBLIC = Path(__file__).resolve().parents[3] / 'public'
 # file, how wide the phone copy is, quality
 PHOTOS = [
     ('photos/inaugural-ball', 1400, 76), ('photos/event-community', 900, 72), ('photos/event-interview', 900, 74), ('photos/dj-popo', 900, 74),
-    ('real-estate/exterior-01', 900, 70), ('real-estate/exterior-03', 900, 70), ('real-estate/exterior-04', 900, 70), ('real-estate/interior-01', 900, 70), ('real-estate/interior-03', 900, 70),
     ('films/A39qIgHyTUc', 800, 72),
 ]
 

@@ -97,6 +97,8 @@ void main(){
       if (range && !keyed) { if (document.activeElement !== range) range.value = String(front + 1); range.setAttribute('aria-valuetext', `Look ${front + 1} of 8`); }
       return true;
     },
+    /** Every visit starts at the first door, whatever was dragged before it. */
+    fresh() { took = hand.x; extra = 0; keyed = 0; },
     cutIn: (k) => 1 - smooth(0, 0.55, k),
     cutAt: () => { V.set(0.48, 0.86, -R - THICK - 0.3).project(camera); return [clamp(V.x, -1, 1), clamp(V.y, -1, 1)]; },
     /** For the tests, and for the visitor's own cut. */

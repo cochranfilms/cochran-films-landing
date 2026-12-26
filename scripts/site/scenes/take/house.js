@@ -15,9 +15,8 @@ import { shade, shared, skin } from './rise.js';
 import { corners, PAGE, sheet, shingles, siding, stone, walnut } from './sheets.js';
 
 const PAPER = -2;
-const SRC = (name) => `/assets/real-estate/${name}.webp`;
-/** A room's photo is the original file, not the small copy the page uses. One of them is 6000 wide: that one comes at 1600 for the way in and on phones, and at 3000 once the camera lands, still more than any screen shows. */
-const ORIGINAL = (name, wide = 1600) => `/assets/real-estate/${name === 'detail-04' ? `detail-04-${wide}` : name}.jpg`;
+/** A room's photo comes from the full-size camera file: 1600 wide for the way in and on phones, 3000 wide once the camera lands, more than any screen shows. See scripts/site/take/listing.py. */
+const ORIGINAL = (name, wide = 1600) => `/assets/real-estate/${name}-${wide}.jpg`;
 const LAMP = [-78, 68, 60];
 
 export default async function house({ el, stage, picture, phone, breath, wake, hand, vf, renderer, film }) {
@@ -106,7 +105,7 @@ export default async function house({ el, stage, picture, phone, breath, wake, h
     fragmentShader: 'varying vec2 vP; uniform sampler2D map; uniform float on; uniform vec4 box; uniform vec2 size; void main(){ vec2 k = (vP * size - box.xy) / box.zw; vec2 e = step(vec2(0.), k) * step(k, vec2(1.)); gl_FragColor = vec4(texture2D(map, k).rgb, on * e.x * e.y);\n#include <colorspace_fragment>\n}',
   }));
   plate.renderOrder = 90; plate.frustumCulled = false; plate.visible = false; scene.add(plate);
-  const aerial = await picture(SRC('exterior-02'));
+  const aerial = await picture(`/assets/take/town/photo${phone ? '-m' : ''}.webp`);
   /** Photos of rooms, fetched when a room is opened. */
   const shelf = new Map();
   const fetchPhoto = (name) => { if (!shelf.has(name)) shelf.set(name, picture(ORIGINAL(name), { profile: true }).then((t) => { renderer.initTexture(t); return t; })); return shelf.get(name); };
@@ -118,7 +117,7 @@ export default async function house({ el, stage, picture, phone, breath, wake, h
   function hold(name) { // fetched while the camera is on its way
     if (film || name === held) return;
     held = name; ready = false; real.classList.remove('is-on'); if (!name) { real.alt = ''; return; }
-    const img = /** @type {HTMLImageElement | null} */ (el.querySelector(`.cx-view__picks img[src$="/${name}.webp"]`));
+    const img = /** @type {HTMLImageElement | null} */ (el.querySelector(`.cx-view__picks img[src$="/${name}-480.webp"]`));
     real.src = ORIGINAL(name, phone ? 1600 : 3000); real.alt = img?.alt || '';
     real.decode().then(() => { if (held !== name) return; ready = true; if (now && now.photo === name && r >= 1) real.classList.add('is-on'); }).catch(() => {}); // it can't be shown: the 3D one stays up
   }
@@ -213,7 +212,7 @@ export default async function house({ el, stage, picture, phone, breath, wake, h
     if (opener && ui.back) ui.back.focus({ preventScroll: true });
   }
   function into(key, photo, map, who = null) {
-    copy(from, cam); from0 = now; now = { key, photo: map ? photo : null, map, same: !!from0 && from0.key === key }; hold(now.photo || ''); r = 0; live = true; sat = 0; opener = who || opener; seat = P ? P.x : 0;
+    copy(from, cam); from0 = now; now = { key, photo: map ? photo : null, map, same: !!from0 && from0.key === key }; hold(now.photo || ''); r = 0; hand.home?.(); /* they come back out to the front of the house */ live = true; sat = 0; opener = who || opener; seat = P ? P.x : 0;
     say(); wake();
   }
   function shut() {
@@ -244,7 +243,7 @@ export default async function house({ el, stage, picture, phone, breath, wake, h
   }
 
   /* ——— The path ——— */
-  let track;
+  let track; const LAP = (Math.PI * 2) / 3.2; // one whole turn of the house, in screens of drag
   let back = 1;
   const sideways = () => film ? [0, 0] : (W < 700 || tall ? [0, -0.13] : [0.12, -0.01]);
   const T1 = new Vector3(); const T2 = new Vector3(); const M4 = new Matrix4(); const UPWARD = new Vector3(0, 1, 0);
@@ -281,6 +280,7 @@ export default async function house({ el, stage, picture, phone, breath, wake, h
   function pose(p, dt, moved) {
     P = p; S = p.shot;
     const busy = live || wait || split[0] % 1 || split[1] % 1;
+    if (!hand.on && p.shot > 0.3 && Math.abs(hand.x) > LAP / 2) hand.x -= Math.round(hand.x / LAP) * LAP; // the short way around, back to the front
     // Pointing at a room warms its windows
     const can = !now && !live && S > WHEN.done - 0.03 && p.b < 2.3;
     if (byKey && lookAt >= 0 && Math.hypot(hand.nx - px, hand.ny - py) > 0.02) lookAt = -1; // the pointer is on the house now, so that is what counts
@@ -398,7 +398,7 @@ export default async function house({ el, stage, picture, phone, breath, wake, h
       shown = NaN;
     },
     pose, tap(x, y) { const i = pick(x, y); if (i >= 0) open(KEYS[i]); },
-    cutIn: (k) => 1 - smooth(0, 0.5, k), note: () => [now ? KEYS.indexOf(now.key) : -1],
+    front: true, cutIn: (k) => 1 - smooth(0, 0.5, k), note: () => [now ? KEYS.indexOf(now.key) : -1],
     /** The visitor's own film gets a room's photo ready first, so that going in is one step that takes no waiting. */
     shots: (key) => shots[key] || [], fetchPhoto, into,
     /** A jump to somewhere else has begun: the photo lets go along with the picture. */

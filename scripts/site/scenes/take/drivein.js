@@ -33,7 +33,7 @@ export default async function drivein({ el, stage, hand, picture, phone, breath,
   const coming = SCREENS.map((s, i) => picture(`/assets/sites/${s.name}.webp`, { width: phone ? 1024 : 0 }).then((t) => { if (gone) { t.dispose(); return; } sites[i] = raw(t); screens?.[i]?.hang(t); }).catch(() => {}));
   /** @type {any[]} */ let screens;
   const [photo, clear, fill, a, b] = await Promise.all([
-    picture('/assets/real-estate/exterior-02.webp'), ...['clear', 'fill', `${kind}-a`, `${kind}-b`].map((n) => picture(TOWN(n), { mips: false })),
+    picture(TOWN(phone ? 'photo-m' : 'photo')), ...['clear', 'fill', `${kind}-a`, `${kind}-b`].map((n) => picture(TOWN(n), { mips: false })),
   ]);
   [photo, clear, fill, a, b].forEach(raw);
   // All six pictures are up before the shot is. On a very slow line it starts without waiting forever, and a screen stays dark until its picture is in
@@ -99,7 +99,7 @@ export default async function drivein({ el, stage, hand, picture, phone, breath,
   function open(i, who = null) {
     if (i === now) return;
     if (P && P.b > 2.6) { scrollTo({ top: scrollY + el.getBoundingClientRect().top + (el.querySelector('.cx-beat').getBoundingClientRect().height - H) * 0.9, behavior: 'smooth' }); seat = NaN; } else seat = P ? P.x : 0;
-    copy(from, cam); from.of = now; now = i; r = 0; opener = who || opener; say(); wake();
+    copy(from, cam); from.of = now; now = i; r = 0; hand.home?.(); opener = who || opener; say(); wake();
     if (opener && ui.go) ui.go.focus({ preventScroll: true });
   }
   function shut() {
@@ -132,7 +132,7 @@ export default async function drivein({ el, stage, hand, picture, phone, breath,
     const turn = (-Math.atan(hand.x * 2.6) * 0.62 - hand.lx * 0.07) * free; const rise = (Math.atan(hand.y * 2) * 46 - hand.ly * 9) * free;
     base.at.copy(V1).sub(V2).applyAxisAngle(UP, turn).add(V2); base.at.y = Math.max(46, base.at.y + rise);
     M.lookAt(base.at, V2, UP); base.q.setFromRotationMatrix(M); base.f = (mm / 12) * (H / 2);
-    const on = smooth(0.5, 1.3, p.b) * (1 - smooth(2, 2.6, p.b)); base.x = upright ? 0 : 0.012 * on; base.y = (upright ? 0.02 : 0) * on;
+    const on = smooth(0.5, 1.3, p.b) * (1 - smooth(2, 2.6, p.b)); base.x = upright ? 0 : 0.105 * on; base.y = (upright ? 0.02 : 0) * on;
     const start = 1 - smooth(0, 0.55, p.b); // from the drone's own spot, to the pixel
     if (start > 0) { const s = Math.max(W / 1200, H / 675); base.at.lerp(home, start); base.q.slerp(facing, start); base.f = Math.exp(mix(Math.log(base.f), Math.log(DRONE.f * s), start)); base.y = mix(base.y, ((337.5 - DRONE.cy) * s) / H, start); }
   }
@@ -194,7 +194,7 @@ export default async function drivein({ el, stage, hand, picture, phone, breath,
       const low = upright ? [y - 300 * 0.511, 258] : [y - 300 * 0.2755, 288]; const at = (b, away, up, side, mm) => mark(b, away, up, side, low[1], low[0] + up * 0.55, mm);
       track = upright
         ? dolly([[0, DRONE.at, [-34, 0, 5], first], [0.95, [150, 300, 268], [-70, 20, 10], 25], at(1.4, 26, 34, 14, VIEW.mm), at(1.75, 6, 3, 0, VIEW.mm), at(2, 0, 0, 0, VIEW.mm), at(3, -60, -50, -40, 25), at(4, -84, -66, -52, 27)], beat)
-        : dolly([[0, DRONE.at, [-34, 0, 5], first], [0.9, [196, 296, 246], [-10, 6, -20], 28], at(1.35, 44, 74, 8, 31), at(1.75, 34, 10, 6, VIEW.mm), at(2, 24, 6, 0, VIEW.mm), at(3, -50, -34, -46, 34), at(4, -76, -48, -60, 35)], beat);
+        : dolly([[0, DRONE.at, [-34, 0, 5], first], [0.9, [196, 296, 246], [-10, 6, -20], 28], at(1.35, 100, 92, 8, 31), at(1.75, 88, 26, 6, VIEW.mm), at(2, 76, 20, 0, VIEW.mm), at(3, -50, -34, -46, 34), at(4, -76, -48, -60, 35)], beat);
       shown = NaN;
     },
     pose(p, dt, moved) {
@@ -218,7 +218,7 @@ export default async function drivein({ el, stage, hand, picture, phone, breath,
     },
     la: -1, px: NaN,
     tap(x, y) { const i = pick(x, y); if (i >= 0) open(i); },
-    cutIn: () => 0, note: () => [now],
+    front: true, cutIn: () => 0, note: () => [now],
     /** For the tests. */
     spots: screens.map((s) => s.mid), open, shut, hold(v) { halt = v; wake(); }, get room() { return now >= 0 && r >= 1 ? SCREENS[now].name : ''; }, get night() { return night; },
     off() {

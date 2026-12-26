@@ -144,6 +144,7 @@ export default async function block({ el, stage, hand, picture, phone, breath, w
       return true;
     },
     tap(x, y) { const i = pick(x, y); if (i >= 0) play(six[i]); },
+    front: true, fresh() { mine = 0; took = [hand.got.blade || 0, hand.got['blade-y'] || 0]; },
     cutAt: (p) => { if (p.exit <= 0) return [0, 0]; A.copy(knife.position).setX(0).applyMatrix4(turn.matrixWorld).project(camera); return [clamp(A.x, -1, 1), 0]; },
     /** What there is to say about it, for the visitor's own film. In that film, put holds the blade and the turn, and settled waits for the sharp frame. */
     note: () => [t, turn.rotation.y], put: null, settled: () => shelf.get(asked)?.catch(() => {}),

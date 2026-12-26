@@ -25,15 +25,16 @@ export const PHOTOS = {
   '/assets/sites/course-creator-academy.webp': { people: true, shareable: false }, // a row of people on the front page
   '/assets/video/cochran-films-promo-1080.mp4': { people: true, shareable: false }, // faces from 0:11 to 0:27
   /* Nobody in these: the house, the street from above, and four websites */
-  '/assets/real-estate/exterior-02.webp': { people: false, shareable: false },
-  '/assets/real-estate/interior-04.jpg': { people: false, shareable: false },
-  '/assets/real-estate/interior-05.jpg': { people: false, shareable: false },
-  '/assets/real-estate/detail-02.jpg': { people: false, shareable: false },
-  '/assets/real-estate/detail-03.jpg': { people: false, shareable: false },
+  '/assets/take/town/photo.webp': { people: false, shareable: false }, // the street from above
+  '/assets/take/town/photo-m.webp': { people: false, shareable: false }, // the same, for phones
+  '/assets/real-estate/interior-04-1600.jpg': { people: false, shareable: false },
+  '/assets/real-estate/interior-05-1600.jpg': { people: false, shareable: false },
+  '/assets/real-estate/detail-02-1600.jpg': { people: false, shareable: false },
+  '/assets/real-estate/detail-03-1600.jpg': { people: false, shareable: false },
   '/assets/real-estate/detail-04-1600.jpg': { people: false, shareable: false },
-  '/assets/real-estate/gallery-01.jpg': { people: false, shareable: false },
-  '/assets/real-estate/gallery-02.jpg': { people: false, shareable: false },
-  '/assets/real-estate/gallery-03.jpg': { people: false, shareable: false },
+  '/assets/real-estate/gallery-01-1600.jpg': { people: false, shareable: false },
+  '/assets/real-estate/gallery-02-1600.jpg': { people: false, shareable: false },
+  '/assets/real-estate/gallery-03-1600.jpg': { people: false, shareable: false },
   '/assets/sites/creator-collective.webp': { people: false, shareable: false },
   '/assets/sites/bizzi-cloud.webp': { people: false, shareable: false },
   '/assets/sites/djs-need-luv.webp': { people: false, shareable: false },
@@ -41,6 +42,6 @@ export const PHOTOS = {
 };
 /** Drawings and maps made for the sets, with no photo in them, and the promo cut into slices, which has its own rule: see PROMO. */
 const OURS = ['/assets/take/town/', '/assets/take/film/'];
-export const allowed = (url) => { const at = url.split('?')[0]; if (OURS.some((o) => at.startsWith(o))) return true; const p = PHOTOS[at]; return !!p && (p.shareable || !p.people); };
+export const allowed = (url) => { const at = url.split('?')[0]; const p = PHOTOS[at]; if (p) return p.shareable || !p.people; return OURS.some((o) => at.startsWith(o)); };
 /** How much of the promo the blade may touch, from 0 to 1. Without a yes it stops before the first face, eleven seconds in. */
 export const PROMO = PHOTOS['/assets/video/cochran-films-promo-1080.mp4'].shareable ? [0.14, 0.98] : [0.135, 0.25];
