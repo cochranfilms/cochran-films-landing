@@ -1,4 +1,4 @@
-import{d as f}from"./three-RQG53BWX.js";import{C as i,L as s,O as u,R as v,v as a}from"./three-SQMFHO4G.js";function x(t,{phone:c=!1,seed:d=0,film:e}={}){let o={uX:{value:new a(-1,1)},uY:{value:new a(0,3)},uDeep:{value:.12},uSwing:{value:0},uFolds:{value:t},uSeed:{value:d},uLit:{value:1},uLow:{value:0},uPool:{value:new i(0,1.5,9)}},l=`uniform vec2 uX, uY; uniform float uDeep, uSwing, uFolds, uSeed;
+import{d as f}from"./three-I74AKQHT.js";import{F as i,O as s,R as u,U as v,x as a}from"./three-VZEIDBN3.js";function x(t,{phone:c=!1,seed:d=0,film:e}={}){let o={uX:{value:new a(-1,1)},uY:{value:new a(0,3)},uDeep:{value:.12},uSwing:{value:0},uFolds:{value:t},uSeed:{value:d},uLit:{value:1},uLow:{value:0},uPool:{value:new i(0,1.5,9)}},l=`uniform vec2 uX, uY; uniform float uDeep, uSwing, uFolds, uSeed;
 float phase(float s){ return s * uFolds * 6.28318 + 1.5 * sin(s * 13.1 + uSeed) + .9 * sin(s * 37.7 + uSeed * 2.3); }
 float dphase(float s){ return uFolds * 6.28318 + 19.65 * cos(s * 13.1 + uSeed) + 33.93 * cos(s * 37.7 + uSeed * 2.3); }
 float wave(float p){ return sin(p) + .32 * sin(p * 2. + 1.1); }

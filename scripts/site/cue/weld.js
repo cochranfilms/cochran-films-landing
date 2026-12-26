@@ -5,6 +5,7 @@
  * each keeps its own color as a color on the shape. It looks the same and it is several times quicker to draw.
  */
 import { BufferAttribute, BufferGeometry, Color, Matrix3, Matrix4, Mesh, Vector3 } from 'three';
+import { join as joinReal } from './real.js';
 
 const v = new Vector3();
 const n3 = new Matrix3();
@@ -68,7 +69,7 @@ export function weld(root, joints, family) {
         const f = family(kid.material) || { material: kid.material, color: white };
         const key = `${f.material.uuid}${kid.castShadow}`;
         if (!buckets.has(key)) buckets.set(key, { material: f.material, cast: kid.castShadow, receive: kid.receiveShadow, parts: [] });
-        buckets.get(key).parts.push({ geo: kid.geometry, matrix: m, color: f.color });
+        buckets.get(key).parts.push({ geo: kid.geometry, matrix: m, color: f.color, stuff: f.stuff });
         gone.push(kid);
       }
       if (kid.children.length) walk(kid, m);
@@ -77,7 +78,7 @@ export function weld(root, joints, family) {
   walk(root, new Matrix4());
   gone.forEach((m) => m.removeFromParent());
   for (const { material, cast, receive, parts } of buckets.values()) {
-    const m = new Mesh(join(parts), material);
+    const m = new Mesh(parts[0].stuff ? joinReal(parts) : join(parts), material);
     m.castShadow = cast;
     m.receiveShadow = receive;
     root.add(m);

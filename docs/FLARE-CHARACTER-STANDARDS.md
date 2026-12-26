@@ -1,0 +1,140 @@
+# Flare: character standards
+
+How Flare looks, moves and is lit, everywhere he shows up. This covers Flare only.
+
+**The goal:** Flare looks like a real, physical collectible that came to life on a film set. You should feel like you could pick him up.
+
+**Status:** the realistic look is waiting for approval. Until then the site shows the current look to everyone. To see the new one on any page, add `?flare=real` to the address. It stays on for that visit. `?flare=now` goes back.
+
+## 1. What never changes
+
+These make him Flare. No version may change them.
+
+- **His shape.** Round face inside a black lens ring, a mane made of aperture blades with orange petals behind it, big hands, short legs, a tail that ends in a furry mic.
+- **His proportions.** Both versions use the same model. Nobody sculpts a second Flare.
+- **His face.** Two big eyes that touch, heavy black brows, a small black nose, three freckles on each cheek, a wide smile with two small fangs.
+- **His clothes.** Cream track jacket with black ribbed collar and cuffs, gold zipper, black pants, orange and cream sneakers, and a roll of tape on his hip.
+- **The mark.** The official Cochran Films C sits on his chest in gold, straight on the fabric. No patch, no box, no outline, no redraw.
+- **His colors.** Black, white and gold. The orange in his petals, shoes and eyes is a deeper shade of the same gold.
+- **His personality.** Helpful, quick, a little cheeky. He is always "he".
+
+| Color | Where | Value |
+| --- | --- | --- |
+| Brand gold | The mark, zipper, trim | `#ffb200` |
+| Flare gold | Face and hands | Between `#ea9f09` and `#ffb200` in normal light |
+| Deep gold | Petals, shoes, eyes | `#dc7600` |
+| Set black | Blades, ring, pants, brows | `#1d1a1c` |
+| Cream | Jacket, shoe caps, eyes | `#f3ebdd` |
+
+## 2. What he is made of
+
+He is about 30 cm (12 inches) tall. Every weave, hair and scratch is sized for that. If a texture makes him look tiny or giant, it is wrong.
+
+| Part | Real material | What to look for |
+| --- | --- | --- |
+| Face and hands | Short velvet | Soft, matte, a faint glow along the edge, small patches where the nap lies another way |
+| Brows | Black felt | No shine at all |
+| Petals | Soft-touch rubber | Matte, a wide soft highlight, never a sharp one |
+| Mane blades | Blackened steel, brushed | A soft slow gradient, worn brighter at the edges |
+| Lens ring | Machined black metal | Fine turning lines, one long highlight |
+| Gold trim and zipper | Brass | Warm, a little worn, not mirror bright |
+| Jacket | Cotton twill | Fine diagonal weave, soft folds |
+| Collar, cuffs, socks | Ribbed knit | Real ribs with shade between them |
+| Shoes | Suede and rubber | Light scuffs on the toe and the sole |
+| Tail tip | Mic windscreen fur | Loose hair that hangs and lags behind him |
+| Eyes | Clear glass over an amber iris | The iris sits behind the glass, with one round highlight and one small one |
+| Nose | Smooth leather | A soft highlight, not a wet one |
+| Sunglasses | Dark glass, bowed outward | They reflect the room, and the reflection slides as he turns |
+
+**Small flaws are part of it.** Scuffs, a rubbed edge, uneven nap. You notice them on the second look, not the first. He is well kept, not dirty.
+
+## 3. Light
+
+- **Main light:** one large, soft, slightly warm light, high and to the left of the camera.
+- **Edge lights:** a warm one behind his left shoulder and a cool one behind his right. They lift the black mane off a black page.
+- **Fill:** low. Shadows stay open enough to read the black parts, but they are still shadows.
+- **Floor:** he always touches the ground. Dark and tight right under the shoes, soft and wide further out. If he jumps, the shadow fades and spreads.
+- **Bounce:** the floor lights him from below in its own color. Cream page, warm bounce. Black page, almost none.
+- **Reflections:** his eyes and ring reflect the lights that are really there. Never paint a highlight on.
+
+## 4. How he moves
+
+He weighs something. Movement starts in the eyes and ends in the tail.
+
+1. **Eyes first.** They jump to a new thing and rest there, with tiny darts in between. They never glide like a camera.
+2. **Then the head,** with a small dip as it turns.
+3. **Then the body, hands, mane and tail,** each a little later than the last.
+
+- Upper lids ride on the eyes: they lower when he looks down.
+- A blink closes fast and opens slower. He often blinks when he looks somewhere new.
+- His pupils open a little when someone comes close.
+- Squash and stretch is small. He is a solid thing, not a balloon.
+- When he points, he points at the right thing, and his eyes go there before his hand does.
+- When he holds something, his fingers wrap it. When he sits, the edge carries him.
+- When someone has reduced motion turned on, he is a still picture.
+
+## 5. Two quality levels, one Flare
+
+| | Cinematic | Real-time |
+| --- | --- | --- |
+| **Use it for** | Ads, campaigns, social posts, product demos, share images, print | The live Flare on the website, on phones and computers |
+| **How it is made** | A film renderer that follows real light | Drawn live in the visitor's browser |
+| **Hair and fur** | Real strands | A velvet surface, plus real strands on the mic only |
+| **Speed** | Minutes per picture | 60 frames a second on a laptop, 30 or more on a phone |
+| **Downloads** | Not on the site, only its pictures | No picture files. His textures are made in the browser. |
+| **Where it lives** | `scripts/site/cinema/` | `scripts/site/cue/`, materials in `real.js` |
+
+Both start from the same model, the same poses and the same list of materials, so a change to his shape shows up in both.
+
+**The match test.** Put the two side by side at the size people will see them. Someone who has never seen Flare should say "same character, better camera". Check these first: face color, eye size and highlight, blade brightness, jacket cream, and how he sits on the floor.
+
+## 6. Do and don't
+
+**Do**
+
+- Keep him matte. Only the glass, brass and steel may shine.
+- Show him with real things: an apple box, a lens, a roll of tape, a slate.
+- Leave room around him. Never crop him unless it is a planned close-up.
+- Look at him at phone size before you call it done.
+
+**Don't**
+
+- Don't make him look plastic, glossy, flat, or like a cheap video game character.
+- Don't add outlines, painted highlights or cartoon shading.
+- Don't put a box, patch or outline behind the mark.
+- Don't borrow another character's shape, face or pose. References are for finish and light only.
+- Don't bring in colors outside black, white and gold. The one exception is the red carpet jacket visitors can dress him in.
+- Don't use a picture generator to redraw him. Use the model.
+
+## 7. How to make a picture
+
+Cinematic, from the top folder of this project:
+
+```bash
+pip install bpy scipy pillow
+```
+
+```bash
+node scripts/site/cinema/export.mjs out stand wave
+```
+
+```bash
+python scripts/site/cinema/render.py out/stand.json out/stand.png --w 1520 --h 1640 --samples 160
+```
+
+- `--shot` picks the framing: `full`, `face`, `bust`, `hand`, `shoes`, `chest`, `mic`, `set`.
+- `--set studio` puts him on an apple box on a film set. Use it with the `sit` pose and `--shot set`.
+- Without a set, the background is see-through and his shadow comes with him.
+
+To change a pose for one picture, like a hand resting on a box, see the note at the top of `export.mjs`. Poses are listed in `scripts/site/cue/poses.js`.
+
+## 8. Before anything goes live
+
+- [ ] Side by side with the last approved Flare: same shape, same proportions, same face
+- [ ] The mark is the official one, clean, with nothing behind it
+- [ ] Both quality levels pass the match test
+- [ ] Checked on a black page, a cream page and a gold one
+- [ ] Checked at phone size and in a close-up
+- [ ] Smooth on a phone and a laptop, with no stall when he first appears
+- [ ] Reduced motion shows a still picture
+- [ ] Approved by Cochran Films

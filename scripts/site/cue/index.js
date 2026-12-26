@@ -8,8 +8,9 @@
  * The still shows first and stays if 3D can't run or motion is turned off. One WebGL renderer draws every stage and
  * copies the picture into a plain canvas inside each one, so nothing slides out of place while the page scrolls.
  */
-import { ACESFilmicToneMapping, Color, DirectionalLight, HemisphereLight, Mesh, MeshBasicMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, Vector3, WebGLRenderer } from 'three';
+import { ACESFilmicToneMapping, Color, DirectionalLight, HemisphereLight, Mesh, MeshBasicMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from 'three';
 import { Rig } from './rig.js';
+import { eyeRoom, shared, studio as realStudio, tiles } from './real.js';
 import { FEEL, HOP, KEYS, POSES, SNAP, finger, flat, hop, pose, snap, steer, unflat } from './poses.js';
 
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -49,6 +50,18 @@ const level = {
 };
 level.read();
 
+/**
+ * The realistic look, waiting for a yes. Off for everyone. ?flare=real shows it for the rest of a visit and ?flare=now
+ * goes back, so the two can be compared on any page and any phone.
+ */
+const REAL = (() => {
+  const asked = /[?&]flare=(real|now)\b/.exec(location.search);
+  try { if (asked) sessionStorage.setItem('cf-flare-look', asked[1]); return (asked ? asked[1] : sessionStorage.getItem('cf-flare-look')) === 'real'; } catch { return !!asked && asked[1] === 'real'; }
+})();
+
+/** How long a blink takes, in seconds. */
+const BLINK = REAL ? 0.21 : 0.17;
+
 const V = new Vector3();
 let world = null;
 /** While the opening plays, only its own stage is drawn. */
@@ -57,6 +70,16 @@ const stages = new Set();
 const pointer = { x: innerWidth / 2, y: innerHeight * 0.4, at: 0 };
 let scrollV = 0;
 let lastY = scrollY;
+
+/** The color he is standing on. It is what a real floor would throw back up at him: cream on a cream page, little on a black one. */
+function ground(el) {
+  const c = new Color('#8a8074');
+  for (let p = el; p; p = p.parentElement) {
+    const n = (getComputedStyle(p).backgroundColor.match(/[\d.]+/g) || []).map(Number);
+    if (n.length === 3 || n[3] > 0.5) return c.lerp(new Color().setRGB(n[0] / 255, n[1] / 255, n[2] / 255, SRGBColorSpace).multiplyScalar(0.62), 0.7);
+  }
+  return c;
+}
 
 function studio(renderer) {
   // Softboxes, only ever seen as reflections
@@ -82,14 +105,14 @@ function studio(renderer) {
 function makeWorld() {
   if (world) return world;
   const canvas = document.createElement('canvas');
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !window.cxSoft });
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, stencil: REAL, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !window.cxSoft });
   renderer.setClearColor(0, 0);
   renderer.toneMapping = NeutralToneMapping || ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.06;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene();
-  scene.environment = studio(renderer);
+  scene.environment = REAL ? realStudio(renderer) : studio(renderer);
   scene.environmentIntensity = 0.78;
   const key = new DirectionalLight('#fff4e2', 2.7);
   key.position.set(-4, 8.5, 8);
@@ -104,13 +127,31 @@ function makeWorld() {
   rimGold.position.set(7, 5, -6);
   const rimCool = new DirectionalLight('#e8edff', 2.6);
   rimCool.position.set(-8, 5, -4);
-  scene.add(key, key.target, rimGold, rimCool, new HemisphereLight('#ffffff', '#4a4038', 0.8));
+  const room = new HemisphereLight('#ffffff', '#4a4038', 0.8);
+  scene.add(key, key.target, rimGold, rimCool, room);
   const camera = new PerspectiveCamera(19, 1, 1, 60);
-  const rig = new Rig();
+  let made = null;
+  if (REAL) {
+    const skin = tiles();
+    shared.uTiles.value = skin.texture;
+    made = skin.made;
+    renderer.toneMappingExposure = 1;
+    key.intensity = 2.35;
+    key.shadow.radius = 5;
+    key.shadow.mapSize.set(1024, 1024);
+    rimGold.intensity = 2.6;
+    rimCool.intensity = 2.2;
+    room.intensity = 0.5;
+    room.groundColor.set('#8a8074');
+    scene.environmentIntensity = 0.9;
+  }
+  const rig = new Rig(REAL);
+  if (REAL) { const seen = eyeRoom(renderer); rig.face.eyes.forEach((e) => { e.ball.material.envMap = seen; }); rig.mats.lens.envMap = seen; rig.mats.lens.envMapIntensity = 1.6; }
   scene.add(rig.scene);
-  world = { canvas, renderer, scene, camera, rig, w: 0, h: 0, slow: 0, frames: 0, ready: Promise.resolve(), go: false };
+  world = { canvas, renderer, scene, camera, rig, room, w: 0, h: 0, slow: 0, frames: 0, ready: Promise.resolve(), go: false };
   // Built away from the page's own work where the browser can, so nothing freezes while the surfaces are made ready.
   world.ready = renderer.compileAsync ? Promise.race([renderer.compileAsync(scene, camera), new Promise((go) => setTimeout(go, 2500))]).catch(() => {}) : Promise.resolve();
+  if (made) world.ready = Promise.all([world.ready, made]).then(() => {});
   world.ready.then(() => { world.go = true; kick(); });
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); world.lost = true; rest(); });
   canvas.addEventListener('webglcontextrestored', () => { world.lost = false; kick(); });
@@ -186,6 +227,7 @@ export class Stage {
   size() {
     this.w = Math.max(1, Math.round(this.el.clientWidth));
     this.h = Math.max(1, Math.round(this.el.clientHeight));
+    if (REAL) this.ground = ground(this.el);
   }
 
   measure() {
@@ -387,13 +429,16 @@ export class Stage {
       s.hx -= near('ny', gy, 6) * 0.17 * own;
       s.hz -= this.nx * 0.05 * own;
       s.by += near('bx', gx, 3) * 0.13 * own;
+      if (REAL) this.alive(s, dt, gx, gy, near);
     }
     // Blinks
     this.nextBlink -= dt;
-    if (this.nextBlink < 0) { this.blink = 0.17; this.nextBlink = Math.random() < 0.18 ? 0.26 : 2 + Math.random() * 3.4; }
+    if (this.nextBlink < 0) { this.blink = BLINK; this.nextBlink = Math.random() < 0.18 ? 0.26 : 2 + Math.random() * 3.4; }
     if (this.blink > 0) {
       this.blink -= dt;
-      const k = Math.sin(Math.max(0, Math.min(1, 1 - this.blink / 0.17)) * Math.PI);
+      const f = Math.max(0, Math.min(1, 1 - this.blink / BLINK));
+      // Real lids drop fast and lift slowly.
+      const k = REAL ? (f < 0.3 ? Math.sin((f / 0.3) * Math.PI * 0.5) : Math.cos(((f - 0.3) / 0.7) * Math.PI * 0.5) ** 2) : Math.sin(f * Math.PI);
       s.lid = Math.max(s.lid, s.lid + (1 - s.lid) * k);
       s.bh -= k * 0.18;
     }
@@ -425,6 +470,8 @@ export class Stage {
       else if (how === 'pop') { const o = 1 - Math.pow(1 - g, 3); this.grow = 0.2 + 0.8 * o; this.air = Math.sin(g * Math.PI) * 0.9; this.spinIn = (1 - o) * -2.6; if (g >= 1) { this.entered = true; this.squash = 0.26; this.grow = 1; this.spinIn = 0; } }
       else if (f >= 1) this.entered = true;
     }
+    // Something with real weight gives a little less than rubber does
+    if (REAL) s.sq *= 0.82;
     // Turned by hand, then settles back
     if (!this.held) {
       this.spinV += (-this.spin * 26 - this.spinV * 7.4) * dt;
@@ -433,6 +480,29 @@ export class Stage {
     s.ry += this.spin + this.turn + (this.spinIn || 0);
     this.trail(s, dt);
     return s;
+  }
+
+  /**
+   * What makes a thing look alive rather than moved: eyes that jump and rest, lids that ride on them, a blink when he looks
+   * somewhere new, a head that dips as it turns, and pupils that open for whoever comes close.
+   */
+  alive(s, dt, gx, gy, near) {
+    this.dart = (this.dart || 0) - dt;
+    if (this.dart < 0) { this.dart = 0.35 + Math.random() * 1.5; const wide = Math.random() < 0.25 ? 0.11 : 0.045; this.sx = (Math.random() - 0.5) * wide * 2; this.sy = (Math.random() - 0.5) * wide; }
+    s.gx += near('dx', this.sx || 0, 42);
+    s.gy += near('dy', this.sy || 0, 42);
+    const jump = Math.abs(gx - (this.sawX === undefined ? gx : this.sawX));
+    if (jump > 0.55) { this.sawX = gx; if (this.blink <= 0 && Math.random() < 0.6) this.nextBlink = Math.min(this.nextBlink, 0.03); } else this.sawX = gx * 0.02 + (this.sawX === undefined ? gx : this.sawX) * 0.98;
+    s.lid += Math.max(0, -s.gy) * 0.2 - Math.max(0, s.gy) * 0.06;
+    s.low += Math.max(0, s.gy) * 0.12;
+    s.bh += s.gy * 0.1;
+    const turning = Math.abs(gx - this.nx);
+    s.hx += Math.min(0.07, turning * 0.075);
+    const close = Math.max(0, 1 - Math.hypot(pointer.x - this.cx, pointer.y - this.cy) / 420) * (performance.now() - pointer.at < 3200 ? 1 : 0);
+    s.pupil += near('wide', close, 2.4) * 0.2 + Math.sin(this.t * 0.9) * 0.015;
+    // Hands are the last part of him to hear about a move
+    const { hang } = this.lag;
+    for (const h of [s.L, s.R]) { h.p[0] += hang[0] * 0.09; h.p[1] += hang[1] * 0.08; }
   }
 
   /** Mane, tail and tape have weight: they are pulled along by the body, late, and settle after it stops. */
@@ -490,6 +560,7 @@ export class Stage {
     camera.position.set(x, y + d * 0.055, d);
     camera.lookAt(x, y, 0);
     camera.updateProjectionMatrix();
+    if (REAL) { rig.settle(camera); world.room.groundColor.copy(this.ground); }
     renderer.setScissorTest(true);
     renderer.setViewport(0, 0, W, H);
     renderer.setScissor(0, 0, W, H);

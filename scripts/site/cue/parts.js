@@ -4,12 +4,13 @@
  */
 import {
   BufferAttribute, BufferGeometry, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, Color, ConeGeometry, CylinderGeometry, DynamicDrawUsage, Euler, ExtrudeGeometry,
-  Group, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, Quaternion, RepeatWrapping, RingGeometry, Shape,
+  Group, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, NotEqualStencilFunc, Quaternion, RepeatWrapping, ReplaceStencilOp, RingGeometry, Shape,
   SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { LOGO_H, LOGO_PATH, LOGO_W } from './logo.js';
+import { STUFF, bladed, bowed, eyeMaterial, surface as made, trimmed, windscreen } from './real.js';
 
 export const GOLD = '#ffb200';
 
@@ -51,11 +52,38 @@ function grain() {
 }
 
 
-export function materials() {
+/**
+ * The realistic surfaces (real.js). Every name is a label for what a piece is made of. weld.js reads it off, and nearly
+ * all of him ends up drawn with one surface program.
+ */
+function realMaterials() {
+  const one = made();
+  // His face has a hole where his mouth is open (see Mouth).
+  const skin = made('#ffffff', { stencilWrite: true, stencilFunc: NotEqualStencilFunc, stencilRef: 1 });
+  const jacket = made(JACKETS.cream[0]);
+  const trim = made(JACKETS.cream[1]);
+  const own = { skin, jacket, trim };
+  /** @type {Record<string, any>} */
+  const mats = { real: true };
+  const label = (stuff, material) => { const m = new MeshBasicMaterial(); m.userData = { stuff, material }; return m; };
+  for (const [name, s] of Object.entries(STUFF)) mats[name] = label(s, own[name] || one);
+  mats.skin = label({ ...STUFF.fur, name: 'skin' }, skin);
+  mats.mic = mats.muzzle;
+  mats.lens = new MeshPhysicalMaterial({ color: '#141215', roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.03 });
+  mats.family = (m) => (m.userData && m.userData.stuff ? { material: m.userData.material, stuff: m.userData.stuff } : null);
+  let worn = 'cream';
+  mats.wear = (name) => { const j = JACKETS[name] ? name : 'cream'; if (j === worn) return; worn = j; jacket.color.set(JACKETS[j][0]); trim.color.set(JACKETS[j][1]); };
+  return mats;
+}
+
+/** @returns {Record<string, any>} */
+export function materials(real) {
+  if (real) return realMaterials();
   const bump = grain();
   // Clay and cloth are the plain kind of surface. Only what truly shines pays for a second coat.
   const clay = (color, extra) => new MeshStandardMaterial({ color, roughness: 0.6, metalness: 0, bumpMap: bump, bumpScale: 0.45, ...extra });
   const shine = (color, extra) => new MeshPhysicalMaterial({ color, roughness: 0.4, clearcoat: 0.55, clearcoatRoughness: 0.28, ...extra });
+  /** @type {Record<string, any>} */
   const mats = {
     fur: clay('#ffb910'),
     muzzle: clay('#ffeccb'),
@@ -81,6 +109,8 @@ export function materials() {
     line: new MeshStandardMaterial({ color: '#2a1409', roughness: 0.7 }),
     glint: new MeshBasicMaterial({ color: '#ffffff', toneMapped: false }),
   };
+  // Things that are made of something of their own in the realistic look, and are plain clay here
+  Object.assign(mats, { skin: mats.fur, brow: mats.dark, petal: mats.amber, suede: mats.amber, rubber: mats.white, sole: mats.dark, sock: mats.white, lace: mats.dark, cable: mats.fur, zip: mats.gold, mark: mats.gold });
   /* Pieces that share a kind of surface are welded into one shape and keep their color on it (weld.js). */
   const kinds = [
     [clay('#ffffff', { vertexColors: true }), ['fur', 'muzzle', 'amber', 'white', 'dark', 'pad', 'pants', 'line']],
@@ -124,7 +154,7 @@ function logoShapes() {
 }
 export function logo(mats, height) {
   const geo = new ExtrudeGeometry(logoShapes(), { depth: 30, bevelEnabled: true, bevelSize: 6, bevelThickness: 12, bevelSegments: 1, curveSegments: 4 });
-  const m = new Mesh(geo, mats.gold);
+  const m = new Mesh(geo, mats.mark);
   m.scale.setScalar(height / LOGO_H);
   m.receiveShadow = true;
   return m;
@@ -160,11 +190,18 @@ export class Mane {
     this.group = new Group();
     this.R = 1.07;
     const plate = (shape, depth, bevel) => smooth(new ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 4, curveSegments: 14 }), 0.8);
-    const many = (geo, mat) => { const m = new InstancedMesh(geo, mat, N); m.instanceMatrix.setUsage(DynamicDrawUsage); m.castShadow = mat !== mats.gold; m.receiveShadow = mat === mats.amber; m.frustumCulled = false; this.group.add(m); return m; };
-    this.front = many(plate(bladeShape(1.0, 1.24, -0.42), 0.025, 0.03), mats.blade);
-    this.edge = many(bladeEdge(1.05, 1.265, -0.435, 0.022, 0.045, 3, 36), mats.gold);
-    this.cut = many(bladeEdge(1.0, 1.24, -0.42, 0.012, 0.052, 36, 49), mats.gold);
-    this.back = many(plate(bladeShape(1.12, 1.36, -0.46), 0.07, 0.06), mats.amber);
+    const many = (geo, mat) => { const m = new InstancedMesh(geo, mat, N); m.instanceMatrix.setUsage(DynamicDrawUsage); m.castShadow = mat !== mats.gold; m.receiveShadow = mat === mats.petal; m.frustumCulled = false; this.group.add(m); return m; };
+    const steel = plate(bladeShape(1.0, 1.24, -0.42), 0.025, 0.03);
+    const [outer, inner] = [bladeEdge(1.05, 1.265, -0.435, 0.022, 0.045, 3, 36), bladeEdge(1.0, 1.24, -0.42, 0.012, 0.052, 36, 49)];
+    if (mats.real) {
+      const rest = new Matrix4().compose(_p.set(this.R, 0, 0), _qa.setFromAxisAngle(_z, 0.72 - Math.PI / 2).multiply(_q.setFromEuler(_e.set(-0.16, 0.2, 0))), _s.set(0.9, 0.86, 1));
+      [steel, outer, inner].forEach((geo) => trimmed(geo, rest));
+      bladed(steel);
+    }
+    this.front = many(steel, mats.blade);
+    this.edge = many(outer, mats.gold);
+    this.cut = many(inner, mats.gold);
+    this.back = many(plate(bladeShape(1.12, 1.36, -0.46), 0.07, 0.06), mats.petal);
   }
 
   /**
@@ -216,7 +253,9 @@ export function barrel(mats) {
   const p = [[0.965, -0.3], [0.965, 0.02], [0.985, 0.06], [1.04, 0.07], [1.11, 0.05], [1.135, 0], [1.135, -0.05], [1.1, -0.07], [1.1, -0.1], [1.135, -0.12], [1.135, -0.17], [1.1, -0.19], [1.1, -0.3]].map(([r, y]) => new Vector2(r, y)).reverse();
   const ring = mesh(smooth(new LatheGeometry(p, 90), 0.7), mats.barrel, g, null, [Math.PI / 2, 0, 0]);
   ring.receiveShadow = true;
-  mesh(new TorusGeometry(1.0, 0.016, 10, 90), mats.gold, g, [0, 0, 0.068]);
+  // The dark seat behind his face, so nothing shows through round the edge of it
+  if (mats.real) mesh(new RingGeometry(0.9, 0.99, 90), mats.barrel, g, [0, 0, -0.012]);
+  mesh(new TorusGeometry(1.0, 0.016, 10, 90), mats.gold, g, [0, 0, mats.real ? 0.079 : 0.068]);
   return { group: g };
 }
 
@@ -232,6 +271,7 @@ export class Mouth {
   constructor(mats) {
     this.group = new Group();
     this.U = 26;
+    this.real = !!mats.real;
     const grid = (rows, mat) => {
       const g = new BufferGeometry();
       const cols = this.U + 1;
@@ -239,6 +279,9 @@ export class Mouth {
       const idx = [];
       for (let r = 0; r < rows; r += 1) for (let c = 0; c < this.U; c += 1) { const a = r * cols + c; idx.push(a, a + cols, a + 1, a + 1, a + cols, a + cols + 1); }
       g.setIndex(idx);
+      const uv = new Float32Array(cols * (rows + 1) * 2);
+      for (let r = 0; r <= rows; r += 1) for (let c = 0; c < cols; c += 1) { uv[(r * cols + c) * 2] = c / this.U; uv[(r * cols + c) * 2 + 1] = r / rows; }
+      g.setAttribute('uv', new BufferAttribute(uv, 2));
       const m = new Mesh(g, mat);
       m.frustumCulled = false;
       this.group.add(m);
@@ -247,16 +290,28 @@ export class Mouth {
     this.inside = grid(8, mats.mouth);
     this.tongue = grid(6, mats.tongue);
     this.teeth = grid(4, mats.tooth);
+    if (this.real) {
+      // The realistic mouth goes in. This sheet lies over it and cuts the hole it is seen through; it is never seen itself.
+      this.hole = grid(8, new MeshBasicMaterial({ colorWrite: false, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilZPass: ReplaceStencilOp }));
+      this.hole.m.renderOrder = -3;
+    }
     this.lip = new Bendy(mats.line, this.U, 8, () => 0.026, this.group);
     this.low = new Bendy(mats.line, this.U, 8, () => 0.02, this.group);
-    this.fangs = [0, 1].map(() => { const h = new Group(); const t = mesh(smooth(new LatheGeometry(Array.from({ length: 13 }, (_, i) => { const q = (i / 12) * Math.PI * 0.5; return new Vector2(Math.max(0, 0.056 * Math.cos(q) ** 0.8), -0.02 + 0.135 * Math.sin(q)); }), 24), 2), mats.tooth, h); t.scale.z = 0.62; this.group.add(h); return h; });
+    const root = this.real ? [new Vector2(0, -0.034), new Vector2(0.03, -0.03), new Vector2(0.046, -0.02)] : [];
+    this.fangs = [0, 1].map(() => { const h = new Group(); const t = mesh(smooth(new LatheGeometry(root.concat(Array.from({ length: 13 }, (_, i) => { const q = (i / 12) * Math.PI * 0.5; return new Vector2(Math.max(0, 0.056 * Math.cos(q) ** 0.8), -0.02 + 0.135 * Math.sin(q)); })), 24), 2), mats.tooth, h); t.scale.z = 0.62; this.group.add(h); return h; });
     this.key = '';
   }
 
   /** On the face's own surface, a hair in front of it. */
   on(x, y, out) { return surface(x, y) + out; }
 
-  fill(part, x, top, bottom, out, bulge = 0) {
+  /** How far in the mouth goes at a spot: nothing at the lips, most in the middle. */
+  deep(X) {
+    const u = X / this.W;
+    return Math.min(1, this.o * 1.6) * 0.3 * Math.sqrt(Math.max(0, 1 - u * u));
+  }
+
+  fill(part, x, top, bottom, out, bulge = 0, into = 0, back = 0) {
     const p = part.g.attributes.position;
     let n = 0;
     for (let r = 0; r <= part.rows; r += 1) {
@@ -265,7 +320,9 @@ export class Mouth {
         const u = (c / this.U) * 2 - 1;
         const X = x(u);
         const y = top(u) + (bottom(u) - top(u)) * f;
-        p.setXYZ(n, X, y, this.on(X, y, out + bulge * Math.sin(Math.PI * f) * Math.sqrt(Math.max(0, 1 - u * u))));
+        let z = out + bulge * Math.sin(Math.PI * f) * Math.sqrt(Math.max(0, 1 - u * u));
+        if (into) z -= this.deep(X) * into * (part === this.inside ? Math.sin(Math.PI * f) ** 0.6 : 1) + back;
+        p.setXYZ(n, X, y, this.on(X, y, z));
         n += 1;
       }
     }
@@ -280,6 +337,9 @@ export class Mouth {
     if (key === this.key) return;
     this.key = key;
     const W = 0.53 * wide;
+    this.W = W;
+    this.o = o;
+    const real = this.real ? 1 : 0;
     const y0 = -0.31 - 0.05 * Math.max(0, smile);
     const edge = (u) => Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 2.6)), 0.62);
     const x = (u) => u * W;
@@ -288,37 +348,43 @@ export class Mouth {
     const down = (u) => up(u) - drop * edge(u) * (1 - 0.12 * Math.max(0, -smile));
     const wideOpen = o > 0.03;
     this.inside.m.visible = this.low.mesh.visible = wideOpen;
+    if (real) { this.hole.m.visible = wideOpen; if (wideOpen) this.fill(this.hole, x, up, down, 0.002); }
     this.tongue.m.visible = o > 0.2;
     this.teeth.m.visible = o > 0.12 && wide > 0.6;
     if (wideOpen) {
-      this.fill(this.inside, x, up, down, 0.006);
+      this.fill(this.inside, x, up, down, real ? 0 : 0.006, 0, real);
       if (o > 0.2) {
         const tx = (u) => u * W * 0.62;
         const lift = (u) => { const v = u * 0.62; return down(v) + 0.02; };
-        this.fill(this.tongue, tx, (u) => lift(u) + Math.min(0.2, drop * 0.46) * Math.pow(Math.max(0, 1 - u * u), 0.6), lift, 0.012, 0.03);
+        this.fill(this.tongue, tx, (u) => lift(u) + Math.min(0.2, drop * 0.46) * Math.pow(Math.max(0, 1 - u * u), 0.6), lift, 0.012, 0.03, real * 0.42, 0.02);
       }
       if (this.teeth.m.visible) {
         const tw = 0.56;
-        this.fill(this.teeth, (u) => x(u * tw), (u) => up(u * tw) - 0.006, (u) => up(u * tw) - Math.min(0.105, drop * 0.36) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 6)), 0.5), 0.014, 0.012);
+        this.fill(this.teeth, (u) => x(u * tw), (u) => up(u * tw) - 0.006, (u) => up(u * tw) - Math.min(0.105, drop * 0.36) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 6)), 0.5), 0.014, 0.012, real * 0.001, 0.05);
       }
     }
     const line = (fn, b) => { for (let i = 0; i <= this.U; i += 1) { const u = (i / this.U) * 2 - 1; const X = x(u); const Y = fn(u); b.point(i, X, Y, this.on(X, Y, 0.012)); } b.done(); };
     line(up, this.lip);
     if (wideOpen) line(down, this.low);
     // Two small fangs from below. They show even with the mouth shut.
+    // The realistic ones grow from behind the lip when the mouth is open, and never taller than the gap they stand in.
+    const inside = real * Math.max(0, Math.min(1, (o - 0.03) / 0.2));
     this.fangs.forEach((f, i) => {
       const u = (i ? 1 : -1) * 0.66;
       const X = x(u);
-      const at = (wideOpen ? down(u) : up(u)) - 0.012;
-      f.position.set(X, at, this.on(X, at, 0.02));
+      const at = (wideOpen ? down(u) : up(u)) + inside * 0.016 - 0.012;
+      f.scale.y = inside ? 1 - inside * (1 - Math.max(0.45, Math.min(1, ((up(u) - down(u)) * 0.6) / 0.115))) : 1;
+      f.position.set(X, at, this.on(X, at, 0.02 - inside * 0.085));
       f.rotation.set(-0.12, 0, (i ? 1 : -1) * 0.12);
     });
   }
 }
 
+/** @returns {any} */
 function eyeball(mats) {
   const g = new Group();
   const r = 0.345;
+  if (mats.real) return glassEye(mats, g, r);
   const ball = mesh(new SphereGeometry(r, 40, 28), mats.eye, g);
   ball.castShadow = false;
   const look = new Group();
@@ -333,13 +399,31 @@ function eyeball(mats) {
   glint2.scale.z = 0.4;
   glint2.position.set(-0.085, -0.1, 0.342);
   g.add(glint, glint2);
+  return { group: g, look, pupil, glint, glint2, ...eyelids(mats, g, r) };
+}
+
+function eyelids(mats, g, r) {
   const lids = new Group();
   g.add(lids);
   const half = new SphereGeometry(r * 1.1, 36, 16, 0, TAU, 0, Math.PI / 2);
   const lid = (lash) => { const h = new Group(); mesh(half, mats.fur, h); const rim = mesh(new TorusGeometry(r * 1.1, 0.024, 12, 44, Math.PI), lash ? mats.line : mats.fur, h, null, [Math.PI / 2, 0, 0]); rim.scale.z = 1.3; lids.add(h); return h; };
   const upper = lid(true);
   const lower = lid(false);
-  return { group: g, look, pupil, glint, glint2, lids, upper, lower };
+  return { lids, upper, lower };
+}
+
+/** The realistic eye: one ball. Where he looks and how wide his pupil is are settings on its material. */
+function glassEye(mats, g, r) {
+  const material = eyeMaterial();
+  const look = new Group();
+  const [pupil, glint, glint2] = [new Group(), new Group(), new Group()];
+  look.add(pupil);
+  g.add(look, glint, glint2);
+  material.userData.eye.uLook.value = look.matrix;
+  const ball = new Mesh(new SphereGeometry(r * 1.01, 40, 28), material);
+  ball.receiveShadow = true;
+  g.add(ball);
+  return { group: g, look, pupil, glint, glint2, ball, eye: material.userData.eye, ...eyelids(mats, g, r) };
 }
 
 export function face(mats) {
@@ -353,7 +437,7 @@ export function face(mats) {
     sp.setXYZ(i, x, y, sp.getZ(i) >= 0 ? surface(x, y) : sp.getZ(i) * 0.7);
   }
   shell.computeVertexNormals();
-  mesh(shell, mats.fur, g);
+  mesh(shell, mats.skin, g);
   const eyes = [-1, 1].map((side) => {
     const e = eyeball(mats);
     e.group.position.set(side * 0.325, 0.25, 0.63);
@@ -366,8 +450,8 @@ export function face(mats) {
     const h = new Group();
     h.position.set(side * 0.34, 0.7, 0.74);
     const pts = [[-0.17, -0.02, -0.05], [-0.06, 0.012, 0.01], [0.06, 0.012, 0.01], [0.17, -0.02, -0.05]].map((p) => new Vector3(...p));
-    mesh(new TubeGeometry(new CatmullRomCurve3(pts), 18, 0.078, 14), mats.dark, h);
-    [pts[0], pts[3]].forEach((q) => mesh(new SphereGeometry(0.078, 16, 12), mats.dark, h, [q.x, q.y, q.z]));
+    mesh(new TubeGeometry(new CatmullRomCurve3(pts), 18, 0.078, 14), mats.brow, h);
+    [pts[0], pts[3]].forEach((q) => mesh(new SphereGeometry(0.078, 16, 12), mats.brow, h, [q.x, q.y, q.z]));
     g.add(h);
     return h;
   });
@@ -381,10 +465,12 @@ export function face(mats) {
   tri.closePath();
   const nose = mesh(smooth(new ExtrudeGeometry(tri, { depth: 0.05, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.075, bevelSegments: 8, curveSegments: 14 }), 1.2), mats.nose, g);
   nose.scale.set(0.86, 0.68, 0.9);
-  const shine = new Mesh(new SphereGeometry(0.03, 12, 10), mats.glint);
-  shine.scale.set(1.7, 0.8, 0.3);
-  shine.position.set(-0.05, 0.055, 0.125);
-  nose.add(shine);
+  if (!mats.real) {
+    const shine = new Mesh(new SphereGeometry(0.03, 12, 10), mats.glint);
+    shine.scale.set(1.7, 0.8, 0.3);
+    shine.position.set(-0.05, 0.055, 0.125);
+    nose.add(shine);
+  }
   const mouth = new Mouth(mats);
   g.add(mouth.group);
   // Freckles, three a side, like the dots on a focus ring
@@ -397,6 +483,7 @@ export function face(mats) {
     const l = new Shape();
     l.moveTo(-0.27, 0.17); l.quadraticCurveTo(0, 0.23, 0.27, 0.17); l.bezierCurveTo(0.33, -0.02, 0.2, -0.27, 0.02, -0.27); l.bezierCurveTo(-0.2, -0.27, -0.33, -0.04, -0.27, 0.17);
     const m = mesh(smooth(new ExtrudeGeometry(l, { depth: 0.02, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 4, curveSegments: 16 }), 0.9), mats.lens, shades, [s * 0.35, 0.25, 0], [0, s * 0.2, 0]);
+    if (mats.real) bowed(m.geometry);
     m.scale.x = s;
     const rim = new TubeGeometry(new CatmullRomCurve3(l.getPoints(14).map((p) => new Vector3(p.x * 1.05, p.y * 1.05, 0.02)), true), 60, 0.022, 8, true);
     mesh(rim, mats.gold, shades, [s * 0.35, 0.25, 0], [0, s * 0.2, 0]).scale.x = s;
@@ -496,15 +583,18 @@ export function torso(mats) {
   hem.scale.set(1, 0.89, 1.15);
   const collar = mesh(new TorusGeometry(0.4, 0.12, 18, 48), mats.trim, g, [0, 1.02, 0.02], [Math.PI / 2 + 0.12, 0, 0]);
   collar.scale.set(1, 0.92, 1);
+  // The lining, so no jacket shows inside the collar
+  if (mats.real) mesh(new SphereGeometry(0.43, 32, 16), mats.dark, g, [0, 1.0, 0]).scale.set(1, 0.5, 0.92);
   // Zip
   const front = (y) => { let k = 0; while (k < line.length - 2 && line[k + 1].y < y) k += 1; const f = (y - line[k].y) / Math.max(1e-4, line[k + 1].y - line[k].y); return (line[k].x + (line[k + 1].x - line[k].x) * f) * 0.88; };
   const zip = [0.06, 0.2, 0.36, 0.52, 0.68, 0.84, 0.95].map((y) => new Vector3(0, y, front(y) + 0.004));
-  mesh(new TubeGeometry(new CatmullRomCurve3(zip), 30, 0.03, 10), mats.gold, g);
+  mesh(new TubeGeometry(new CatmullRomCurve3(zip), 30, 0.03, 10), mats.zip, g);
   mesh(new RoundedBoxGeometry(0.075, 0.13, 0.04, 3, 0.018), mats.gold, g, [0, 0.74, front(0.74) + 0.045], [0.35, 0, 0]);
   // The Cochran Films C on the chest
   const badge = logo(mats, 0.36);
   badge.position.set(0.3, 0.62, front(0.62) - 0.035);
   badge.rotation.set(-0.28, 0.46, 0);
+  if (mats.real) badge.translateZ(0.03);
   g.add(badge);
   // Gaffer tape on a clip: every set runs on it
   const hang = new Group();
@@ -577,27 +667,27 @@ export function boot(mats) {
     return new Shape(pts);
   };
   const slab = (k, y0, y1, mat, bevel) => { const geo = new ExtrudeGeometry(outline(k), { depth: y1 - y0 - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 5, curveSegments: 6 }); geo.rotateX(Math.PI / 2); mesh(smooth(geo, 0.9), mat, g, [0, y1 - bevel, 0]); };
-  slab(1.0, 0, 0.1, mats.dark, 0.035);
-  slab(1.03, 0.07, 0.24, mats.white, 0.05);
+  slab(1.0, 0, 0.1, mats.sole, 0.035);
+  slab(1.03, 0.07, 0.24, mats.rubber, 0.05);
   // Toe, vamp and shaft
   const toe = mesh(new SphereGeometry(0.37, 40, 28), mats.white, g, [0, 0.21, 0.335]);
   toe.scale.set(0.98, 0.86, 0.94);
   const flatten = (m) => { m.geometry = m.geometry.clone(); const q = m.geometry.attributes.position; const low = (0.14 - m.position.y) / m.scale.y; for (let i = 0; i < q.count; i += 1) if (q.getY(i) < low) q.setY(i, low); };
   flatten(toe);
-  const mid = mesh(new SphereGeometry(0.36, 40, 28), mats.amber, g, [0, 0.27, 0.1]);
+  const mid = mesh(new SphereGeometry(0.36, 40, 28), mats.suede, g, [0, 0.27, 0.1]);
   mid.scale.set(1.0, 0.98, 1.12);
   flatten(mid);
-  const heel = mesh(new SphereGeometry(0.31, 36, 24), mats.amber, g, [0, 0.27, -0.11]);
+  const heel = mesh(new SphereGeometry(0.31, 36, 24), mats.suede, g, [0, 0.27, -0.11]);
   heel.scale.set(1.02, 1.05, 0.95);
   flatten(heel);
-  mesh(new CylinderGeometry(0.27, 0.3, 0.32, 40), mats.amber, g, [0, 0.5, -0.05]);
-  const collar = mesh(new TorusGeometry(0.245, 0.085, 18, 44), mats.white, g, [0, 0.66, -0.05], [Math.PI / 2, 0, 0]);
+  mesh(new CylinderGeometry(0.27, 0.3, 0.32, 40), mats.suede, g, [0, 0.5, -0.05]);
+  const collar = mesh(new TorusGeometry(0.245, 0.085, 18, 44), mats.sock, g, [0, 0.66, -0.05], [Math.PI / 2, 0, 0]);
   collar.scale.z = 1.15;
   // The seam where the toe cap starts, and two fat laces
   const arc = (z, y, r, w, tilt, mat) => { const pts = []; for (let i = 0; i <= 14; i += 1) { const a = -1.15 + (i / 14) * 2.3; pts.push(new Vector3(Math.sin(a) * w, y + Math.cos(a) * w * 0.98, z - (1 - Math.cos(a)) * tilt)); } mesh(new TubeGeometry(new CatmullRomCurve3(pts), 26, r, 10), mat, g); [pts[0], pts[14]].forEach((q) => mesh(new SphereGeometry(r, 12, 10), mat, g, [q.x, q.y, q.z])); };
-  arc(0.235, 0.24, 0.035, 0.352, 0.1, mats.dark);
-  arc(0.135, 0.28, 0.038, 0.36, 0.05, mats.dark);
-  arc(0.2, 0.44, 0.036, 0.265, 0.3, mats.dark);
+  arc(0.235, 0.24, 0.035, 0.352, 0.1, mats.lace);
+  arc(0.135, 0.28, 0.038, 0.36, 0.05, mats.lace);
+  arc(0.2, 0.44, 0.036, 0.265, 0.3, mats.lace);
   const tab = mesh(new RoundedBoxGeometry(0.1, 0.2, 0.05, 3, 0.022), mats.gold, g, [0, 0.62, -0.34]);
   tab.rotation.x = 0.08;
   return g;
@@ -610,6 +700,13 @@ export function mic(mats) {
   mesh(new TorusGeometry(0.1, 0.022, 10, 32), mats.gold, g, [0, 0.09, 0], [Math.PI / 2, 0, 0]);
   const core = mesh(new CapsuleGeometry(0.2, 0.3, 12, 28), mats.mic, g, [0, 0.42, 0]);
   core.castShadow = true;
+  if (mats.real) {
+    const cover = windscreen();
+    cover.position.y = 0.42;
+    g.add(cover);
+    g.scale.setScalar(1.08);
+    return g;
+  }
   // Fur: soft cones laid back along it
   const M = 520;
   const tuft = new ConeGeometry(0.05, 0.2, 5, 1);
