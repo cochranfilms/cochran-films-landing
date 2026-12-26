@@ -135,10 +135,12 @@ function opening() {
   return `<script>${js}</script>`;
 }
 
-function head(kind) {
+/** also: more stylesheets that only this page needs, as in <!-- cf:head also="cf-take" --> */
+function head(kind, also = '') {
   const css = [`<link rel="preload" href="/assets/fonts/poppins-800.woff2" as="font" type="font/woff2" crossorigin>`, `<link rel="stylesheet" href="/css/cf-chrome.css?v=${hash('css/cf-chrome.css')}">`];
   const own = kind === 'blog' ? 'blog/assets/css/blog.css' : 'css/cf.css';
   css.push(`<link rel="stylesheet" href="/${own}?v=${hash(own)}">`);
+  for (const name of also.split(' ').filter(Boolean)) css.push(`<link rel="stylesheet" href="/css/${name}.css?v=${hash(`css/${name}.css`)}">`);
   return `${css.join('\n  ')}\n  ${opening()}\n  <script type="module" src="/js/cf.js?v=${hash('js/cf.js')}"></script>`;
 }
 
@@ -152,7 +154,7 @@ const attr = (s, name) => (s.match(new RegExp(`${name}="([^"]*)"`)) || [])[1];
 /** One page in, the finished page out. The blog publisher copies its header and footer from a stamped post. */
 export function stamp(html, urlPath) {
   let out = html.replace(/<i data-i="([a-z0-9-]+)"(?: class="([^"]*)")?><\/i>/g, (_, n, c) => (BRAND[n] ? brand(n) : icon(n, c)));
-  out = between(out, 'head', (a) => `  ${head(attr(a, 'kind'))}`);
+  out = between(out, 'head', (a) => `  ${head(attr(a, 'kind'), attr(a, 'also'))}`);
   out = between(out, 'header', () => header(urlPath));
   return between(out, 'footer', (a) => footer(attr(a, 'band')));
 }

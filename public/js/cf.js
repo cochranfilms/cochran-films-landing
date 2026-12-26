@@ -228,6 +228,9 @@ if (!lite()) {
 const scenes = lite() || !window.WebGL2RenderingContext ? [] : $$('[data-scene]');
 if (scenes.length) {
   root.classList.add('cx-3d');
+  // The portfolio is one long take, so he starts it with his clapperboard. The board says so.
+  const take = $('.cx-take') && $('.cx-hero .cx-cue');
+  if (take) Object.assign(take.dataset, { cue: 'slate', cueSlate: 'The one\\ntake|1|1', cueClap: '2400' });
   // Through the lens starts out as a light version that needs nothing but a few pictures. The 3D one takes over when it is ready.
   scenes.filter((el) => el.dataset.scene === 'lens').forEach((el) => import(/* cf:ride */'/js/ride.js?v=2cb952de'/* /cf:ride */).then((m) => m.ride(el)).catch(() => el.classList.add('is-plain')));
   setTimeout(() => scenes.forEach((el) => el.classList.add('is-plain')), 6000); // whatever happens, the photo is never kept waiting
@@ -237,7 +240,7 @@ if (scenes.length) {
     close.unobserve(r.target);
     bring().then((m) => m.mount(r.target)).catch(() => r.target.classList.add('is-flat'));
   }), { rootMargin: '220% 0px' });
-  const code = /* cf:scenes */'/js/scenes.js?v=b905cefc'/* /cf:scenes */;
+  const code = /* cf:scenes */'/js/scenes.js?v=345cd0ea'/* /cf:scenes */;
   const bring = () => import(code);
   const watch = () => {
     // The code comes along during the opening film, so it only has to be run afterwards.
