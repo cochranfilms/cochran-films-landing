@@ -94,7 +94,7 @@ float shadow(vec3 p, vec2 own, float his){
   return dark;
 }
 vec3 at(float n){ float z = away(n); return vec3((vUv - .5) * FRAME * z, -z); }
-void main(){ vec4 b = texture2D(uBlock, vUv); float room = texture2D(uFar, vec2(vUv.x, (vUv.y + 2.) / 3.)).r;
+void main(){ vec4 b = texture2D(uBlock, vUv); float room = 0.; for (int i = 0; i < 25; i++) { vec2 q = clamp(vUv + (vec2(float(i % 5), float(i / 5)) - 2.) * vec2(.009, .016), vec2(.002, .006), vec2(.998, .994)); room += texture2D(uFar, vec2(q.x, (q.y + 2.) / 3.)).r / 25.; } // a wall, not the grain of its depth map
   // His own shadow on himself stays soft: light, never a new line on a face
   gl_FragColor = vec4(shadow(at(room), vec2(.03, .085), 1.), shadow(at(b.g), vec2(.09, .34), .3), shadow(at(b.a), vec2(.03, .085), 1.), 1.); }` })); caster.frustumCulled = false;
   const booth = new Scene(); booth.add(caster); const flat = new OrthographicCamera(-1, 1, 1, -1, 0, 1); const cast = new Vector3(9, 9, 9);
