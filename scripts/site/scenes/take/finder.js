@@ -15,10 +15,12 @@ export function finder(stage) {
   let mm = 0;
   let said = '';
   let held = false;
+  let by = false;
   return {
     box,
-    /** @param {number} dt @param {number} len the lens, in mm */
-    tick(dt, len, name) {
+    /** @param {number} dt @param {number} len the lens, in mm. passing: the words are sliding by, so on a phone the labels at the bottom step aside */
+    tick(dt, len, name, passing = false) {
+      if (passing !== by) { by = passing; box.classList.toggle('is-by', by); }
       if (!held) sec += dt;
       const f = Math.floor(sec * 24);
       if (f !== frame) { frame = f; const s = Math.floor(sec); time.nodeValue = `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}:${two(f % 24)}`; }

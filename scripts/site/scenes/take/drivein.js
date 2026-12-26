@@ -167,7 +167,7 @@ export default async function drivein({ el, stage, hand, picture, phone, breath,
     const w = smooth(0, 0.45, t); const d = smooth(0.35, 1, t); u.uDay.value.set(mix(mix(1, 0.78, w), 0.052, d), mix(mix(1, 0.52, w), 0.056, d), mix(mix(1, 0.31, w), 0.08, d));
     const near1 = now >= 0 ? 1 - smooth(0.45, 0.9, r) : from.of >= 0 && r < 1 ? smooth(0.1, 0.55, r) : 1; // up close, the air between is clear
     screens.forEach((s, i) => {
-      const on = Math.max(smooth(0.34 + i * 0.07, 0.62 + i * 0.07, t), i === now ? smooth(0.15, 0.6, r) : 0) * s.lit; s.on = on;
+      const on = Math.max(smooth(0.26 + i * 0.05, 0.6 + i * 0.05, t), i === now ? smooth(0.15, 0.6, r) : 0) * s.lit; s.on = on;
       s.face.material.uniforms.uOn.value = on; s.halo.material.uniforms.uOn.value = on * smooth(0.5, 1, t) * (i === over ? 1.7 : 1) * near1; s.halo.visible = on * near1 > 0.01;
       u.uGlow.value[i].copy(s.tint).multiplyScalar(on * smooth(0.3, 0.95, t));
     });

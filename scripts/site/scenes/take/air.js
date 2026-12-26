@@ -194,8 +194,8 @@ export const frame = (u) => paint(u, 'varying vec3 vW; varying vec3 vN; void mai
 varying vec3 vN; void main(){ vec4 k = drone(vW); vec3 n = normalize(vN); done(vec3(.03, .028, .026) * (uDay * (.7 + .4 * n.y) + shine(vW, n, .1)), texture2D(uPhoto, k.xy).rgb, k.z, 1.); }`);
 export const cloth = (u, map) => paint(u, 'varying vec3 vW; varying vec2 vK; void main(){ vK = uv; vW = (modelMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.); }', `
 uniform sampler2D uMap; uniform float uOn; uniform float uHas; varying vec2 vK;
-void main(){ // white cloth by day. Once the picture is on it, it is the picture, and nothing in the air touches its colors
-  vec4 k = drone(vW); vec3 pic = uHas > .5 ? texture2D(uMap, vK).rgb : vec3(1., .93, .8); vec3 day = vec3(.74, .73, .7) * uDay;
+void main(){ // by day the site is there already, washed out by the sun. Once it glows it is the picture, and nothing in the air touches its colors
+  vec4 k = drone(vW); vec3 pic = uHas > .5 ? texture2D(uMap, vK).rgb : vec3(1., .93, .8); vec3 day = (uHas > .5 ? pow(pic, vec3(2.2)) * .66 + .13 : vec3(.74, .73, .7)) * uDay;
   vec2 e = min(vK, 1. - vK) * vec2(80., 45.56); float edge = smoothstep(0., .5, min(e.x, e.y));
   done(day * mix(.12, 1., edge), texture2D(uPhoto, k.xy).rgb, k.z, 1.); gl_FragColor.rgb = mix(gl_FragColor.rgb, pic * mix(.02, 1., edge), uOn);
 }`, { uMap: { value: map }, uOn: { value: 0 }, uHas: { value: map ? 1 : 0 } });
