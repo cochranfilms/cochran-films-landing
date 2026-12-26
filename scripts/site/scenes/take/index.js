@@ -11,6 +11,7 @@ import { PerspectiveCamera, Scene } from 'three';
 import { clamp, smooth } from '../mark.js';
 import { finder } from './finder.js';
 import { hands, lens, veil } from './gear.js';
+import { jot, seen } from './log.js';
 import { roll } from './roll.js';
 
 /** id of the section, the set, what fills the frame on the way out of it, and how long that takes when it is not the usual. */
@@ -150,6 +151,8 @@ export default async function take({ el, canvas, picture, env, renderer, phone, 
     wake();
   });
 
+  const pressed = (e) => { seen.shutter = e.detail.b; };
+  el.addEventListener('cx-shutter', pressed);
   const resize = new ResizeObserver(() => { if (H > 1) { measure(); wake(); } });
   shots.forEach((s) => resize.observe(s.el));
 
@@ -210,6 +213,7 @@ export default async function take({ el, canvas, picture, env, renderer, phone, 
       if (kind !== 'aerial') change = cut.set(kind, on, spot[0], spot[1]) || change; else change = cut.set('black', 0) || change;
       const moved = hand.step(dt);
       if (ready) change = s.set.pose(p, dt, moved) || change;
+      jot(dt, now, p.b, hand, speed / V, ready ? s.set : null);
       const cam = act.camera;
       vf.tick(dt, s.set?.mm || lens(cam.fov), `Shot ${now + 1} of ${shots.length}`);
       const d = (0.66 * smooth(2, 2 + Math.min(0.5, (V * 0.55) / Math.max(1, s.beats[3] - s.beats[2])), p.b) * (1 - smooth(2.82, 3, p.b)) * (s.set?.calm ? 0 : 1)).toFixed(3); // the words that pass over it need a darker picture, when there are any
@@ -223,6 +227,7 @@ export default async function take({ el, canvas, picture, env, renderer, phone, 
     stale: true, b: undefined, d: '', words: '', at: NaN,
     off() {
       gone = true;
+      el.removeEventListener('cx-shutter', pressed);
       resize.disconnect();
       eye.disconnect();
       unroll();

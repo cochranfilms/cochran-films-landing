@@ -16,10 +16,10 @@ const TALL = 0.4; const WIDE = (TALL * 1280) / 720; // the photo, one meter from
 const away = (n) => 1 / (0.388 + 0.612 * n); // the box on the microphone is a meter away, the wall is two and a half
 const HIM = -1.55;
 const FOAM = new Vector3((0.345 - 0.5) * WIDE, (0.5 - 0.71) * TALL, -1).multiplyScalar(1.36);
-const LOOKS = { warm: [1.12, 0.8, 0.5], day: [0.92, 0.98, 1.08], red: [1.3, 0.03, 0.022] };
+export const LOOKS = { warm: [1.12, 0.8, 0.5], day: [0.92, 0.98, 1.08], red: [1.3, 0.03, 0.022] };
 
 /** The film lamp: a small fresnel with four doors, a yoke, and the pipe it hangs from. It looks down its own -z. */
-function fixture() {
+export function fixture() {
   const paint = (g, c) => { const n = g.attributes.position.count; const a = new Float32Array(n * 3); for (let i = 0; i < n; i += 1) a.set(c, i * 3); g.setAttribute('color', new Float32BufferAttribute(a, 3)); return g.index ? g.toNonIndexed() : g; };
   const iron = [0.05, 0.048, 0.045]; const edge = [0.1, 0.095, 0.085]; const parts = []; const put = (g, c = iron) => parts.push(paint(g, c));
   put(new CylinderGeometry(0.05, 0.056, 0.095, 32).rotateX(Math.PI / 2).translate(0, 0, 0.055)); put(new CylinderGeometry(0.03, 0.05, 0.03, 32).rotateX(Math.PI / 2).translate(0, 0, 0.117)); put(new TorusGeometry(0.053, 0.0045, 10, 40).translate(0, 0, 0.004), edge);
@@ -152,6 +152,7 @@ void main(){ vec4 b = texture2D(uBlock, vUv); float room = 0.; for (int i = 0; i
       return true;
     },
     cutAt: () => { S.copy(FOAM).project(camera); return [clamp(S.x, -1, 1), clamp(S.y, -1, 1)]; },
+    note: () => [(side - zone[0]) / (zone[1] - zone[0]), rise, Object.keys(LOOKS).indexOf(look)],
     /** For the tests, and for the visitor's own cut. */
     get side() { return side; }, get look() { return look; }, u, lamp, get wide() { return W; },
     off() { el.removeEventListener('click', choose); range?.removeEventListener('input', typed); el.parentElement.classList.remove('is-lamp'); dark.dispose(); caster.geometry.dispose(); caster.material.dispose(); strike(scene, [...all, block]); },

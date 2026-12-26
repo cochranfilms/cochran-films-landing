@@ -137,3 +137,42 @@ html:not(.cx-3d) .cx-one, .cx-3d:has(.cx-take.is-flat) .cx-one { display: none; 
 .cx-roll .cx-spots { opacity: 0; transition: opacity 0.2s; }
 .cx-roll .cx-lens .cx-cue { opacity: var(--him, 1); transform: translateY(calc((1 - var(--him, 1)) * 42%)); }
 .cx-roll.cx-hero { overflow: visible; z-index: 950; }
+
+/* ——— Their premiere ——— */
+.cx-yours { display: none; }
+.cx-3d .cx-yours:not(.is-flat) { position: relative; display: block; overflow: hidden; min-height: 760px; height: 100vh; height: 100svh; background: #0b0a08; color: rgba(255, 255, 255, 0.86); }
+.cx-3d .cx-take.is-flat ~ .cx-yours { display: none !important; }
+.cx-yours__stage { position: absolute; inset: 0; }
+.cx-yours .cx-scene { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.cx-yours.is-live .cx-scene { opacity: 1; transition: opacity 0.4s ease-out; }
+/* Where the screen hangs. The scene measures this and builds it there. */
+.cx-yours__screen { position: absolute; top: calc(var(--cx-head) + 48px); bottom: 13.5%; left: 63%; aspect-ratio: 9 / 16; transform: translateX(-50%); }
+.cx-yours .cx-cue { position: absolute; right: 4.5%; bottom: 2%; width: 290px; height: 312px; }
+.cx-yours .cx-shell { position: relative; display: flex; align-items: center; height: 100%; padding-top: var(--cx-head); pointer-events: none; }
+.cx-yours__copy { width: min(450px, 40vw); pointer-events: auto; }
+.cx-yours h2 { color: #fff; font: 800 clamp(2rem, 3.7vw, 3.2rem)/1.02 var(--cx-display); letter-spacing: -0.05em; text-wrap: balance; }
+.cx-yours h2 em { display: block; color: var(--cx-gold); font-style: normal; }
+.cx-yours__name { display: block; margin: 26px 0 8px; color: #fff; font-weight: 650; }
+.cx-yours input { width: 100%; height: 54px; padding: 0 18px; border: 1.5px solid rgba(255, 255, 255, 0.5); border-radius: 14px; background: rgba(11, 10, 8, 0.82); color: #fff; font: 600 1.1rem/1 var(--cx-body); }
+.cx-yours input:focus-visible { border-color: var(--cx-gold); outline: 3px solid rgba(255, 178, 0, 0.45); outline-offset: 1px; }
+.cx-yours .cx-go { margin-top: 18px; }
+.cx-yours .cx-btn { min-width: 158px; justify-content: center; font-variant-numeric: tabular-nums; cursor: pointer; }
+.cx-yours .cx-btn--line { background: rgba(11, 10, 8, 0.6); }
+.cx-yours .cx-btn:disabled { opacity: 0.55; cursor: default; }
+.cx-yours__say { min-height: 1.5em; margin-top: 14px; color: var(--cx-gold); font-weight: 650; }
+.cx-yours__note { margin-top: 2px; color: rgba(255, 255, 255, 0.78); font-size: 0.98rem; }
+.cx-close .cx-cue { transition: opacity 0.35s ease-out, transform 0.55s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.cx-close.is-waiting .cx-cue { opacity: 0; transform: translateY(12%); }
+@media (max-width: 900px) {
+  .cx-3d .cx-yours:not(.is-flat) { display: flex; flex-direction: column; min-height: 0; height: auto; padding: 52px 0 56px; }
+  .cx-yours__stage { position: relative; inset: auto; order: 1; width: 100%; height: 520px; height: clamp(440px, 64svh, 720px); margin-top: 14px; }
+  .cx-yours .cx-shell { display: contents; }
+  .cx-yours__copy { display: contents; }
+  .cx-yours__copy > * { width: auto; margin-inline: 20px; }
+  .cx-yours h2 { order: 0; font-size: clamp(2rem, 9vw, 3rem); }
+  .cx-yours__copy > :not(h2) { order: 2; }
+  .cx-yours__screen { top: 38px; bottom: 58px; left: 39%; }
+  .cx-yours .cx-cue { right: 0; bottom: 6px; width: 112px; height: 121px; }
+  .cx-yours input { width: calc(100% - 40px); }
+  .cx-yours__name { margin-top: 20px; }
+}

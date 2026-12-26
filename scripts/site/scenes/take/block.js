@@ -19,7 +19,7 @@ const N = 144;
 const TABLE = -0.47;
 const RIM = [0.93, 0.58];
 
-export default async function block({ el, stage, hand, picture, phone, breath, wake, renderer }) {
+export default async function block({ el, stage, hand, picture, phone, breath, wake, renderer, film: cut }) {
   const scene = new Scene(); scene.background = new Color(0x0b0a08).multiplyScalar(0.55);
   const camera = new PerspectiveCamera(37, 1, 0.02, 60);
   const flat = { mips: false };
@@ -96,7 +96,8 @@ export default async function block({ el, stage, hand, picture, phone, breath, w
       W = w; H = h; camera.aspect = w / h; upright = w / h < 0.9; back = upright ? Math.max(1, 0.4621 / (w / h)) * (w / h > 0.6 ? 0.78 : 1) : Math.max(1, 1.62 / (w / h));
       // The six hang in an arc behind it: over it on a wide screen, in two rows above it on a phone
       seats = upright ? [[-1.2, 1.9, -1.5], [0, 1.94, -1.6], [1.2, 1.9, -1.5], [-1.2, 1.18, -1.5], [0, 1.22, -1.6], [1.2, 1.18, -1.5]] : [[-3.5, 0.28, -1.6], [-2.95, 1.04, -2.2], [-1.7, 1.17, -2.6], [-0.43, 1.2, -2.7], [0.82, 1.17, -2.6], [1.98, 1.04, -2.3]];
-      track = upright
+      if (cut) back = 1;
+      track = cut ? dolly(cut.track, beat) : upright
         ? dolly([[0, [1.3, 0.5, 1.5], [0.3, 0, -0.2], 40], [1, [0.12, 1.4, 8.1], [0, 0.1, 0], 28], [1.5, [0, 1.35, 8.1], [0, 0.1, 0], 28], [2, [-0.06, 1.3, 8.1], [0, 0.1, 0], 28], [3, [0, 1, 6.6], [0, 0.05, 0], 28], [3.55, [0, 0.12, 2.6], [0, 0, 0], 32], [4, [0, 0.01, 0.62], [0, 0, 0], 35]], beat)
         : dolly([[0, [1.5, 0.55, 1.5], [0.4, 0, -0.3], 40], [1, [0.35, 1.02, 4.75], [0, 0.05, 0], 35], [1.5, [0.1, 0.95, 4.85], [0, 0.04, 0], 35], [2, [-0.12, 0.96, 4.85], [0, 0.05, 0], 35], [3, [0, 0.8, 4.6], [0, 0.02, 0], 35], [3.55, [0, 0.1, 2.3], [0, 0, 0], 35], [4, [0, 0.01, 0.62], [0, 0, 0], 40]], beat);
       run = fader([[0, 0.12], [0.8, 0.2], [1.2, 0.235], [1.65, 0.62], [2, 0.29], [3, 0.4], [3.4, 0.5], [4, 0.5]], beat);
@@ -110,15 +111,15 @@ export default async function block({ el, stage, hand, picture, phone, breath, w
       if (p.x === shown && !moved && !calm && !waiting && !warm && !byKey) return false;
       const free = smooth(0.6, 1, p.b) * (1 - smooth(3, 3.4, p.b));
       shown = p.x;
-      const sx = (upright ? 0 : 0.14) * smooth(0.5, 1.1, p.b) * (1 - smooth(2.9, 3.4, p.b)); const sy = (upright ? 0.05 : -0.05) * smooth(0.5, 1.1, p.b) * (1 - smooth(2.9, 3.4, p.b));
+      const sx = cut ? 0 : (upright ? 0 : 0.14) * smooth(0.5, 1.1, p.b) * (1 - smooth(2.9, 3.4, p.b)); const sy = cut ? 0 : (upright ? 0.05 : -0.05) * smooth(0.5, 1.1, p.b) * (1 - smooth(2.9, 3.4, p.b));
       shoot(camera, track, p.x, { back: mix(back, 1, Math.max(1 - smooth(0.2, 0.9, p.b), smooth(3.1, 3.7, p.b))), dx: hand.lx * 0.16 * free, dy: -hand.ly * 0.1 * free, sx, sy });
       // Turning it: as far as its side, and no further, with a soft stop
       const want = hand.x * (upright ? 2.6 : 3.4) + spun; const base = yaw(p.x); const go = (base + want * free) + 0.62; const soft = 0.92; const r = -0.62 + Math.tanh(go / soft) * soft;
-      turn.rotation.y = mix(base, r, free); under.rotation.y = turn.rotation.y; turn.updateMatrixWorld(true); under.updateMatrixWorld(true); measure();
+      turn.rotation.y = this.put ? this.put[1] : mix(base, r, free); under.rotation.y = turn.rotation.y; turn.updateMatrixWorld(true); under.updateMatrixWorld(true); measure();
       // The blade follows the finger along the film
       const gx = hand.got.blade || 0; const gy = hand.got['blade-y'] || 0; const len = Math.max(span.length(), W * 0.16);
       if (gx !== took[0] || gy !== took[1]) { mine += ((gx - took[0]) * W * span.x + (gy - took[1]) * H * span.y) / (len * len); took = [gx, gy]; byKey = 0; }
-      const by = run(p.x); mine = clamp(by + mine, 0.004, 0.996) - by; const was = t; t = mix(by, by + mine, free);
+      const by = run(p.x); mine = clamp(by + mine, 0.004, 0.996) - by; const was = t; t = this.put ? this.put[0] : mix(by, by + mine, free);
       if (byKey && performance.now() - byKey > 400) byKey = 0;
       const at = Math.min(N - 1, Math.floor(t * N)); rest = Math.abs(t - was) > 0.0004 ? 0 : Math.min(1, rest + dt);
       if (rest > 0.12 && (!keen || keen.i !== at) && asked !== at) sharpen(at);
@@ -143,6 +144,8 @@ export default async function block({ el, stage, hand, picture, phone, breath, w
     },
     tap(x, y) { const i = pick(x, y); if (i >= 0) play(six[i]); },
     cutAt: (p) => { if (p.exit <= 0) return [0, 0]; A.copy(knife.position).setX(0).applyMatrix4(turn.matrixWorld).project(camera); return [clamp(A.x, -1, 1), 0]; },
+    /** What there is to say about it, for the visitor's own film. In that film, put holds the blade and the turn, and settled waits for the sharp frame. */
+    note: () => [t, turn.rotation.y], put: null, settled: () => shelf.get(asked)?.catch(() => {}),
     /** For the tests. */
     get at() { return t; }, get turned() { return turn.rotation.y; }, six,
     off() {

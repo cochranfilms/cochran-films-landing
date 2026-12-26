@@ -18,7 +18,7 @@ const PAPER = -2;
 const SRC = (name) => `/assets/real-estate/${name}.webp`;
 const LAMP = [-78, 68, 60];
 
-export default async function house({ el, stage, picture, phone, breath, wake, hand, vf, renderer }) {
+export default async function house({ el, stage, picture, phone, breath, wake, hand, vf, renderer, film }) {
   const scene = new Scene();
   scene.background = new Color(0x0b0a08);
   const camera = new PerspectiveCamera(37, 1, 0.2, 1400);
@@ -190,10 +190,12 @@ export default async function house({ el, stage, picture, phone, breath, wake, h
       scrollTo({ top: want, behavior: 'smooth' });
       return;
     }
-    const map = photo ? await fetchPhoto(photo).catch(() => null) : null;
+    into(key, photo, photo ? await fetchPhoto(photo).catch(() => null) : null, who);
+    if (opener && ui.back) ui.back.focus({ preventScroll: true });
+  }
+  function into(key, photo, map, who = null) {
     copy(from, cam); from0 = now; now = { key, photo: map ? photo : null, map, same: !!from0 && from0.key === key }; r = 0; live = true; sat = 0; opener = who || opener; seat = P ? P.x : 0;
     say(); wake();
-    if (opener && ui.back) ui.back.focus({ preventScroll: true });
   }
   function shut() {
     if (!now) return;
@@ -209,7 +211,7 @@ export default async function house({ el, stage, picture, phone, breath, wake, h
   let lookAt = -1; // the room whose button is pointed at, or has the keyboard on it
   let byKey = false; let px = 0; let py = 0;
   const near = (e) => { const b = e.target.closest?.('[data-room]'); lookAt = b && e.type !== 'pointerout' && e.type !== 'focusout' ? KEYS.indexOf(b.dataset.room) : -1; byKey = e.type === 'focusin'; px = hand.nx; py = hand.ny; wake(); };
-  el.addEventListener('click', pressed); addEventListener('keydown', keyed);
+  if (!film) { el.addEventListener('click', pressed); addEventListener('keydown', keyed); }
   ['pointerover', 'pointerout', 'focusin', 'focusout'].forEach((k) => ui.list?.addEventListener(k, near));
 
   const ray = new Raycaster();
@@ -225,7 +227,7 @@ export default async function house({ el, stage, picture, phone, breath, wake, h
   /* ——— The path ——— */
   let track;
   let back = 1;
-  const sideways = () => (W < 700 || tall ? [0, -0.13] : [0.12, -0.01]);
+  const sideways = () => film ? [0, 0] : (W < 700 || tall ? [0, -0.13] : [0.12, -0.01]);
   const T1 = new Vector3(); const T2 = new Vector3(); const M4 = new Matrix4(); const UPWARD = new Vector3(0, 1, 0);
   function ride(p) { // the camera on its track, before anyone opens a room
     const mm = track.at(p.x, T1, T2);
@@ -382,7 +384,9 @@ export default async function house({ el, stage, picture, phone, breath, wake, h
       shown = NaN;
     },
     pose, tap(x, y) { const i = pick(x, y); if (i >= 0) open(KEYS[i]); },
-    cutIn: (k) => 1 - smooth(0, 0.5, k),
+    cutIn: (k) => 1 - smooth(0, 0.5, k), note: () => [now ? KEYS.indexOf(now.key) : -1],
+    /** The visitor's own film gets a room's photo ready first, so that going in is one step that takes no waiting. */
+    shots: (key) => shots[key] || [], fetchPhoto, into,
     /** For the tests. */
     open, shut, hold(v) { halt = v; live = true; wake(); }, get room() { return now && r >= 1 ? now.photo || now.key : ''; },
     off() {

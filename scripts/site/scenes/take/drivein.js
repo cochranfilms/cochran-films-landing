@@ -18,7 +18,7 @@ const PAINT = [[0.55, 0.54, 0.52], [0.02, 0.02, 0.022], [0.24, 0.245, 0.25], [0.
 const HIGH = SCREEN.low + SCREEN.h / 2;
 const FAR = 110; // where the drone stops in front of a screen
 
-export default async function drivein({ el, stage, hand, picture, phone, breath, wake, vf }) {
+export default async function drivein({ el, stage, hand, picture, phone, breath, wake, vf, film }) {
   const scene = new Scene();
   const camera = new PerspectiveCamera(37, 1, 1, 6000);
   const u = air();
@@ -113,7 +113,7 @@ export default async function drivein({ el, stage, hand, picture, phone, breath,
   };
   const keyed = (e) => { if (e.key === 'Escape' && now >= 0) { e.preventDefault(); shut(); } };
   const near = (e) => { const t = e.target.closest?.('[data-site]'); lookAt = t && e.type !== 'pointerout' && e.type !== 'focusout' ? Number(t.dataset.site) : -1; byKey = e.type === 'focusin'; px = hand.nx; py = hand.ny; wake(); };
-  el.addEventListener('click', pressed); addEventListener('keydown', keyed); ['pointerover', 'pointerout', 'focusin', 'focusout'].forEach((t) => ui.list?.addEventListener(t, near));
+  if (!film) { el.addEventListener('click', pressed); addEventListener('keydown', keyed); } ['pointerover', 'pointerout', 'focusin', 'focusout'].forEach((t) => ui.list?.addEventListener(t, near));
   /** Which screen the spot at x, y is on. A little generous, for thumbs. */
   function pick(x, y) {
     if (now >= 0 || !P || P.b < 0.8 || P.b > 2.4) return -1;
@@ -218,7 +218,7 @@ export default async function drivein({ el, stage, hand, picture, phone, breath,
     },
     la: -1, px: NaN,
     tap(x, y) { const i = pick(x, y); if (i >= 0) open(i); },
-    cutIn: () => 0,
+    cutIn: () => 0, note: () => [now],
     /** For the tests. */
     spots: screens.map((s) => s.mid), open, shut, hold(v) { halt = v; wake(); }, get room() { return now >= 0 && r >= 1 ? SCREENS[now].name : ''; }, get night() { return night; },
     off() {

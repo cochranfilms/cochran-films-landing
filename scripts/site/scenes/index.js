@@ -19,6 +19,7 @@ const MAKERS = {
 /* Meet Flare, and The One Take on the portfolio. Only those pages have these, so only those pages download them. */
 const DAY = {
   take: () => import('./take/index.js'),
+  yours: () => import('./take/yours.js'),
   firstlight: () => import('./firstlight.js'),
   flightcase: () => import('./flightcase.js'),
   backlot: () => import('./backlot.js'),
