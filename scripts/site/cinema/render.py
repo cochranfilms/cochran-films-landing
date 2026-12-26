@@ -470,13 +470,6 @@ class Mouth:
     def down(self, u):
         return self.up(u) - 0.44 * self.o * self.edge(u) * (1 - 0.12 * max(0, -self.s))
 
-    def deep(self, x, y):
-        """How far back the mouth goes at a spot: nothing at the lips, most in the middle."""
-        u = np.clip(x / self.W, -1, 1)
-        t, b = self.up(u), self.down(u)
-        f = np.clip((t - y) / np.maximum(1e-4, t - b), 0, 1)
-        return 0.30 * min(1, self.o * 1.6) * (np.maximum(0, np.sin(np.pi * f)) ** 0.6) * np.sqrt(np.maximum(0, 1 - u * u))
-
 
 def head():
     K = mat4(D['skull'])
