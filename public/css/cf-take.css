@@ -1,6 +1,6 @@
 /* The One Take. Only the portfolio loads this. Everything in here waits for .cx-3d, so without 3D, with reduced motion or on
    data saver, the page is the one it always was. */
-.cx-take__stage, .cx-say, .cx-rooms, .cx-inside { display: none; }
+.cx-take__stage, .cx-say, .cx-rooms, .cx-inside, .cx-knobs { display: none; }
 .cx-hero--page .cx-one { margin-top: 12px; color: #fff; font-weight: 650; }
 html:not(.cx-3d) .cx-one, .cx-3d:has(.cx-take.is-flat) .cx-one { display: none; }
 
@@ -63,6 +63,12 @@ html:not(.cx-3d) .cx-one, .cx-3d:has(.cx-take.is-flat) .cx-one { display: none; 
 .cx-take.is-over { cursor: pointer; }
 .cx-tag { position: absolute; left: 0; top: 0; z-index: 2; margin: 0; padding: 8px 13px; border-radius: 16px; background: #fff; color: #0b0a08; font: 700 14px/1 var(--cx-body); white-space: nowrap; opacity: 0; transition: opacity 0.18s; pointer-events: none; }
 .cx-tag.is-on { opacity: 1; }
+
+/* What a drag does, for a keyboard: out of sight until it is reached with Tab */
+.cx-3d .cx-take:not(.is-flat) .cx-knobs { display: flex; flex-direction: column; gap: 10px; position: absolute; top: calc(var(--cx-head) + 64px); left: 0; width: 320px; max-width: 100%; margin: 0; padding: 16px 18px; border-radius: 18px; background: #0b0a08; color: #fff; opacity: 0; pointer-events: none; }
+.cx-3d .cx-take:not(.is-flat) .cx-knobs:focus-within { opacity: 1; pointer-events: auto; }
+.cx-knobs label { display: grid; gap: 6px; font: 650 0.95rem/1.2 var(--cx-body); }
+.cx-knobs input { width: 100%; height: 28px; accent-color: var(--cx-gold); }
 
 /* ——— The viewfinder ——— */
 .cx-vf { --top: calc(var(--cx-head) + 16px); --right: 18px; --bottom: 18px; --left: 18px; position: absolute; top: var(--top); right: var(--right); bottom: var(--bottom); left: var(--left); z-index: 3; color: rgba(255, 255, 255, 0.92); font: 600 13px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; pointer-events: none; opacity: 0; transition: opacity 0.6s, top 0.7s cubic-bezier(0.3, 0.9, 0.3, 1), right 0.7s cubic-bezier(0.3, 0.9, 0.3, 1), bottom 0.7s cubic-bezier(0.3, 0.9, 0.3, 1), left 0.7s cubic-bezier(0.3, 0.9, 0.3, 1); }

@@ -81,7 +81,7 @@ export function veil() {
           a = smoothstep(on * full, on * full - .5, r) * step(.001, on);
           vec2 g = q * 26.; col *= .75 + .55 * n(g) * n(g * 2.3 + 4.) + .12 * (1. - r / full);
         } else if (kind == 2) { // light: a hot line that opens into nothing but light
-          float w = on * on * full * 1.15; float d = abs(c.x + c.y * .12);
+          float w = on * on * full * 1.15; float d = abs(c.x);
           a = clamp(smoothstep(w + .02 + on * .6, w * .55, d) + on * .3 / (d * 9. + .3), 0., 1.) * step(.001, on); a = mix(a, 1., smoothstep(.82, 1., on));
           col = mix(vec3(1.), tint, smoothstep(0., 1.6, r));
         } else if (kind == 4) { // the searchlight goes by, left to right
@@ -147,8 +147,8 @@ export function hands(el, { tap, wake, grab = (_x, _y) => '' }) {
     if (!me.on) { me.on = true; el.classList.add('is-held'); }
     spot(e);
     // On a finger, only sideways: up and down is the page's
-    const go = dx / innerWidth;
-    if (me.grip) { me.got[me.grip] = (me.got[me.grip] || 0) + go; me.vg = me.vg * 0.6 + go * 0.4 * 60; if (e.pointerType === 'mouse') me.got[`${me.grip}-y`] = (me.got[`${me.grip}-y`] || 0) + dy / innerHeight; } else { me.x += go; me.vx = me.vx * 0.6 + go * 0.4 * 60; if (e.pointerType === 'mouse') me.y += dy / innerHeight; }
+    const go = dx / innerWidth; const now = performance.now(); const pace = go / Math.max(0.008, Math.min(0.1, (now - (me.moved || now - 16)) / 1000));
+    if (me.grip) { me.got[me.grip] = (me.got[me.grip] || 0) + go; me.vg = me.vg * 0.6 + pace * 0.4; if (e.pointerType === 'mouse') me.got[`${me.grip}-y`] = (me.got[`${me.grip}-y`] || 0) + dy / innerHeight; } else { me.x += go; me.vx = me.vx * 0.6 + pace * 0.4; if (e.pointerType === 'mouse') me.y += dy / innerHeight; }
     me.turned = (me.turned || 0) + 1;
     me.moved = performance.now();
   };
@@ -172,7 +172,7 @@ export function hands(el, { tap, wake, grab = (_x, _y) => '' }) {
       const a = me.lx; const b = me.ly;
       me.lx += (me.tx - me.lx) * k; me.ly += (me.ty - me.ly) * k;
       if (!me.on && Math.abs(me.vx) > 0.0005) { me.x += me.vx * dt; me.vx *= Math.exp(-dt * 3.2); } else if (!me.on) me.vx = 0;
-      if (!me.on && Math.abs(me.vg) > 0.0005 && me.grip) { me.got[me.grip] += me.vg * dt; me.vg *= Math.exp(-dt * 5); me.turned += 1; } else if (!me.on) me.vg = 0;
+      if (!me.on && Math.abs(me.vg) > 0.0005 && me.grip) { me.got[me.grip] += me.vg * dt; me.vg *= Math.exp(-dt * 11); me.turned += 1; } else if (!me.on) me.vg = 0;
       const change = Math.abs(a - me.lx) + Math.abs(b - me.ly) > 0.0004 || Math.abs(me.x - me.last) > 1e-5 || me.turned !== me.seen;
       me.last = me.x; me.seen = me.turned;
       return change;
