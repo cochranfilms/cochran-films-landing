@@ -301,7 +301,7 @@ def make():
     m = Mat('tongue', Roughness=0.36, Subsurface_Weight=0.6, Subsurface_Radius=(0.25, 0.08, 0.05), Subsurface_Scale=0.35, Coat_Weight=0.25, Coat_Roughness=0.2)
     m.set(Base_Color=aged(m, '#e2604f', 0.08, 5), Normal=m.bump(m.cells(m.rest(), 70, 'SMOOTH_F1'), 0.25, 0.005))
     M['tongue'] = m
-    M['tooth'] = Mat('tooth', Base_Color='#fff4e2', Roughness=0.24, Subsurface_Weight=0.5, Subsurface_Radius=(0.1, 0.08, 0.06), Subsurface_Scale=0.3)
+    M['tooth'] = Mat('tooth', Base_Color='#fff4e2', Roughness=0.24, Subsurface_Weight=0.35, Subsurface_Radius=(0.1, 0.08, 0.06), Subsurface_Scale=0.1, Emission_Color='#fff1dc', Emission_Strength=0.16)
 
     # Eyes, painted by how far a point is from where he is looking
     m = Mat('eye', Roughness=0.4, Specular_IOR_Level=0.0, Subsurface_Radius=(0.12, 0.05, 0.03), Subsurface_Scale=0.2)
@@ -515,7 +515,13 @@ def head():
     mesh('seat', to(ring), np.concatenate([np.stack([j, j + 181, j + 1], 1), np.stack([j + 1, j + 181, j + 182], 1)]), 'dark', rest=ring)
     # Its velvet stops short of the eyes, nose, lips and freckles
     spot = lambda p: p['at'] == 'face' and p['mat'] == 'line' and np.ptp(np.array(p['pos'][::3])) < 0.08
-    hard = [read(p)[0] for p in D['parts'] if p['at'] == 'lip' or (p['at'] == 'face' and p['mat'] in ('line', 'nose', 'tooth') and not spot(p))]
+    hard = []
+    for p in D['parts']:
+        if p['at'] == 'lip' or (p['at'] == 'face' and p['mat'] in ('line', 'nose', 'tooth') and not spot(p)):
+            # Its corners, and plenty of points between them, or hairs slip through the gaps
+            v, f = np.array(p['pos'], dtype=np.float32).reshape(-1, 3), np.array(p['idx'], dtype=np.int32).reshape(-1, 3)
+            w = RNG.dirichlet((1, 1, 1), (len(f), 6))
+            hard += [read(p)[0], zup(np.einsum('ijk,ikl->ijl', w, v[f]).reshape(-1, 3))]
     dots = cKDTree(np.concatenate([read(p)[0] for p in D['parts'] if spot(p)]))
     tree = cKDTree(np.concatenate(hard))
     p, q = sow(to(V), F, way(N), 175000 * a.hair)
