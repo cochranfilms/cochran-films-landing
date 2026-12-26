@@ -223,7 +223,7 @@ def make():
     M['petal'] = soft('petal', '#cf6a00', 0.6, 0.04, 0.25, 0.08)
     # Any shine on them stays orange, the way it does on dyed rubber
     M['petal'].set(Specular_IOR_Level=0.22, Specular_Tint='#ff8a1e')
-    M['pad'] = soft('pad', '#ef8a00', 0.55, 0.35, 0.25)
+    M['pad'] = soft('pad', '#e87200', 0.55, 0.2, 0.25)
     M['muzzle'] = soft('muzzle', '#ffeccb', 0.55, 0.3)
     M['line'] = soft('line', '#2a1409', 0.5)
     M['dark'] = soft('dark', '#1d1a1c', 0.5, 0, 0.22)
@@ -517,7 +517,7 @@ def head():
     spot = lambda p: p['at'] == 'face' and p['mat'] == 'line' and np.ptp(np.array(p['pos'][::3])) < 0.08
     hard = []
     for p in D['parts']:
-        if p['at'] == 'lip' or (p['at'] == 'face' and p['mat'] in ('line', 'nose', 'tooth') and not spot(p)):
+        if p['at'] == 'lip' or (p['at'] == 'face' and p['mat'] in ('line', 'nose') and not spot(p)):
             # Its corners, and plenty of points between them, or hairs slip through the gaps
             v, f = np.array(p['pos'], dtype=np.float32).reshape(-1, 3), np.array(p['idx'], dtype=np.int32).reshape(-1, 3)
             w = RNG.dirichlet((1, 1, 1), (len(f), 6))
@@ -568,7 +568,7 @@ def everything():
     m, k3, k0 = head()
     eyes()
     inv = np.linalg.inv(k3)
-    lids, soft_, core, stripe = [], [], None, 0
+    lids, soft_, pads, core, stripe = [], [], [], None, 0
     for i, p in enumerate(D['parts']):
         mat, at, kind = p['mat'], p['at'], p['kind']
         if mat in ('eye', 'iris', 'pupil'):
@@ -588,6 +588,8 @@ def everything():
                 front = ((q - k0) @ inv.T)[:, 2] > 0.5
                 velvet(name + ' velvet', q, w, 0.016, 'velvet', front)
             continue
+        if mat == 'pad':
+            pads.append((P, N))
         if at == 'hand' and mat == 'fur':
             mesh(name, P, F, 'fur', N, uv, rest)
             soft_.append((P, F, N))
@@ -609,10 +611,15 @@ def everything():
         mesh(name, P, F, to, N, uv, rest)
     # Hands: the fingers grow out of one soft skin, so no hair sits where two of them meet
     if soft_:
-        trees = [cKDTree(P) for P, _, _ in soft_]
+        bare = [(cKDTree(P), P, N) for P, N in pads]
         for i, (P, F, N) in enumerate(soft_):
             q, w = sow(P, F, N, 150000 * a.hair)
-            velvet(f'hand velvet {i}', q, w, 0.016, 'velvet')
+            keep = np.ones(len(q), bool)
+            for tree, pp, pn in bare:
+                # The paw pads are bare: no hair starts under one
+                near = tree.query(q)[1]
+                keep &= ((q - pp[near]) * pn[near]).sum(1) > 0.005
+            velvet(f'hand velvet {i}', q, w, 0.016, 'velvet', keep)
     if core:
         fluff(*core)
 
