@@ -1,11 +1,13 @@
 /**
  * Draws the picture people see when they send a link: one per page, with Flare, the page's own headline and our own
- * photos, into public/assets/share/. Then writes the tags that make phones and apps pick it up.
+ * photos, into public/assets/share/. Then writes the tags that make phones and apps pick it up. This is Flare out in the
+ * world, so he comes from the film renderer (cinema/poses/), not from the live 3D.
  *   node share.mjs              every page
  *   node share.mjs careers      only the pages whose name contains "careers"
  *   node share.mjs --tags       only the tags
  * New page: add a row to PAGES. New blog post: nothing to do, the title and the cover are read from the post.
  */
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -26,7 +28,7 @@ const PAGES = {
   'pricing.html': ['Prices and package builder', ['Tap it. Total it.', 'Book it.'], 'Pick what you need and watch the total as you go. No sales call.', 'point-left', [`${P}invoice-desk.webp`, `${P}event-community.webp`, `${P}cody-filming.webp`]],
   'careers.html': ['How to become a videographer', ['You love cameras.', 'Get paid for it.'], 'Eight steps, a day rate calculator and real tools to try.', 'thumbs', [`${P}cody-filming.webp`, `${P}event-community.webp`, '/assets/careers/kit-studio.webp']],
   'contact.html': ['We write back within 24 hours', ['Say hi.', 'We’re listening.'], 'Tell us about your event, video, photos or website.', 'listen', [`${P}event-interview.webp`, `${P}cody-filming.webp`]],
-  'flare.html': ['The Cochran Films character', ['Say hi', 'to Flare.'], 'See what he’s made of, ride through his backlot, and dress him for the premiere.', 'wave', ['/assets/flare/cheer.webp', '/assets/flare/sleep.webp', '/assets/flare/point-up.webp']],
+  'flare.html': ['The Cochran Films character', ['Say hi', 'to Flare.'], 'See what he’s made of, ride through his backlot, and dress him for the premiere.', 'wave', ['/flare/cheer.webp', '/flare/sleep.webp']],
   'resume.html': ['Resume', ['Cody Cochran', 'films it and', 'builds it.'], 'Founder of Cochran Films and Creator Collective in Atlanta.', 'point-right', [`${P}cody-portrait.webp`]],
   'checkout.html': ['Your invoice is ready', ['One step left.'], 'Look over your invoice and pay on Stripe’s secure page.', 'thumbs', [`${P}invoice-desk.webp`, `${P}cody-filming.webp`]],
   'privacy-policy.html': ['Privacy policy', ['Your info', 'is yours.'], 'How we collect, use and protect your information.', 'sleep', []],
@@ -123,7 +125,7 @@ figure{position:absolute;padding:11px;background:#fffdf8;border-radius:7px;box-s
 .lens{position:absolute;left:${lens.x - lens.r}px;top:${lens.y - lens.r}px;width:${lens.r * 2}px;height:${lens.r * 2}px;border-radius:50%;box-shadow:0 0 0 ${Math.round(lens.r * 0.055)}px #14120d,0 0 0 ${Math.round(lens.r * 0.055) + 2}px rgba(255,178,0,.55),0 30px 80px rgba(0,0,0,.65);overflow:hidden;background:radial-gradient(circle at 50% 42%,#ffd772,#FFB200 58%,#f39a00)}
 .lens svg{position:absolute;inset:0;width:100%;height:100%}
 .flare{position:absolute;left:${lens.x}px;top:${lens.y + (j.pose === 'sit' ? 0 : 6)}px;height:${lens.f}px;transform:translate(-50%,-50%);filter:drop-shadow(0 18px 24px rgba(0,0,0,.35))}
-</style><div class="card">${prints}<div class="lens"><svg viewBox="0 0 100 100">${blades()}</svg></div><img class="flare" src="/assets/flare/${j.pose}.webp">
+</style><div class="card">${prints}<div class="lens"><svg viewBox="0 0 100 100">${blades()}</svg></div><img class="flare" src="/flare/${j.pose}.webp">
 <img class="logo" src="${LOGO}"><div class="words"><p class="eye">${esc(j.eyebrow)}</p><h1><span>${j.white}</span><em>${j.gold}</em></h1></div><p class="lead">${j.lead || 'Read it on the Cochran Films blog.'}</p></div>`;
 }
 
@@ -138,7 +140,7 @@ if (!args.includes('--tags')) {
       const path = decodeURIComponent(req.url.split('?')[0]);
       if (path === '/') { res.setHeader('content-type', 'text/html'); res.end(html); return; }
       res.setHeader('content-type', TYPE[path.split('.').pop()] || 'application/octet-stream');
-      res.end(await readFile(new URL(`.${path}`, root)));
+      res.end(await readFile(path.startsWith('/flare/') ? new URL(`cinema/poses/${path.slice(7)}`, import.meta.url) : new URL(`.${path}`, root)));
     } catch { res.statusCode = 404; res.end(); }
   }).listen(0);
   const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
@@ -179,7 +181,8 @@ for (const [file, j] of targets) {
   if (!existsSync(at) || !existsSync(new URL(`assets/share/${j.name}.jpg`, root))) continue;
   let s = readFileSync(at, 'utf8');
   const was = s;
-  const url = `${SITE}/assets/share/${j.name}.jpg`;
+  // Phones and apps keep a share picture by its address for weeks. A changed picture gets a new one, so nobody sees the old.
+  const url = `${SITE}/assets/share/${j.name}.jpg?v=${createHash('sha256').update(readFileSync(new URL(`assets/share/${j.name}.jpg`, root))).digest('hex').slice(0, 8)}`;
   const words = plain(`${j.white.replace(/<br>/g, ' ')} ${j.gold}`);
   const alt = `${words}${/[.?!]$/.test(words) ? '' : '.'} Flare, the Cochran Films character, ${POSES[j.pose]}.`;
   const get = (re) => (s.match(re) || [])[1];

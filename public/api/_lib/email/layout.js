@@ -13,11 +13,13 @@
  */
 
 const SITE = 'https://www.cochranfilms.com';
+/** Inboxes keep a picture by its address. Raise this when his pictures change, so new emails show the new ones. */
+const LOOK = 2;
 const LOGO = `${SITE}/assets/email/cochran-films-logo-white.png`;
 const PHONE = '(470) 420-2169';
 const PHONE_TEL = '+14704202169';
 const STUDIO_EMAIL = 'info@cochranfilms.com';
-/** Flare opens every email, in a pose that says what it is about. Pictures: /assets/email/flare-<template>.jpg */
+/** Flare opens every email, in a pose that says what it is about. Pictures: /assets/email/flare-<template>.jpg (scripts/site/mail.mjs) */
 const FLARE = {
   'contact-studio': 'Flare on a call, telling you someone reached out',
   'contact-confirmation': 'Flare with a hand to his ear, listening',
@@ -137,7 +139,7 @@ ${preheader(preheaderText)}
   </tr>
   <tr>
     <td align="center" bgcolor="${C.ink}" style="background-color:${C.ink};padding:0;font-size:0;line-height:0;">
-      <img class="cf-img" src="${SITE}/assets/email/flare-${flare}.jpg" width="600" height="220" alt="${FLARE[flare]}" style="display:block;width:100%;max-width:600px;height:auto;border:0;color:#b5b5ba;font-family:${FONT};font-size:14px;line-height:20px;">
+      <img class="cf-img" src="${SITE}/assets/email/flare-${flare}.jpg?v=${LOOK}" width="600" height="220" alt="${FLARE[flare]}" style="display:block;width:100%;max-width:600px;height:auto;border:0;color:#b5b5ba;font-family:${FONT};font-size:14px;line-height:20px;">
     </td>
   </tr>
   <tr><td height="3" bgcolor="${C.gold}" style="height:3px;line-height:3px;font-size:0;background-color:${C.gold};">&nbsp;</td></tr>

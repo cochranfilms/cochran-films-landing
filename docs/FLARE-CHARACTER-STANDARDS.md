@@ -131,11 +131,12 @@ python scripts/site/cinema/render.py out/stand.json out/stand.png --w 1520 --h 1
 | Command | What it makes |
 | --- | --- |
 | `node stills.mjs` | Every still pose on the site, and premiere night in every outfit (live version) |
+| `node openings.mjs` | The opening film phones play, in all 8 outfits, about a minute each. Then run `npm run build` |
 | `bash cinema/poses.sh` | The 20 cinematic poses in `cinema/poses/`, about 2 minutes each |
 | `node share.mjs` | The picture phones and apps show when someone shares a page (cinematic) |
 | `node mail.mjs` | The top of all 14 emails (cinematic). Then raise `LOOK` in `public/api/_lib/email/layout.js` and push the templates to Resend |
 
-Three more hold him too: the opening films for phones (`public/assets/open/`), the phone picture of the package builder (`public/assets/story/builder.webp`), and the iPhone app, which packs him from this project (see `Tools/Flare` there).
+Two more hold him too: the phone picture of the package builder (`public/assets/story/builder.webp` and `builder-card.webp`), and the iPhone app, which packs him from this project (see `Tools/Flare` there).
 
 To change a pose for one picture, like a hand resting on a box, see the note at the top of `export.mjs`. Poses are listed in `scripts/site/cue/poses.js`.
 
