@@ -420,7 +420,7 @@ export default async function backlot({ el, canvas, phone, env, picture, breath 
     s.add(wood, box(4.0, 0.14, 1.25, 5.0, 1.55, -1.4), ...[-1.85, 1.85].map((d) => box(0.14, 1.5, 1.1, 5.0 + d, 0.76, -1.4)));
     s.add(coal, box(0.9, 0.42, 1.0, 6.2, 1.24, -1.36));
     s.add(black, box(1.98, 1.62, 0.1, 4.35, 2.72, -1.6), box(0.16, 0.4, 0.12, 4.35, 1.82, -1.62), box(0.86, 0.05, 0.46, 4.35, 1.65, -1.55));
-    const one = s.screen(invoice, 1.86, 1.5, 4.35, 2.72, -1.545, 0, 940 / 640);
+    const one = s.screen(invoice, 1.86, 1.5, 4.35, 2.72, -1.545, 0, 1101 / 640);
     const two = s.screen(receipt, 1.86, 1.5, 4.35, 2.72, -1.54, 0, 1101 / 640);
     two.visible = false;
     s.add(cream, box(1.1, 0.05, 0.36, 4.3, 1.65, -1.1));

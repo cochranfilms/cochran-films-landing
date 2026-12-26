@@ -240,7 +240,7 @@ if (scenes.length) {
     close.unobserve(r.target);
     bring().then((m) => m.mount(r.target)).catch(() => r.target.classList.add('is-flat'));
   }), { rootMargin: '220% 0px' });
-  const code = /* cf:scenes */'/js/scenes.js?v=1c158239'/* /cf:scenes */;
+  const code = /* cf:scenes */'/js/scenes.js?v=d10a7ec1'/* /cf:scenes */;
   const bring = () => import(code);
   const watch = () => {
     // The code comes along during the opening film, so it only has to be run afterwards.
