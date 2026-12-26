@@ -1,6 +1,6 @@
 /* The One Take. Only the portfolio loads this. Everything in here waits for .cx-3d, so without 3D, with reduced motion or on
    data saver, the page is the one it always was. */
-.cx-take__stage, .cx-say, .cx-rooms { display: none; }
+.cx-take__stage, .cx-say, .cx-rooms, .cx-inside { display: none; }
 .cx-hero--page .cx-one { margin-top: 12px; color: #fff; font-weight: 650; }
 html:not(.cx-3d) .cx-one, .cx-3d:has(.cx-take.is-flat) .cx-one { display: none; }
 
@@ -43,6 +43,25 @@ html:not(.cx-3d) .cx-one, .cx-3d:has(.cx-take.is-flat) .cx-one { display: none; 
 .cx-3d .cx-take:not(.is-flat) .cx-card { background: #1a1712; color: rgba(255, 255, 255, 0.84); }
 .cx-3d .cx-take:not(.is-flat) .cx-card .cx-more { color: var(--cx-gold); }
 
+/* ——— Tap a room ——— */
+#portfolio-realestate { --tail: 175; }
+.cx-3d .cx-take:not(.is-flat) > #portfolio-realestate { padding-bottom: calc(var(--tail) * 1vh); padding-bottom: calc(var(--tail) * 1svh); }
+.cx-3d .cx-take:not(.is-flat) .cx-rooms { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; pointer-events: auto; }
+:is(.cx-rooms, .cx-inside) button { min-height: 44px; padding: 0 16px; border: 1.5px solid rgba(255, 255, 255, 0.42); border-radius: 22px; background: rgba(11, 10, 8, 0.72); color: #fff; font: 650 0.95rem/1 var(--cx-body); cursor: pointer; transition: background 0.2s, border-color 0.2s, color 0.2s; }
+:is(.cx-rooms, .cx-inside) button:is(:hover, :focus-visible) { border-color: var(--cx-gold); background: var(--cx-gold); color: #000; }
+.is-in .cx-top > :not(.cx-inside) { visibility: hidden; opacity: 0; transition: opacity 0.35s, visibility 0s 0.35s; }
+.cx-3d .cx-take:not(.is-flat) .cx-top > :not(.cx-inside) { transition: opacity 0.5s 0.5s; }
+.cx-3d .cx-take:not(.is-flat) .is-in .cx-top > :not(.cx-inside) { transition: opacity 0.35s, visibility 0s 0.35s; }
+.cx-3d .cx-take:not(.is-flat) .cx-top > .cx-inside:not([hidden]) { position: absolute; left: 50%; bottom: 20px; display: flex; align-items: center; justify-content: center; gap: 10px 12px; width: max-content; max-width: 100%; padding: 8px 8px 8px 24px; border-radius: 30px; background: rgba(11, 10, 8, 0.82); transform: translateX(-50%); pointer-events: auto; animation: cx-inside 0.5s 1.1s both; }
+.cx-inside p { margin: 0 14px 0 0; color: rgba(255, 255, 255, 0.8); font-size: 1rem; }
+.cx-inside strong { margin-right: 8px; color: #fff; font: 800 1.25rem/1 var(--cx-display, var(--cx-body)); }
+.cx-inside__back { border-color: var(--cx-gold) !important; }
+@keyframes cx-inside { from { opacity: 0; transform: translate(-50%, 10px); } }
+.cx-take:has(.is-in) .cx-take__shade { opacity: 0; transition: opacity 0.5s; }
+.cx-take.is-over { cursor: pointer; }
+.cx-tag { position: absolute; left: 0; top: 0; z-index: 2; margin: 0; padding: 8px 13px; border-radius: 16px; background: #fff; color: #0b0a08; font: 700 14px/1 var(--cx-body); white-space: nowrap; opacity: 0; transition: opacity 0.18s; pointer-events: none; }
+.cx-tag.is-on { opacity: 1; }
+
 /* ——— The viewfinder ——— */
 .cx-vf { --top: calc(var(--cx-head) + 16px); --right: 18px; --bottom: 18px; --left: 18px; position: absolute; top: var(--top); right: var(--right); bottom: var(--bottom); left: var(--left); z-index: 3; color: rgba(255, 255, 255, 0.92); font: 600 13px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; pointer-events: none; opacity: 0; transition: opacity 0.6s, top 0.7s cubic-bezier(0.3, 0.9, 0.3, 1), right 0.7s cubic-bezier(0.3, 0.9, 0.3, 1), bottom 0.7s cubic-bezier(0.3, 0.9, 0.3, 1), left 0.7s cubic-bezier(0.3, 0.9, 0.3, 1); }
 .cx-take.is-live .cx-vf { opacity: 1; }
@@ -58,6 +77,12 @@ html:not(.cx-3d) .cx-one, .cx-3d:has(.cx-take.is-flat) .cx-one { display: none; 
 .cx-vf .cx-vf__time { right: 12px; top: 12px; box-sizing: content-box; width: 13ch; height: 1em; text-align: center; contain: strict; }
 .cx-vf .cx-vf__shot { right: 12px; bottom: 12px; }
 .cx-vf .cx-vf__lens { right: 12px; bottom: 40px; }
+/* Closed in on a photo, the marks sit just outside it and the numbers get out of its way */
+.cx-vf.is-in :is(.cx-vf__rec, .cx-vf__time) { top: auto !important; bottom: calc(100% + 6px); }
+.cx-vf.is-in .cx-vf__rec { left: 0 !important; }
+.cx-vf.is-in .cx-vf__time { right: 0 !important; }
+.cx-vf.is-in .cx-vf__shot { display: none; }
+.cx-vf.is-in .cx-vf__lens { right: auto !important; left: 50%; bottom: calc(100% + 6px) !important; transform: translateX(-50%); }
 @keyframes cx-rec { 0%, 62% { opacity: 1; } 63%, 100% { opacity: 0.18; } }
 
 @media (max-width: 700px) {
@@ -66,16 +91,22 @@ html:not(.cx-3d) .cx-one, .cx-3d:has(.cx-take.is-flat) .cx-one { display: none; 
   .cx-vf__rec { left: 8px; top: 8px; }
   .cx-vf .cx-vf__time { right: 8px; top: 8px; }
   .cx-vf .cx-vf__shot { right: 8px; bottom: 8px; }
-  .cx-vf .cx-vf__lens { right: 8px; bottom: 34px; }
+  .cx-vf .cx-vf__lens { right: auto; left: 8px; bottom: 8px; }
   .cx-3d .cx-take:not(.is-flat) :is(.cx-top, .cx-day__copy) { padding-bottom: 60px; }
   .cx-3d .cx-take:not(.is-flat) .cx-beat :is(.cx-lead, .cx-day__copy > p) { font-size: 1rem; line-height: 1.45; }
   .cx-take__shade { height: 66%; background: linear-gradient(0deg, rgba(11, 10, 8, 0.95) 0%, rgba(11, 10, 8, 0.86) 42%, rgba(11, 10, 8, 0) 100%); }
   #portfolio-realestate { --hold: 560; }
+  .cx-3d .cx-take:not(.is-flat) .cx-rooms { gap: 7px; margin-top: 12px; margin-right: -8px; }
+  .cx-rooms button { padding: 0 10px; font-size: 0.8125rem; }
+  .cx-3d .cx-take:not(.is-flat) .cx-top > .cx-inside:not([hidden]) { flex-wrap: wrap; bottom: 34px; width: 100%; padding: 14px 10px 12px; border-radius: 24px; }
+  .cx-inside button { padding: 0 13px; font-size: 0.875rem; }
+  .cx-inside p { flex: 1 0 100%; margin: 0 0 4px; text-align: center; }
 }
 
 /* He is in the hero and he is at the end. In between, the picture has the screen to itself. */
-.cx-guide { transition: opacity 0.3s, visibility 0s; }
-.cx-rolling-take .cx-guide:not(.is-open) { visibility: hidden; opacity: 0; transition: opacity 0.3s, visibility 0s 0.3s; }
+.cx-guide { transition: opacity 0.3s, display 0.3s allow-discrete; }
+.cx-rolling-take .cx-guide:not(.is-open) { display: none; opacity: 0; }
+@starting-style { .cx-guide { opacity: 0; } }
 
 /* ——— Roll camera: he claps, the iris shuts and opens on the dark, and the camera falls through it ——— */
 .cx-roll .cx-lens-wrap { z-index: 5; transform: scale(var(--fall, 1)); transform-origin: 50% 50%; will-change: transform; }

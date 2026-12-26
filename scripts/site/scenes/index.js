@@ -345,7 +345,7 @@ class Mount {
    * It is never taken away while in view.
    */
   keepUp(raw, now) {
-    if (performance.now() - built < 160) return;
+    if (performance.now() - built < 160 || window.cxStill) return; // cxStill: a picture being taken, on a machine with no graphics chip
     this.pace = this.pace * 0.9 + raw * 0.1;
     const goal = window.cxSaver ? 33.4 : beat * every;
     const late = raw > goal * 1.45;

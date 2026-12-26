@@ -13,13 +13,13 @@ import { finder } from './finder.js';
 import { hands, lens, veil } from './gear.js';
 import { roll } from './roll.js';
 
-/** id of the section, the set, and what fills the frame on the way out of it. */
-/** @type {[string, () => Promise<any>, string][]} */
+/** id of the section, the set, what fills the frame on the way out of it, and how long that takes when it is not the usual. */
+/** @type {[string, () => Promise<any>, string, number?][]} */
 const SHOTS = [
   ['portfolio-iheart', () => import('./lights.js'), 'foam'],
   ['portfolio-production', () => import('./block.js'), 'blade'],
   ['portfolio-shawnta', () => import('./doors.js'), 'lid'],
-  ['portfolio-realestate', () => import('./house.js'), 'aerial'],
+  ['portfolio-realestate', () => import('./house.js'), 'aerial', 1.15],
   ['portfolio-web', () => import('./drivein.js'), 'sweep'],
   ['portfolio-civic', () => import('./ball.js'), 'gold'],
 ];
@@ -32,8 +32,8 @@ export default async function take({ el, canvas, picture, env, renderer, phone, 
   const dim = /** @type {HTMLElement} */ (stage.querySelector('.cx-take__dim'));
   const shade = /** @type {HTMLElement} */ (stage.querySelector('.cx-take__shade'));
   const root = document.documentElement;
-  /** @type {{ id: string, load: () => Promise<any>, out: string, el: HTMLElement, set: any, state: string, from: number, beats: number[] }[]} */
-  const shots = SHOTS.map(([id, load, out]) => ({ id, load, out, el: /** @type {HTMLElement} */ (el.querySelector(`#${id}[data-shot]`)), set: null, state: '', from: 0, beats: [0, 1, 2, 3, 4] })).filter((s) => s.el);
+  /** @type {{ id: string, load: () => Promise<any>, out: string, el: HTMLElement, length: number, set: any, state: string, from: number, beats: number[] }[]} */
+  const shots = SHOTS.map(([id, load, out, length = CUT]) => ({ id, load, out, length, el: /** @type {HTMLElement} */ (el.querySelector(`#${id}[data-shot]`)), set: null, state: '', from: 0, beats: [0, 1, 2, 3, 4] })).filter((s) => s.el);
   const cut = veil();
   const vf = finder(stage);
   stage.insertBefore(canvas, stage.firstChild);
@@ -67,7 +67,7 @@ export default async function take({ el, canvas, picture, env, renderer, phone, 
       const hold = s.el.querySelector('.cx-beat');
       const b2 = Math.max(V * 0.2, (hold ? hold.getBoundingClientRect().bottom - r.top : r.height) - V);
       const b4 = end - s.from - V * (after ? LEAD : 1.02);
-      const b3 = Math.max(b2 + V * 0.05, b4 - V * CUT);
+      const b3 = Math.max(b2 + V * 0.05, b4 - V * s.length);
       s.beats = [-V * (i ? LEAD : 1), 0, b2, b3, Math.max(b3 + 1, b4)];
       s.set?.size?.(W, H, (b) => px(s, b) / V);
     });
