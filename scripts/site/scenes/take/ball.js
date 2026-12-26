@@ -122,7 +122,7 @@ void main(){
 
       // Before it: the scroll and the hand walk the camera from side to side, and there is room between everyone
       const free = taken ? 0 : (1 - still) * smooth(0.5, 0.95, p.b); const side = mix(-0.42, 0.34, smooth(0.75, 1.5, p.b)); const dx = (side + hand.lx * 0.5 - (hand.got.look || 0) * 1.1) * free; const dy = -hand.ly * 0.14 * free; const [sx, sy] = lift(b);
-      shoot(camera, track, when(b), { dx: Math.tanh(dx / 0.52) * 0.52, dy, sx, sy }); u.uLean.value = smooth(0.01, 0.16, Math.hypot(camera.position.x, camera.position.y) + Math.abs(camera.position.z) * 0.2);
+      shoot(camera, track, when(b), { dx: Math.tanh(dx / 0.4) * 0.26, dy, sx, sy }); u.uLean.value = smooth(0.01, 0.16, Math.hypot(camera.position.x, camera.position.y) + Math.abs(camera.position.z) * 0.2);
 
       // The curtain in front opens on it
       const open = smooth(0.3, 0.92, p.b); near.forEach((c, k) => { const s = k ? 1 : -1; const r = view[0] * 1.6 + 0.8; c.visible = open < 0.999; c.u.uX.value.set(s * (r + open * 1.6), s * mix(-0.06, r + 0.7, open)); c.u.uDeep.value = 0.07 + 0.13 * open; c.u.uSwing.value = s * -0.35 * Math.sin(open * Math.PI); c.u.uPool.value.set(-0.4, 0.3, 2.4); c.u.uLit.value = 1.35; });
