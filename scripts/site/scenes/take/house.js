@@ -369,13 +369,14 @@ export default async function house({ el, stage, picture, phone, breath, wake, h
     textures: () => [pages[0].map, pages[1].map, pages[0].ao, pages[1].ao, rock.map, rock.bump, slate, lap, wood, aerial],
     size(w, h, beat) {
       W = w; H = h;
-      back = Math.max(1, 1.0 / (w / h));
+      back = Math.max(1, 1.05 / (w / h));
+      const high = Math.min(1.3, Math.max(1, w / h / 0.5)); // a tablet held upright: far enough up for both sheets
       const wide = w / h > 1;
       /** The finished house, from a step further back, so all of it is in the picture and none of it is behind the words. */
       const far = (x, y, z) => { const k = 1.1; return [-3 + (x + 3) * k, 9.5 + (y - 9.5) * k, 16 + (z - 16) * k]; };
       key.intensity = 560; fill.intensity = 0.88;
       track = dolly([
-        [0, [-1.5, 15, 19.4], [-1.5, PAPER, 18.4], 35], [1, wide ? [14, 122, 58] : [-1.5, 116, 2], wide ? [16, PAPER, 21] : [-2, PAPER, -9], 35],
+        [0, [-1.5, 15, 19.4], [-1.5, PAPER, 18.4], 35], [1, wide ? [14, 122, 58] : [-1.5, 116 * high, 2], wide ? [16, PAPER, 21] : [-2, PAPER, -9], 35],
         [1.12, [-22, 74, 96], [0, 0, 16], 35], [1.3, [-44, 42, 94], [0, 3, 16], 38], [1.43, [-30, 50, 124], [wide ? 22 : 0, 8, 6], 35], [1.57, [-42, 40, 106], [0, 9, 14], 38], [1.72, far(-22, 17, 116), [-3, 10, 16], 42], [1.86, far(-32, 20, 112), [-3, 9.5, 16], 42], [2, far(-28, 19, 111), [-3, 9.5, 16], 42], [3, [-50, 42, 88], [-3, 8, 15], 38], [4, [-50, 42, 88], [-3, 8, 15], 38],
       ], beat);
       shown = NaN;
