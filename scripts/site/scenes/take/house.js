@@ -16,6 +16,8 @@ import { corners, PAGE, sheet, shingles, siding, stone, walnut } from './sheets.
 
 const PAPER = -2;
 const SRC = (name) => `/assets/real-estate/${name}.webp`;
+/** A room's photo is the original file, not the small copy the page uses. One of them is 6000 wide: that one comes at 1600 for the way in and on phones, and at 3000 once the camera lands, still more than any screen shows. */
+const ORIGINAL = (name, wide = 1600) => `/assets/real-estate/${name === 'detail-04' ? `detail-04-${wide}` : name}.jpg`;
 const LAMP = [-78, 68, 60];
 
 export default async function house({ el, stage, picture, phone, breath, wake, hand, vf, renderer, film }) {
@@ -107,7 +109,24 @@ export default async function house({ el, stage, picture, phone, breath, wake, h
   const aerial = await picture(SRC('exterior-02'));
   /** Photos of rooms, fetched when a room is opened. */
   const shelf = new Map();
-  const fetchPhoto = (name) => { if (!shelf.has(name)) shelf.set(name, picture(SRC(name)).then((t) => { renderer.initTexture(t); return t; })); return shelf.get(name); };
+  const fetchPhoto = (name) => { if (!shelf.has(name)) shelf.set(name, picture(ORIGINAL(name), { profile: true }).then((t) => { renderer.initTexture(t); return t; })); return shelf.get(name); };
+
+  /* ——— Once the camera has landed, what is on the screen is the photo itself: the original file, at the screen's own sharpness,
+     straight from the browser. Nothing 3D touches it until the camera leaves ——— */
+  const real = document.createElement('img'); real.className = 'cx-true'; real.decoding = 'async'; real.alt = ''; if (!film) stage.append(real);
+  let held = ''; let ready = false; let spot = '';
+  function hold(name) { // fetched while the camera is on its way
+    if (film || name === held) return;
+    held = name; ready = false; real.classList.remove('is-on'); if (!name) { real.alt = ''; return; }
+    const img = /** @type {HTMLImageElement | null} */ (el.querySelector(`.cx-view__picks img[src$="/${name}.webp"]`));
+    real.src = ORIGINAL(name, phone ? 1600 : 3000); real.alt = img?.alt || '';
+    real.decode().then(() => { if (held !== name) return; ready = true; if (now && now.photo === name && r >= 1) real.classList.add('is-on'); }).catch(() => {}); // it can't be shown: the 3D one stays up
+  }
+  function lay(b, landed) {
+    const at = `${b.x}px ${b.y}px ${b.w}px ${b.h}px`;
+    if (at !== spot) { spot = at; real.style.left = `${b.x}px`; real.style.top = `${b.y}px`; real.style.width = `${b.w}px`; real.style.height = `${b.h}px`; }
+    real.classList.toggle('is-on', landed && ready);
+  }
 
   /* ——— The camera: a spot, a way to face, a lens, and where the middle of the picture is ——— */
   const eye = () => ({ at: new Vector3(), q: new Quaternion(), f: 1000, x: 0, y: 0, mm: 35 });
@@ -161,8 +180,8 @@ export default async function house({ el, stage, picture, phone, breath, wake, h
     const bar = parseFloat(getComputedStyle(el).getPropertyValue('--cx-head')) || 68;
     const head = stage.getBoundingClientRect().top > 1 ? 0 : bar;
     const m = W < 700 ? [head + 54, 14, 176, 14] : [head + 50, 40, 104, 40];
-    const w = Math.min(W - m[1] - m[3], ((H - m[0] - m[2]) * 1200) / high); const h = (w * high) / 1200;
-    return { x: (W - w) / 2, y: m[0] + (H - m[0] - m[2] - h) * (W < 700 ? 0.42 : 0.5), w, h };
+    const w = Math.round(Math.min(W - m[1] - m[3], ((H - m[0] - m[2]) * 1200) / high)); const h = Math.round((w * high) / 1200); // whole pixels, so the photo stays sharp
+    return { x: Math.round((W - w) / 2), y: Math.round(m[0] + (H - m[0] - m[2] - h) * (W < 700 ? 0.42 : 0.5)), w, h };
   }
   function settle(photo) { // the photo's own camera, fitted to the screen
     const p = PHOTOS[photo]; const b = frame(now.map ? (now.map.image.height / now.map.image.width) * 1200 : 800); const s = b.w / 1200;
@@ -194,12 +213,12 @@ export default async function house({ el, stage, picture, phone, breath, wake, h
     if (opener && ui.back) ui.back.focus({ preventScroll: true });
   }
   function into(key, photo, map, who = null) {
-    copy(from, cam); from0 = now; now = { key, photo: map ? photo : null, map, same: !!from0 && from0.key === key }; r = 0; live = true; sat = 0; opener = who || opener; seat = P ? P.x : 0;
+    copy(from, cam); from0 = now; now = { key, photo: map ? photo : null, map, same: !!from0 && from0.key === key }; hold(now.photo || ''); r = 0; live = true; sat = 0; opener = who || opener; seat = P ? P.x : 0;
     say(); wake();
   }
   function shut() {
     if (!now) return;
-    copy(from, cam); from0 = now; now = null; r = 0; live = true; say(); vf.frame(null); wake();
+    copy(from, cam); from0 = now; now = null; hold(''); r = 0; live = true; say(); vf.frame(null); wake();
     if (opener) { opener.focus({ preventScroll: true }); opener = null; }
   }
   const pressed = (e) => {
@@ -326,12 +345,7 @@ export default async function house({ el, stage, picture, phone, breath, wake, h
       } else { u.uPhoto.value = m; project(goal, 1200, hi, PHOTOS[now.photo].cy); on = show; }
       const bx = boxes.find((b) => b.key === now.key); u.uBoxA.value.set(bx.a[0], bx.a[1], bx.a[2]); u.uBoxB.value.set(bx.b[0], bx.b[1], bx.b[2]);
       u.uMid.value.x = goal.at.x; u.uMid.value.y = goal.at.z; u.uReach.value = 0.01 + 90 * smooth(0.82, 1, r); u.uDark.value = 0.93 * smooth(0.62, 0.98, r);
-      // Leaning a little shows the room is really there. Let go, and it is the photo again
-      const lx = clamp(hand.lx, -1, 1) * 0.3 * smooth(0.95, 1, r);
-      const ly = clamp(hand.ly, -1, 1) * -0.14 * smooth(0.95, 1, r);
-      if (!phone) { T2.set(lx, ly, 0).applyQuaternion(cam.q); cam.at.add(T2); }
-      const flat = phone ? 1 : 1 - smooth(0.02, 0.1, Math.hypot(lx, ly));
-      cover(m, frameNow, smooth(0.965, 1, r) * flat);
+      cover(m, frameNow, smooth(0.965, 1, r)); lay(frameNow, r >= 1);
       if (r > 0.62) vf.frame([frameNow.y - 8, W - frameNow.x - frameNow.w - 8, H - frameNow.y - frameNow.h - 8, frameNow.x - 8]);
       sat = r >= 1 ? sat + dt : 0;
       if (Math.abs(p.x - seat) > 0.16) shut();
@@ -387,11 +401,15 @@ export default async function house({ el, stage, picture, phone, breath, wake, h
     cutIn: (k) => 1 - smooth(0, 0.5, k), note: () => [now ? KEYS.indexOf(now.key) : -1],
     /** The visitor's own film gets a room's photo ready first, so that going in is one step that takes no waiting. */
     shots: (key) => shots[key] || [], fetchPhoto, into,
+    /** A jump to somewhere else has begun: the photo lets go along with the picture. */
+    away() { hold(''); },
+    /** Another set is up now: the next visit starts with the house, not in the room this one ended in. */
+    left() { wait = null; if (!now && !live) return; now = null; from0 = null; opener = null; r = 1; live = false; split = [0, 0]; shown = NaN; hold(''); say(); vf.frame(null); },
     /** For the tests. */
-    open, shut, hold(v) { halt = v; live = true; wake(); }, get room() { return now && r >= 1 ? now.photo || now.key : ''; },
+    open, shut, hold(v) { halt = v; live = true; wake(); }, get room() { return now && r >= 1 ? now.photo || now.key : ''; }, real,
     off() {
       el.removeEventListener('click', pressed); removeEventListener('keydown', keyed); ['pointerover', 'pointerout', 'focusin', 'focusout'].forEach((k) => ui.list?.removeEventListener(k, near));
-      now = null; say(); vf.frame(null); tag.remove(); el.parentElement.classList.remove('is-over');
+      now = null; say(); vf.frame(null); tag.remove(); real.remove(); el.parentElement.classList.remove('is-over');
       shelf.forEach((p) => p.then((t) => t.dispose()).catch(() => {}));
       strike(scene, [...Object.values(g), ...Object.values(mats), ...Object.values(dark), ...pages.flatMap((q) => [q.map, q.ao]), rock.map, rock.bump, slate, lap, wood, aerial]);
     },

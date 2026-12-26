@@ -176,7 +176,7 @@ export default async function take({ el, canvas, picture, env, renderer, phone, 
       const goal = Math.max(-V, Math.min(el.offsetHeight - V, y));
       if (Number.isNaN(at)) { at = goal; now = find(at); keep(); }
       // A jump link lands on its shot behind a cut, instead of racing through every set on the way
-      if (!jump && Math.abs(goal - at) > V * 1.9 && find(goal) !== now) jump = 0.001;
+      if (!jump && Math.abs(goal - at) > V * 1.9 && find(goal) !== now) { jump = 0.001; shots[now].set?.away?.(); }
       if (jump) {
         jump = Math.min(1, jump + dt / 0.16);
         if (jump >= 1) { at = goal; speed = 0; jump = 0; cover = 1; }
@@ -192,6 +192,7 @@ export default async function take({ el, canvas, picture, env, renderer, phone, 
       const was = now;
       now = find(at);
       const s = shots[now];
+      if (was !== now) shots[was].set?.left?.();
       if (was !== now || this.b === undefined) { keep(); shots.forEach((o, i) => o.el.classList.toggle('is-on', i === now)); }
       const p = pack(s, at - s.from);
       // Coming back the other way, the set before this one is built in time too

@@ -240,7 +240,7 @@ if (scenes.length) {
     close.unobserve(r.target);
     bring().then((m) => m.mount(r.target)).catch(() => r.target.classList.add('is-flat'));
   }), { rootMargin: '220% 0px' });
-  const code = /* cf:scenes */'/js/scenes.js?v=6b27d7d4'/* /cf:scenes */;
+  const code = /* cf:scenes */'/js/scenes.js?v=ad9fd077'/* /cf:scenes */;
   const bring = () => import(code);
   const watch = () => {
     // The code comes along during the opening film, so it only has to be run afterwards.
@@ -464,7 +464,18 @@ $$('[data-view]').forEach((box) => {
     items.forEach((el, i) => { el.classList.toggle('is-on', i === n); el.inert = i !== n; });
     picks.forEach((b, i) => b.setAttribute('aria-pressed', String(i === n)));
   };
-  picks.forEach((b, i) => b.addEventListener('click', () => go(i)));
+  // A photo at this size is the original file, not the small copy. It loads once somebody picks it, and the small one stays up until it is ready.
+  const full = (el) => {
+    const img = $('img[data-full]', el);
+    if (!img || (navigator.connection && navigator.connection.saveData)) return;
+    const url = img.dataset.full;
+    delete img.dataset.full;
+    const big = new Image();
+    big.src = url;
+    big.decode().then(() => { img.decoding = 'sync'; img.removeAttribute('srcset'); img.removeAttribute('sizes'); img.src = url; }).catch(() => {});
+  };
+  picks.forEach((b, i) => b.addEventListener('click', () => { go(i); full(items[i]); }));
+  if ($('[data-full]', box) && innerWidth > 760) new IntersectionObserver((seen, eye) => { if (seen.some((e) => e.isIntersecting)) { eye.disconnect(); full(items[0]); } }).observe(box);
   // A sideways swipe on the picture goes to the next one.
   let x = null;
   let y = 0;
@@ -473,7 +484,7 @@ $$('[data-view]').forEach((box) => {
   stage.addEventListener('touchend', (e) => {
     if (x === null) return;
     const dx = e.changedTouches[0].clientX - x;
-    if (Math.abs(dx) > 46 && Math.abs(dx) > 1.6 * Math.abs(e.changedTouches[0].clientY - y)) go((items.findIndex((el) => el.classList.contains('is-on')) + (dx < 0 ? 1 : items.length - 1)) % items.length);
+    if (Math.abs(dx) > 46 && Math.abs(dx) > 1.6 * Math.abs(e.changedTouches[0].clientY - y)) { const n = (items.findIndex((el) => el.classList.contains('is-on')) + (dx < 0 ? 1 : items.length - 1)) % items.length; go(n); full(items[n]); }
     x = null;
   }, { passive: true });
   go(0);

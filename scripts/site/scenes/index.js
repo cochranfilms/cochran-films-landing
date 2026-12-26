@@ -139,10 +139,10 @@ function softboxes(renderer) {
 }
 
 /** A picture, decoded away from the page's own work, in its true colors. */
-async function picture(url, { flip = true, mips = true, width = 0 } = {}) {
+async function picture(url, { flip = true, mips = true, width = 0, profile = false } = {}) { // profile: a camera file that carries its own color profile
   const answer = await fetch(url);
   if (!answer.ok) throw new Error(`${url}: ${answer.status}`);
-  const image = await createImageBitmap(await answer.blob(), { imageOrientation: flip ? 'flipY' : 'none', colorSpaceConversion: 'none', ...(width ? { resizeWidth: width, resizeQuality: 'high' } : {}) });
+  const image = await createImageBitmap(await answer.blob(), { imageOrientation: flip ? 'flipY' : 'none', colorSpaceConversion: profile ? 'default' : 'none', ...(width ? { resizeWidth: width, resizeQuality: 'high' } : {}) });
   const t = new Texture(image);
   t.flipY = false;
   t.colorSpace = SRGBColorSpace;
