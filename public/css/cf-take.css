@@ -12,6 +12,8 @@ html:not(.cx-3d) .cx-one, .cx-3d:has(.cx-take.is-flat) .cx-one { display: none; 
 .cx-take__dim { position: absolute; inset: 0; background: #0b0a08; opacity: 0; pointer-events: none; }
 /* The words' own shade, so they read over anything that goes by. It belongs to the stage, so it never has an edge. */
 .cx-take__shade { position: absolute; left: 0; right: 0; bottom: 0; height: 82%; opacity: var(--shade, 1); background: radial-gradient(118% 100% at 0% 100%, rgba(11, 10, 8, 0.95) 0%, rgba(11, 10, 8, 0.88) 30%, rgba(11, 10, 8, 0.42) 53%, rgba(11, 10, 8, 0) 72%); pointer-events: none; }
+/* The house stands on white paper, so its words need more of it */
+@media (min-width: 761px) { .cx-take:has(#portfolio-realestate.is-on) .cx-take__shade { background: radial-gradient(100% 100% at 0% 100%, rgba(11, 10, 8, 0.96) 0%, rgba(11, 10, 8, 0.92) 36%, rgba(11, 10, 8, 0.72) 58%, rgba(11, 10, 8, 0.3) 70%, rgba(11, 10, 8, 0) 80%); } }
 .cx-take.is-live { cursor: grab; }
 .cx-take.is-held { cursor: grabbing; -webkit-user-select: none; user-select: none; }
 

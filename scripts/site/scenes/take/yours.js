@@ -63,7 +63,7 @@ export default async function yours({ el, canvas, picture, env, renderer, phone,
     if (!made) { tell('It would not save on this browser. Watching it still works.'); return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(made.blob); a.download = `my-cochran-films-cut.${made.kind}`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     if (window.cxSoft) window.cxSaved = made;
-    tell(made.kind === 'jpg' ? 'Saved as a poster. This browser can’t make a film file.' : 'Saved. Look in your downloads.'); him?.cueStage?.hop?.();
+    tell(made.kind === 'jpg' ? 'Saved as a poster. This browser can’t make a film file.' : 'Saved. Look in your downloads.'); him?.cueStage?.pose?.('cheer', 2600); him?.cueStage?.hop?.();
   }
   const typed = () => { if (t < 0 && !saving) { film.called(field.value); idle(); } };
   const enter = (e) => { if (e.key === 'Enter') { e.preventDefault(); play(); } };
@@ -71,8 +71,9 @@ export default async function yours({ el, canvas, picture, env, renderer, phone,
   watch.disabled = keep.disabled = false;
   // Only one of him at a time. The one further down waits until this one has left
   const close = document.querySelector('.cx-close'); const eye = new IntersectionObserver((rows) => { const r = rows[rows.length - 1]; close?.classList.toggle('is-waiting', r.intersectionRatio > 0.45 && r.boundingClientRect.top > -r.boundingClientRect.height * 0.4); }, { threshold: [0, 0.2, 0.45, 0.7, 1] }); if (him) eye.observe(him);
-  // The sets for the film are built while the curtain opens and the visitor reads
-  const near = new IntersectionObserver((rows) => { here = rows[rows.length - 1].isIntersecting; if (here && !film.ready) setTimeout(async () => { if (!here || gone) return; await rest(); film.load().catch(() => {}); }, 500); }, { threshold: 0.3 }); near.observe(stage);
+  // The sets for the film are built once the curtains are open, while the visitor reads, so nothing holds the curtains up
+  let started = false; const near = new IntersectionObserver((rows) => { here = rows[rows.length - 1].isIntersecting; wake(); }, { threshold: 0.3 }); near.observe(stage);
+  const start = () => { started = true; setTimeout(async () => { if (gone) return; await rest(); if (here) film.load().catch(() => {}); else started = false; }, 350); };
 
   const act = {
     scene, camera, cap: phone ? 1.7 : 1.5, watch: stage,
@@ -90,6 +91,7 @@ export default async function yours({ el, canvas, picture, env, renderer, phone,
       // They open as it comes up the screen, and stay open until it has been left behind
       if (r.bottom < 0 || r.top > innerHeight) { if (t < 0) open = 0; } else if (near1 > 0.55 && open < 1 && !act.held) { const was = open; open = Math.min(1, open + dt / 2.1); sway = (open - was) / Math.max(dt, 0.001); change = true; }
       if (open >= 1 && sway > 0.002) { sway *= Math.exp(-dt * 2.6); change = true; }
+      if (open >= 1 && here && !started && !film.ready) start();
       const want = smooth(0.35, 0.85, open); if (Math.abs(want - glow) > 0.001) { glow = want; change = true; }
       if (t >= 0) {
         t += dt; if (t >= LONG) { idle(); tell(''); } else { film.at(t); dirty = change = true; if (!clapped && t > HIT - 0.45) { clapped = true; him?.cueStage?.clap?.(); } }

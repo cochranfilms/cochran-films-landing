@@ -23,7 +23,7 @@ export default async function block({ el, stage, hand, picture, phone, breath, w
   const scene = new Scene(); scene.background = new Color(0x0b0a08).multiplyScalar(0.55);
   const camera = new PerspectiveCamera(37, 1, 0.02, 60);
   const flat = { mips: false };
-  const [slices, shape, L, R, T, B] = await Promise.all([picture(AT('slices'), { ...flat, flip: false }), picture(AT('shape'), { ...flat, flip: false }), ...['left', 'right', 'top', 'bottom'].map((n) => picture(AT(n)))]);
+  const [slices, shape, L, R, T, B] = await Promise.all([...['slices', 'shape'].map((n) => picture(AT(phone ? `${n}-m` : n), { ...flat, flip: false })), ...['left', 'right', 'top', 'bottom'].map((n) => picture(AT(n)))]);
   const { map, mean } = await stack(slices.image, shape.image, phone, breath);
   slices.image.close?.(); shape.image.close?.(); slices.dispose(); shape.dispose();
   [L, R, T, B].forEach((t) => { t.colorSpace = ''; t.anisotropy = 8; });
@@ -48,11 +48,12 @@ export default async function block({ el, stage, hand, picture, phone, breath, w
 
   /* ——— The six that are still shut ——— */
   const items = [...el.querySelectorAll('.cx-films > li')].slice(0, 6); const box = new BoxGeometry(1, 0.5625, 0.5); let gone = false;
+  const own = (img) => (phone && img?.getAttribute('srcset')?.trim().split(/\s+/)[0]) || img?.getAttribute('src'); // the same file the page itself shows
   const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const six = items.map((li, i) => {
     const button = /** @type {HTMLElement | null} */ (li.querySelector('[data-film]')); const name = button?.dataset.title || li.querySelector('h3')?.textContent || '';
     const m = new Mesh(box, sealed(u, null, null)); m.visible = false; scene.add(m);
-    return { li, name, m, i, warm: 0, src: /** @type {HTMLImageElement | null} */ (li.querySelector('img'))?.getAttribute('src'), clip: CLIPS[button?.dataset.film || ''] || CLIPS[slug(name)] };
+    return { li, name, m, i, warm: 0, src: own(li.querySelector('img')), clip: CLIPS[button?.dataset.film || ''] || CLIPS[slug(name)] };
   });
   const textures = [];
   await Promise.all(six.map(async (s) => {

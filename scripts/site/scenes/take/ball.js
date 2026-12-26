@@ -24,7 +24,7 @@ const SCREEN = [6.9, 3.88];
 
 export default async function ball({ el, hand, picture, phone, breath, wake }) {
   const scene = new Scene(); scene.background = new Color(0.0012, 0.001, 0.0009); const camera = new PerspectiveCamera(37, 1, 0.05, 60);
-  const src = el.querySelector('img')?.getAttribute('src') || '/assets/photos/inaugural-ball.webp';
+  const img = el.querySelector('img'); const src = (phone && img?.getAttribute('srcset')?.trim().split(/\s+/)[0]) || img?.getAttribute('src') || '/assets/photos/inaugural-ball.webp'; // the same file the page itself shows
   const [cut, far, fill, photo] = await Promise.all([...['cut', 'far', 'fill'].map((n) => picture(AT(n), { mips: false })), picture(src, { width: phone ? 1100 : 1700 })]);
   const all = [cut, far, fill, photo]; all.forEach((t) => { t.colorSpace = ''; }); photo.anisotropy = 4;
   await breath();
