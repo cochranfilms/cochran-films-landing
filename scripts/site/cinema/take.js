@@ -13,9 +13,11 @@ const round = (x) => Math.round(x * 1e5) / 1e5;
   document.body.append(el);
   const stage = cue.mount(el);
   const s = pose(name);
-  if (POSES[name].anim) POSES[name].anim(s, 0.9, 1.2);
+  // The moment of the move the picture is taken: seconds on his own clock, then seconds since the pose began
+  const { when = [0.9, 1.2], ...rest } = more || {};
+  if (POSES[name].anim) POSES[name].anim(s, when[0], when[1]);
   // Small changes for one picture, like a hand laid flat on the thing he is sitting on
-  for (const [k, w] of Object.entries(more || {})) { if (w && typeof w === 'object' && !Array.isArray(w)) Object.assign(s[k], w); else s[k] = w; }
+  for (const [k, w] of Object.entries(rest)) { if (w && typeof w === 'object' && !Array.isArray(w)) Object.assign(s[k], w); else s[k] = w; }
   stage.lag = { mane: 0, maneV: 0, flare: 0, flareV: 0, tail: [0, 0, 0], tailV: [0, 0, 0], hang: [0, 0], hangV: [0, 0] };
   stage.t = 0.9;
   stage.draw(s);
@@ -45,14 +47,14 @@ const round = (x) => Math.round(x * 1e5) / 1e5;
       const turn = new Matrix3().getNormalMatrix(m);
       const pos = [];
       const nor = [];
-      const rest = [];
+      const own = [];
       for (let i = 0; i < P.count; i += 1) {
         v.fromBufferAttribute(P, i);
-        rest.push(round(v.x * size.x), round(v.y * size.y), round(v.z * size.z));
+        own.push(round(v.x * size.x), round(v.y * size.y), round(v.z * size.z));
         v.applyMatrix4(m); pos.push(round(v.x), round(v.y), round(v.z));
         v.fromBufferAttribute(N, i).applyMatrix3(turn).normalize(); nor.push(round(v.x), round(v.y), round(v.z));
       }
-      parts.push({ mat, at: at.get(o) || under(o), kind: o.geometry.type, pos, nor, rest, idx, uv, flip: m.determinant() < 0, n: k, frame: m.toArray() });
+      parts.push({ mat, at: at.get(o) || under(o), kind: o.geometry.type, pos, nor, rest: own, idx, uv, flip: m.determinant() < 0, n: k, frame: m.toArray() });
     }
   });
   const skull = rig.face.group.matrixWorld.toArray();

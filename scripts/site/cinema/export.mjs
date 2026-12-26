@@ -6,6 +6,7 @@
  *
  * After a + come small changes for that one picture, by the names poses.js uses. On a real box his hand has to lie on top of it:
  *   'sit+{"R":{"p":[1.14,0.3,0.1],"f":[0.3,0.04,0.95],"q":[0,-1,0]}}'
+ * "when" picks the moment of a move, in seconds: 'walk+{"when":[0.45,1]}'
  *
  * Nothing is modelled twice: change him in cue/ and the next picture has the change.
  */
