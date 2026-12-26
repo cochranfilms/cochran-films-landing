@@ -135,9 +135,26 @@ def bump(near, cuts, far, bw, path):
     got /= np.linalg.norm(got, axis=-1, keepdims=True); gray([got[..., 0] * .5 + .5, got[..., 1] * .5 + .5], path, 88); np.save(KEEP / 'bump.npy', got)
 
 
+DOORS = ['01', '08', '07', '02', '10', '05', '03', '06']  # in the order they stand on the page
+
+
+def doors():
+    """The eight portraits of shot 3, side by side in one picture each: cut, far (room above, her below) and fill. Every cell is a
+    2 by 3 doorway. A photo that is shorter than its door stands on the floor and the wall above it is carried on up."""
+    out = OUT / 'doors'; out.mkdir(parents=True, exist_ok=True); cuts, fars, fills, info = [], [], [], []
+    for n in DOORS:
+        z = np.load(KEEP / f'shawnta-{n}.layers.npz'); m, (back, front), plate = z['cuts'][0], z['far'], z['plate']; h, w = m.shape; tall = round(w * 1.5); pad = max(0, tall - h)
+        up = lambda a, v=None: np.concatenate([np.repeat(a[:1], pad, 0) if v is None else np.full((pad,) + a.shape[1:], v, a.dtype), a], 0)[-tall:]
+        plate = up(plate); plate = np.stack([gaussian_filter(plate[..., i], 3) for i in range(3)], -1); cuts.append(small(up(m, 0), 304, 456)); fars.append(np.concatenate([small(up(back), 96, 144), small(up(front), 96, 144)], 0))
+        fills.append(np.stack([small(plate[..., i], 80, 120) for i in range(3)], -1)); im = np.asarray(Image.open(ROOT / f'public/assets/photos/shawnta-{n}.webp').convert('RGB').resize((16, 24)), np.float32) / 255; info.append(((im ** 2.2).mean((0, 1)).round(3).tolist(), round(min(1, h / tall), 4)))
+    gray([np.concatenate(cuts, 1)], out / 'cut.webp', 80); gray([np.concatenate(fars, 1)], out / 'far.webp', 88)
+    Image.fromarray((np.clip(np.concatenate(fills, 1), 0, 1) * 255).astype(np.uint8)).save(out / 'fill.webp', quality=78, method=6)
+    print('doors:', round(sum(f.stat().st_size for f in out.iterdir()) / 1024), 'KB'); print('  each photo: its light, and how much of its door it fills:', info)
+
+
 def main(names):
     net = None; KEEP.mkdir(parents=True, exist_ok=True); total = 0
-    for name in names or PHOTOS:
+    for name in [n for n in names if n != 'doors'] or PHOTOS:
         spec = PHOTOS[name]; im = Image.open(ROOT / f'public/assets/photos/{name}.webp').convert('RGB'); kept = KEEP / f'{name}.npy'
         if kept.exists(): near = np.load(kept)
         else:
@@ -151,14 +168,14 @@ def main(names):
         for m in cuts[::-1]:
             sure = (m > .9) & (over < .1) & ~binary_dilation(~(m > .5), iterations=2); far.append(fill(d, ~sure)); over = np.maximum(over, m)
         hidden = binary_fill_holes(binary_closing(binary_dilation(over > .04, iterations=spec.get('clear', max(2, round(w * .006)))), iterations=8) | (over > .04)); back = fill(d, hidden); far.append(np.where(hidden, gaussian_filter(back, w * .012), back)); far = far[::-1]
-        out = OUT / name; out.mkdir(parents=True, exist_ok=True); fw = spec.get('far', 190); fh = round(fw * H / W)
+        out = (OUT if not name.startswith('shawnta') else KEEP / 'out') / name; out.mkdir(parents=True, exist_ok=True); fw = spec.get('far', 190); fh = round(fw * H / W)
         gray(cuts, out / 'cut.webp', 82); gray([small(f, fw, fh) for f in far], out / 'far.webp', 86)
         plate = fill(rgb, hidden); plate = np.where(hidden[..., None], np.stack([gaussian_filter(plate[..., i], w * .012) for i in range(3)], -1), plate)
         pw = 240 if W > H else 152; Image.fromarray((np.clip(plate, 0, 1) * 255).astype(np.uint8)).resize((pw, round(pw * H / W)), Image.LANCZOS).save(out / 'fill.webp', quality=74, method=6)
         if 'bump' in spec: bump(near, cuts, far, spec['bump'], out / 'bump.webp')
         np.savez_compressed(KEEP / f'{name}.layers.npz', cuts=np.stack(cuts), far=np.stack(far), plate=plate.astype(np.float32))
         kb = sum(f.stat().st_size for f in out.iterdir()) / 1024; total += kb; print(f'{name}: {len(cuts)} in front, {kb:.0f} KB', flush=True)
-    print(f'{total:.0f} KB in all')
+    print(f'{total:.0f} KB in all'); doors()
 
 
 if __name__ == '__main__': main(sys.argv[1:])
