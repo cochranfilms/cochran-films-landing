@@ -191,7 +191,7 @@ function steady(cue) {
   }, 1000);
 }
 function load() {
-  if (!loaded) loaded = import(/* cf:cue */'/js/cue.js?v=2e49e87a'/* /cf:cue */).then(() => { steady(window.CFCue); window.CFCue.wear(outfit()); return window.CFCue.ready(); }).then(() => window.CFCue).catch(() => null);
+  if (!loaded) loaded = import(/* cf:cue */'/js/cue.js?v=45ab77bd'/* /cf:cue */).then(() => { steady(window.CFCue); window.CFCue.wear(outfit()); return window.CFCue.ready(); }).then(() => window.CFCue).catch(() => null);
   return loaded;
 }
 function live(el) { return load().then((cue) => (cue ? cue.mount(el) : null)); }

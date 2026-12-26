@@ -67,7 +67,7 @@ He weighs something. Movement starts in the eyes and ends in the tail.
 
 - Upper lids ride on the eyes: they lower when he looks down.
 - A blink closes fast and opens slower. He often blinks when he looks somewhere new.
-- His pupils open a little when someone comes close.
+- His pupils open a little when someone comes close. The gold in his eyes always shows.
 - Squash and stretch is small. He is a solid thing, not a balloon.
 - When he points, he points at the right thing, and his eyes go there before his hand does.
 - When he holds something, his fingers wrap it. When he sits, the edge carries him.

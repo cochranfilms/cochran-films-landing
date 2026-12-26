@@ -499,7 +499,7 @@ export class Stage {
     const turning = Math.abs(gx - this.nx);
     s.hx += Math.min(0.07, turning * 0.075);
     const close = Math.max(0, 1 - Math.hypot(pointer.x - this.cx, pointer.y - this.cy) / 420) * (performance.now() - pointer.at < 3200 ? 1 : 0);
-    s.pupil += near('wide', close, 2.4) * 0.2 + Math.sin(this.t * 0.9) * 0.015;
+    s.pupil += near('wide', close, 2.4) * 0.05 + Math.sin(this.t * 0.9) * 0.015;
     // Hands are the last part of him to hear about a move
     const { hang } = this.lag;
     for (const h of [s.L, s.R]) { h.p[0] += hang[0] * 0.09; h.p[1] += hang[1] * 0.08; }
