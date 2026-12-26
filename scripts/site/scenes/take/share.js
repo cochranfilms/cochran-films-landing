@@ -35,10 +35,10 @@ export const PHOTOS = {
   '/assets/real-estate/gallery-01-1600.jpg': { people: false, shareable: false },
   '/assets/real-estate/gallery-02-1600.jpg': { people: false, shareable: false },
   '/assets/real-estate/gallery-03-1600.jpg': { people: false, shareable: false },
-  '/assets/sites/creator-collective.webp': { people: false, shareable: false },
+  '/assets/sites/creator-collective.webp': { people: true, shareable: false }, // the crew on a set, and small faces of members
   '/assets/sites/bizzi-cloud.webp': { people: false, shareable: false },
   '/assets/sites/djs-need-luv.webp': { people: false, shareable: false },
-  '/assets/sites/bin-blast.webp': { people: false, shareable: false },
+  '/assets/sites/bin-blast.webp': { people: true, shareable: false }, // a worker washing a bin
 };
 /** Drawings and maps made for the sets, with no photo in them, and the promo cut into slices, which has its own rule: see PROMO. */
 const OURS = ['/assets/take/town/', '/assets/take/film/'];

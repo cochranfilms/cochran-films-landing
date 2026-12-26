@@ -18,7 +18,7 @@ const PAINT = [[0.55, 0.54, 0.52], [0.02, 0.02, 0.022], [0.24, 0.245, 0.25], [0.
 const HIGH = SCREEN.low + SCREEN.h / 2;
 const FAR = 110; // where the drone stops in front of a screen
 
-export default async function drivein({ el, stage, hand, picture, phone, breath, wake, vf, film }) {
+export default async function drivein({ el, stage, hand, picture, phone, breath, wake, vf, renderer, film }) {
   const scene = new Scene();
   const camera = new PerspectiveCamera(37, 1, 1, 6000);
   const u = air();
@@ -68,7 +68,7 @@ export default async function drivein({ el, stage, hand, picture, phone, breath,
     const tint = new Vector3(...s.light).divideScalar(top).lerp(new Vector3(1, 0.86, 0.66), 0.55).multiplyScalar(force);
     const face = add(flat, cloth(u, sites[i])); const halo = add(wide, haze(u, tint.clone().multiplyScalar(0.034)), 20);
     u.uAt.value[i].copy(mid); u.uFace.value[i].copy(n);
-    const has = face.material.uniforms; return { ...s, n, mid, tint, face, halo, on: 0, up: NaN, lit: sites[i] ? 1 : 0, hang(t) { has.uMap.value = t; has.uHas.value = 1; this.lit = 0.001; wake(); } };
+    const has = face.material.uniforms; return { ...s, n, mid, tint, face, halo, on: 0, up: NaN, lit: sites[i] ? 1 : 0, hang(t) { has.uMap.value = t; has.uHas.value = 1; this.lit = 0.001; wake(); }, trade(t) { const old = has.uMap.value; has.uMap.value = t; old?.dispose(); wake(); } };
   });
   add(new SphereGeometry(4000, 24, 16), dome(u), -10);
   const cone = new ConeGeometry(46, 1500, 40, 1, true).translate(0, -750, 0).rotateX(-Math.PI / 2); // its tip is the lamp, and it points down +z
@@ -99,8 +99,14 @@ export default async function drivein({ el, stage, hand, picture, phone, breath,
   function open(i, who = null) {
     if (i === now) return;
     if (P && P.b > 2.6) { scrollTo({ top: scrollY + el.getBoundingClientRect().top + (el.querySelector('.cx-beat').getBoundingClientRect().height - H) * 0.9, behavior: 'smooth' }); seat = NaN; } else seat = P ? P.x : 0;
-    copy(from, cam); from.of = now; now = i; r = 0; hand.home?.(); opener = who || opener; say(); wake();
+    copy(from, cam); from.of = now; now = i; r = 0; hand.home?.(); opener = who || opener; say(); wake(); sharpen(i);
     if (opener && ui.go) ui.go.focus({ preventScroll: true });
+  }
+  /** The screen being visited gets a picture with as many dots as this display can show. The others keep the one they have. */
+  const fine = new Set();
+  function sharpen(i) {
+    if (phone || film || fine.has(i) || Math.min(innerWidth, innerHeight * 1.6) * devicePixelRatio < 1700) return;
+    fine.add(i); picture(`/assets/sites/${SCREENS[i].name}-2160.webp`).then((t) => { if (gone) { t.dispose(); return; } raw(t); renderer.initTexture(t); coming[i].then(() => { sites[i] = t; screens[i].trade(t); }); }).catch(() => fine.delete(i));
   }
   function shut() {
     if (now < 0) return;
