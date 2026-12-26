@@ -1,5 +1,5 @@
 /** Puts Flare together and moves every part. One rig serves every stage on the page. */
-import { CanvasTexture, Group, MathUtils, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, Quaternion, Vector3 } from 'three';
+import { Group, MathUtils, Matrix4, Quaternion, Vector3 } from 'three';
 import { weld } from './weld.js';
 import { dress, floorShadow, near } from './real.js';
 import { Bendy, Mane, barrel, boot, face, hand, materials, mic, slate, slateTexture, torso } from './parts.js';
@@ -20,24 +20,9 @@ const m4 = new Matrix4();
 const q4 = new Quaternion();
 const { clamp, lerp } = MathUtils;
 
-function shadowTexture() {
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = 128;
-  const g = cv.getContext('2d');
-  const r = g.createRadialGradient(64, 64, 4, 64, 64, 64);
-  r.addColorStop(0, 'rgba(0,0,0,.5)');
-  r.addColorStop(0.45, 'rgba(0,0,0,.24)');
-  r.addColorStop(1, 'rgba(0,0,0,0)');
-  g.fillStyle = r;
-  g.fillRect(0, 0, 128, 128);
-  return new CanvasTexture(cv);
-}
-
 export class Rig {
-  /** real: made of real materials (real.js) instead of clay. */
-  constructor(real) {
-    const mats = materials(real);
-    this.real = !!real;
+  constructor() {
+    const mats = materials();
     this.mats = mats;
     this.root = new Group();
     // Torso, pinned at the hips
@@ -81,7 +66,7 @@ export class Rig {
     this.slate = slate(mats);
     this.torso.add(this.slate.group);
     // Soft shadow on the floor
-    this.blob = real ? floorShadow() : new Mesh(new PlaneGeometry(4.1, 2.4), new MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false, toneMapped: false }));
+    this.blob = floorShadow();
     this.blob.rotation.x = -Math.PI / 2;
     this.blob.position.y = 0.005;
     this.floor = new Group();
@@ -100,7 +85,7 @@ export class Rig {
       ...[f.mouth.inside, f.mouth.tongue, f.mouth.teeth, f.mouth.hole].filter(Boolean).map((x) => x.m), ...f.eyes.flatMap((e) => [e.group, e.look, e.pupil, e.glint, e.glint2, e.lids, e.upper, e.lower]),
       ...skins, ...paws, this.shoeL, this.shoeR, this.mic, this.hang, this.slate.group, this.slate.arm, this.slate.face,
     ]), mats.family);
-    if (real) this.finish();
+    this.finish();
   }
 
   /** The pieces that are never welded get what they are made of put on them here. */
@@ -218,7 +203,7 @@ export class Rig {
       e.lids.rotation.z = (i ? -1 : 1) * s.tilt;
       e.glint.visible = e.glint2.visible = l < 0.6;
       if (e.eye) {
-        // As wide as the clay one shows: that is a cap lying in the iris, and only its middle stands clear of it.
+        // How much of the ball his pupil covers, held in so the gold round it always shows
         e.eye.uPupil.value = Math.min(0.64, 1.024 * k * (k >= 1 ? 0.565 : Math.min(0.565, Math.sqrt(0.02336 / (1 - k * k)))));
         const over = (h, to) => { const c1 = Math.cos(h.rotation.x); to.set(-Math.sin(e.lids.rotation.z) * c1, Math.cos(e.lids.rotation.z) * c1, Math.sin(h.rotation.x)); };
         over(e.upper, e.eye.uUp.value);
@@ -255,7 +240,7 @@ export class Rig {
     const tip = p1.set(s.T[0] + lag.tail[0], s.T[1] + lag.tail[1], s.T[2] + lag.tail[2]);
     const lean = s.T[3];
     // When his mane swings round, or tips, toward the mic, the tail carries it clear. Real things don't pass through each other.
-    if (this.real) tip.z += Math.max(0, -tip.x * Math.sin(s.hy)) * 1.4 + Math.max(0, -0.8 * Math.sin(s.hx));
+    tip.z += Math.max(0, -tip.x * Math.sin(s.hy)) * 1.4 + Math.max(0, -0.8 * Math.sin(s.hx));
     const T = this.tail;
     const bx = 0;
     const by = 0.1;
@@ -289,14 +274,9 @@ export class Rig {
     }
     const k = clamp(1 - Math.abs(air) * 0.35, 0, 1);
     const seen = extra.shadow === undefined ? 1 : extra.shadow;
-    if (this.real) {
-      this.blob.userData.floor.uAll.value = seen * k;
-      // The fur on the mic hangs down, and is late to every move
-      const fur = /** @type {any} */ (this.mic.children).find((o) => o.isInstancedMesh);
-      if (fur) { const v = extra.lag.tailV; fur.material.userData.sway.value.set(-v[0] * 0.16, -0.55 - v[1] * 0.16, 0).applyQuaternion(q4.copy(this.mic.quaternion).invert()); }
-      return;
-    }
-    this.blob.scale.set(k, k, 1);
-    this.blob.material.opacity = seen * k;
+    this.blob.userData.floor.uAll.value = seen * k;
+    // The fur on the mic hangs down, and is late to every move
+    const fur = /** @type {any} */ (this.mic.children).find((o) => o.isInstancedMesh);
+    if (fur) { const v = extra.lag.tailV; fur.material.userData.sway.value.set(-v[0] * 0.16, -0.55 - v[1] * 0.16, 0).applyQuaternion(q4.copy(this.mic.quaternion).invert()); }
   }
 }

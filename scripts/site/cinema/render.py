@@ -8,6 +8,8 @@ and how he is lit are worked out in full here.
   python render.py stand.json face.png --shot face
   python render.py slate.json set.png --set studio
 
+poses/ holds the ones the share pictures and the emails are made with. poses.sh makes them all again.
+
 He is about 30 cm tall in the real world: 1 unit is about 6 cm. Every weave, hair and scratch is sized for that.
 """
 import argparse
@@ -819,6 +821,10 @@ scene.collection.objects.link(co)
 scene.camera = co
 SHOTS = {'full': (-0.04, 2.5, 19.2), 'face': (0.0, 3.05, 9.0), 'bust': (0.1, 3.02, 13.2), 'hand': (1.75, 2.55, 6.2), 'shoes': (0.0, 0.62, 6.4), 'chest': (0.15, 1.75, 6.0), 'mic': (-1.7, 1.75, 5.6), 'set': (0.72, 1.86, 19.8)}
 x, y, d = SHOTS.get(a.shot, SHOTS['full'])
+if a.shot == 'full':
+    # Some poses step back or to the side to fit an arm or a board in. The site's own camera has that worked out.
+    x, h, d = D['camera']['at']
+    y = h - d * 0.055
 at, to = Vector(zup([x, y + d * 0.055, d])[0]), Vector(zup([x, y, 0])[0])
 co.location = at
 co.rotation_euler = (to - at).to_track_quat('-Z', 'Y').to_euler()

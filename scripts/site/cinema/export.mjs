@@ -29,7 +29,7 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const page = await browser.newPage();
 page.on('pageerror', (e) => { console.error(String(e)); process.exitCode = 1; });
 await page.addInitScript(() => { /** @type {any} */ (window).cxSoft = true; });
-await page.goto(`http://localhost:${/** @type {any} */ (server.address()).port}/?flare=real`);
+await page.goto(`http://localhost:${/** @type {any} */ (server.address()).port}/`);
 await page.addScriptTag({ content: js });
 await mkdir(out, { recursive: true });
 for (const ask of poses) {

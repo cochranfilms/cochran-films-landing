@@ -4,7 +4,7 @@ How Flare looks, moves and is lit, everywhere he shows up. This covers Flare onl
 
 **The goal:** Flare looks like a real, physical collectible that came to life on a film set. You should feel like you could pick him up.
 
-**Status:** the realistic look is waiting for approval. Until then the site shows the current look to everyone. To see the new one on any page, add `?flare=real` to the address. It stays on for that visit. `?flare=now` goes back.
+**Status:** approved by Cochran Films on December 26, 2026. This is the only Flare. The older clay look is gone from the code.
 
 ## 1. What never changes
 
@@ -125,6 +125,17 @@ python scripts/site/cinema/render.py out/stand.json out/stand.png --w 1520 --h 1
 - `--shot` picks the framing: `full`, `face`, `bust`, `hand`, `shoes`, `chest`, `mic`, `set`.
 - `--set studio` puts him on an apple box on a film set. Use it with the `sit` pose and `--shot set`.
 - Without a set, the background is see-through and his shadow comes with him.
+
+**After any change to him,** make every picture of him again, so the site, the emails and the app all show the same Flare. From `scripts/site`:
+
+| Command | What it makes |
+| --- | --- |
+| `node stills.mjs` | Every still pose on the site, and premiere night in every outfit (live version) |
+| `bash cinema/poses.sh` | The 20 cinematic poses in `cinema/poses/`, about 2 minutes each |
+| `node share.mjs` | The picture phones and apps show when someone shares a page (cinematic) |
+| `node mail.mjs` | The top of all 14 emails (cinematic). Then raise `LOOK` in `public/api/_lib/email/layout.js` and push the templates to Resend |
+
+Three more hold him too: the opening films for phones (`public/assets/open/`), the phone picture of the package builder (`public/assets/story/builder.webp`), and the iPhone app, which packs him from this project (see `Tools/Flare` there).
 
 To change a pose for one picture, like a hand resting on a box, see the note at the top of `export.mjs`. Poses are listed in `scripts/site/cue/poses.js`.
 

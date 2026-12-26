@@ -1,6 +1,7 @@
 /**
- * Draws one still picture of Flare for every pose the site uses, into public/assets/flare/.
- * They show before the 3D loads, when motion is turned off, and on any device that can't draw 3D.
+ * Draws one still picture of Flare for every pose the site uses, into public/assets/flare/, and one in every outfit for
+ * premiere night, into public/assets/premiere/. They show before the 3D loads, when motion is turned off, and on any device
+ * that can't draw 3D. They come from the live 3D itself, so nothing jumps when it takes over.
  *   node stills.mjs            (needs Playwright with Chromium)
  */
 import { createRequire } from 'node:module';
@@ -32,22 +33,28 @@ await page.goto(base);
 await page.evaluate(() => Promise.all([document.fonts.load('800 40px Poppins'), document.fonts.load('700 40px Inter')]));
 await page.addScriptTag({ url: '/js/cue.js', type: 'module' });
 await page.waitForFunction('window.CFCue');
-await mkdir(new URL('assets/flare/', root), { recursive: true });
-for (const [name, [pose, frame, w, h, board]] of Object.entries(STILLS)) {
+// His velvet, knit and fur are painted first. A picture taken before that would be bare.
+await page.evaluate(() => window.CFCue.ready());
+/** @type {Record<string, any[]>} */
+const jobs = Object.fromEntries(Object.entries(STILLS).map(([name, [pose, frame, w, h, board]]) => [`flare/${name}`, [pose, frame, w, h, board, 'cream', false, 0.9]]));
+for (const jacket of ['cream', 'black', 'gold', 'carpet']) for (const shades of [false, true]) jobs[`premiere/${jacket}${shades ? '-shades' : ''}`] = ['proud', 'full', 880, 880, '', jacket, shades, 0.84];
+for (const dir of ['flare/', 'premiere/']) await mkdir(new URL(`assets/${dir}`, root), { recursive: true });
+for (const [name, job] of Object.entries(jobs)) {
   // Half a second in, once the pose has settled and the eyes have found you.
-  const data = await page.evaluate(([p, f, W, H, b]) => {
+  const data = await page.evaluate(([p, f, W, H, b, jacket, shades, quality]) => {
     document.body.replaceChildren();
     const d = document.createElement('div');
     d.style.cssText = `position:relative;width:${W}px;height:${H}px`;
     Object.assign(d.dataset, { cue: p, cueFrame: f, cueSlate: b || '' });
     document.body.append(d);
+    window.CFCue.wear({ jacket, shades });
     const s = window.CFCue.mount(d);
-    const url = s.canvas.toDataURL('image/webp', 0.9);
+    const url = s.canvas.toDataURL('image/webp', quality);
     window.CFCue.unmount(d);
     return url;
-  }, [pose, frame, w, h, board]);
+  }, job);
   const buf = Buffer.from(data.split(',')[1], 'base64');
-  await writeFile(new URL(`assets/flare/${name}.webp`, root), buf);
+  await writeFile(new URL(`assets/${name}.webp`, root), buf);
   console.log(name, `${Math.round(buf.length / 1024)} KB`);
 }
 await browser.close();

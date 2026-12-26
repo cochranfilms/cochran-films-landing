@@ -8,9 +8,9 @@
  * The still shows first and stays if 3D can't run or motion is turned off. One WebGL renderer draws every stage and
  * copies the picture into a plain canvas inside each one, so nothing slides out of place while the page scrolls.
  */
-import { ACESFilmicToneMapping, Color, DirectionalLight, HemisphereLight, Mesh, MeshBasicMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from 'three';
+import { ACESFilmicToneMapping, Color, DirectionalLight, HemisphereLight, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from 'three';
 import { Rig } from './rig.js';
-import { eyeRoom, shared, studio as realStudio, tiles } from './real.js';
+import { eyeRoom, shared, studio, tiles } from './real.js';
 import { FEEL, HOP, KEYS, POSES, SNAP, finger, flat, hop, pose, snap, steer, unflat } from './poses.js';
 
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -50,17 +50,8 @@ const level = {
 };
 level.read();
 
-/**
- * The realistic look, waiting for a yes. Off for everyone. ?flare=real shows it for the rest of a visit and ?flare=now
- * goes back, so the two can be compared on any page and any phone.
- */
-const REAL = (() => {
-  const asked = /[?&]flare=(real|now)\b/.exec(location.search);
-  try { if (asked) sessionStorage.setItem('cf-flare-look', asked[1]); return (asked ? asked[1] : sessionStorage.getItem('cf-flare-look')) === 'real'; } catch { return !!asked && asked[1] === 'real'; }
-})();
-
 /** How long a blink takes, in seconds. */
-const BLINK = REAL ? 0.21 : 0.17;
+const BLINK = 0.21;
 
 const V = new Vector3();
 let world = null;
@@ -81,77 +72,46 @@ function ground(el) {
   return c;
 }
 
-function studio(renderer) {
-  // Softboxes, only ever seen as reflections
-  const s = new Scene();
-  s.background = new Color('#17161a');
-  const panel = (w, h, x, y, z, color, k) => {
-    const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: new Color(color).multiplyScalar(k), side: 2 }));
-    m.position.set(x, y, z);
-    m.lookAt(0, 0, 0);
-    s.add(m);
-  };
-  panel(7, 5, -5, 6, 6, '#fff6e8', 7);
-  panel(3, 8, 8, 2, 2, '#ffffff', 5);
-  panel(3, 8, -9, 1, -1, '#dfe6ff', 4);
-  panel(10, 3, 0, 8, -5, '#ffd98a', 5);
-  panel(14, 14, 0, -7, 0, '#3a3024', 1);
-  const g = new PMREMGenerator(renderer);
-  const env = g.fromScene(s, 0.035).texture;
-  g.dispose();
-  return env;
-}
-
 function makeWorld() {
   if (world) return world;
   const canvas = document.createElement('canvas');
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, stencil: REAL, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !window.cxSoft });
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, stencil: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !window.cxSoft });
   renderer.setClearColor(0, 0);
   renderer.toneMapping = NeutralToneMapping || ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.06;
+  renderer.toneMappingExposure = 1;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene();
-  scene.environment = REAL ? realStudio(renderer) : studio(renderer);
-  scene.environmentIntensity = 0.78;
-  const key = new DirectionalLight('#fff4e2', 2.7);
+  scene.environment = studio(renderer);
+  scene.environmentIntensity = 0.9;
+  const key = new DirectionalLight('#fff4e2', 2.35);
   key.position.set(-4, 8.5, 8);
   key.target.position.set(0, 2.2, 0);
   key.castShadow = true;
-  key.shadow.mapSize.set(768, 768);
+  key.shadow.mapSize.set(1024, 1024);
   Object.assign(key.shadow.camera, { left: -3.6, right: 3.6, top: 3.8, bottom: -3.4, near: 2, far: 22 });
   key.shadow.bias = -0.0006;
   key.shadow.normalBias = 0.03;
-  key.shadow.radius = 3;
-  const rimGold = new DirectionalLight('#ffbf3d', 3.4);
+  key.shadow.radius = 5;
+  const rimGold = new DirectionalLight('#ffbf3d', 2.6);
   rimGold.position.set(7, 5, -6);
-  const rimCool = new DirectionalLight('#e8edff', 2.6);
+  const rimCool = new DirectionalLight('#e8edff', 2.2);
   rimCool.position.set(-8, 5, -4);
-  const room = new HemisphereLight('#ffffff', '#4a4038', 0.8);
+  const room = new HemisphereLight('#ffffff', '#8a8074', 0.5);
   scene.add(key, key.target, rimGold, rimCool, room);
   const camera = new PerspectiveCamera(19, 1, 1, 60);
-  let made = null;
-  if (REAL) {
-    const skin = tiles();
-    shared.uTiles.value = skin.texture;
-    made = skin.made;
-    renderer.toneMappingExposure = 1;
-    key.intensity = 2.35;
-    key.shadow.radius = 5;
-    key.shadow.mapSize.set(1024, 1024);
-    rimGold.intensity = 2.6;
-    rimCool.intensity = 2.2;
-    room.intensity = 0.5;
-    room.groundColor.set('#8a8074');
-    scene.environmentIntensity = 0.9;
-  }
-  const rig = new Rig(REAL);
-  if (REAL) { const seen = eyeRoom(renderer); rig.face.eyes.forEach((e) => { e.ball.material.envMap = seen; }); rig.mats.lens.envMap = seen; rig.mats.lens.envMapIntensity = 1.6; }
+  const skin = tiles();
+  shared.uTiles.value = skin.texture;
+  const rig = new Rig();
+  const seen = eyeRoom(renderer);
+  rig.face.eyes.forEach((e) => { e.ball.material.envMap = seen; });
+  rig.mats.lens.envMap = seen;
+  rig.mats.lens.envMapIntensity = 1.6;
   scene.add(rig.scene);
   world = { canvas, renderer, scene, camera, rig, room, w: 0, h: 0, slow: 0, frames: 0, ready: Promise.resolve(), go: false };
   // Built away from the page's own work where the browser can, so nothing freezes while the surfaces are made ready.
   world.ready = renderer.compileAsync ? Promise.race([renderer.compileAsync(scene, camera), new Promise((go) => setTimeout(go, 2500))]).catch(() => {}) : Promise.resolve();
-  if (made) world.ready = Promise.all([world.ready, made]).then(() => {});
+  world.ready = Promise.all([world.ready, skin.made]).then(() => {});
   world.ready.then(() => { world.go = true; kick(); });
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); world.lost = true; rest(); });
   canvas.addEventListener('webglcontextrestored', () => { world.lost = false; kick(); });
@@ -227,7 +187,7 @@ export class Stage {
   size() {
     this.w = Math.max(1, Math.round(this.el.clientWidth));
     this.h = Math.max(1, Math.round(this.el.clientHeight));
-    if (REAL) this.ground = ground(this.el);
+    this.ground = ground(this.el);
   }
 
   measure() {
@@ -429,7 +389,7 @@ export class Stage {
       s.hx -= near('ny', gy, 6) * 0.17 * own;
       s.hz -= this.nx * 0.05 * own;
       s.by += near('bx', gx, 3) * 0.13 * own;
-      if (REAL) this.alive(s, dt, gx, gy, near);
+      this.alive(s, dt, gx, gy, near);
     }
     // Blinks
     this.nextBlink -= dt;
@@ -438,7 +398,7 @@ export class Stage {
       this.blink -= dt;
       const f = Math.max(0, Math.min(1, 1 - this.blink / BLINK));
       // Real lids drop fast and lift slowly.
-      const k = REAL ? (f < 0.3 ? Math.sin((f / 0.3) * Math.PI * 0.5) : Math.cos(((f - 0.3) / 0.7) * Math.PI * 0.5) ** 2) : Math.sin(f * Math.PI);
+      const k = f < 0.3 ? Math.sin((f / 0.3) * Math.PI * 0.5) : Math.cos(((f - 0.3) / 0.7) * Math.PI * 0.5) ** 2;
       s.lid = Math.max(s.lid, s.lid + (1 - s.lid) * k);
       s.bh -= k * 0.18;
     }
@@ -471,7 +431,7 @@ export class Stage {
       else if (f >= 1) this.entered = true;
     }
     // Something with real weight gives a little less than rubber does
-    if (REAL) s.sq *= 0.82;
+    s.sq *= 0.82;
     // Turned by hand, then settles back
     if (!this.held) {
       this.spinV += (-this.spin * 26 - this.spinV * 7.4) * dt;
@@ -560,11 +520,15 @@ export class Stage {
     camera.position.set(x, y + d * 0.055, d);
     camera.lookAt(x, y, 0);
     camera.updateProjectionMatrix();
-    if (REAL) { rig.settle(camera); world.room.groundColor.copy(this.ground); }
+    rig.settle(camera);
+    world.room.groundColor.copy(this.ground);
     renderer.setScissorTest(true);
     renderer.setViewport(0, 0, W, H);
     renderer.setScissor(0, 0, W, H);
     renderer.clear();
+    // three sends moving pieces to the graphics chip once per count. A frame with no new shadow doesn't count by itself, and
+    // then the blades would stay where they were for a frame while their gold edges moved on.
+    renderer.info.render.frame += 1;
     renderer.render(scene, camera);
     if (this.name === 'aim' && this.mark && this.side) this.check(rig, camera);
     this.ctx.clearRect(0, 0, W, H);

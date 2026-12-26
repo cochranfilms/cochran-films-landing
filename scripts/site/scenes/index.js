@@ -299,6 +299,8 @@ class Mount {
     renderer.toneMappingExposure = this.act.exposure || 1;
     this.drawn += 1;
     renderer.shadowMap.autoUpdate = !this.thrift || this.drawn % 2 === 1;
+    // Without this, three leaves moving pieces where they were on every frame that has no new shadow (see draw() in cue/index.js).
+    renderer.info.render.frame += 1;
     renderer.render(this.act.scene, this.act.camera);
   }
 
