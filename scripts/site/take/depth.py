@@ -13,8 +13,8 @@ The photo itself is never changed. For each one this writes, in public/assets/ta
   fill.webp   what is behind them: only soft blur, made from what is around them
   bump.webp   which way every surface faces, for the lamp in shot 1
 
-By hand, below: a loose outline around everyone (LOOSE), what is surely them where depth alone can not tell (CORE), and what
-is surely not (NOT). All in parts of the photo's own width and height.
+By hand, below: a loose outline around everyone (LOOSE), what is surely them where depth alone can not tell (CORE), who
+to add when depth misses them (ADD). All in parts of the photo's own width and height.
 """
 import sys
 from pathlib import Path
@@ -32,6 +32,29 @@ PHOTOS = {
     'podcast-hero': dict(size=960, far=480, bump=640, eps=0.05, clear=15, layers=[
         dict(LOOSE=[[(.1, 1), (.1, .76), (.15, .66), (.2, .57), (.33, .5), (.33, .36), (.35, .03), (.45, .0), (.57, .05), (.6, .32), (.58, .45), (.68, .55), (.74, .85), (.75, 1)]]),
         dict(LOOSE=[[(0, .5), (.14, .53), (.25, .59), (.3, .57), (.39, .57), (.43, .7), (.41, .87), (.35, .9), (.34, .99), (.15, .99), (.14, .72), (0, .66)]], eps=.11)]),
+    # the ball: the drapes, then the flowers and the back row, then the front row
+    'inaugural-ball': dict(size=1000, far=360, eps=.1, clear=7, behind=True, layers=[
+        dict(LOOSE=[[(.000, .254), (.053, .254), (.063, .343), (.107, .325), (.110, .391), (.143, .367), (.143, .272), (.170, .256), (.198, .272), (.201, .325), (.247, .367), (.248, .296), (.273, .279), (.301, .302), (.303, .379), (.319, .391), (.319, .331), (.350, .311), (.385, .355), (.388, .391), (.421, .367), (.421, .284), (.450, .267), (.477, .284), (.478, .379), (.485, .402), (.489, .361), (.510, .350), (.535, .379), (.536, .462), (.557, .414), (.555, .325), (.580, .308), (.605, .331), (.657, .379), (.667, .364), (.705, .385), (.708, .473), (.722, .450), (.722, .349), (.750, .329), (.780, .349), (.780, .414), (.795, .355), (.800, .302), (.827, .302), (.860, .367), (.920, .355), (.933, .237), (.953, .204), (.965, .225), (.955, .343), (1.000, .343), (1.000, 1.000), (.000, 1.000)]],
+            ADD=[[(.563, .337), (.572, .321), (.589, .321), (.599, .346), (.601, .391), (.621, .497), (.579, .511), (.581, .414), (.564, .385)],
+            [(.489, .450), (.491, .402), (.497, .375), (.509, .362), (.522, .367), (.531, .393), (.533, .438), (.528, .459), (.537, .467), (.533, .757), (.468, 1.000), (.467, .757), (.485, .509), (.485, .479)],
+            [(.660, .459), (.659, .408), (.669, .381), (.683, .375), (.697, .396), (.703, .444), (.714, .483), (.719, .663), (.721, 1.000), (.657, 1.000), (.667, .769), (.687, .615), (.683, .497)]]),
+        dict(LOOSE=[[(.175, .325), (.230, .325), (.235, .414), (.263, .400), (.293, .414), (.293, .485), (.320, .533), (.325, .473), (.337, .414), (.373, .400), (.400, .426), (.398, .509), (.383, .533), (.405, .615), (.404, 1.000), (.120, 1.000), (.128, .769), (.141, .639), (.141, .509), (.160, .445), (.177, .438)],
+            [(.497, .509), (.530, .503), (.530, .408), (.560, .396), (.590, .408), (.590, .379), (.620, .353), (.660, .391), (.663, .456), (.687, .467), (.693, .615), (.673, .781), (.693, 1.000), (.557, 1.000), (.520, .828), (.493, .805), (.495, .663)],
+            [(.787, .355), (.840, .353), (.867, .456), (.890, .497), (.903, .639), (.888, .828), (.883, 1.000), (.767, 1.000), (.780, .757), (.795, .639), (.795, .497), (.787, .450)]],
+            CORE=[[(.190, .349), (.217, .349), (.222, .408), (.212, .440), (.215, .497), (.207, .556), (.200, .663), (.223, .698), (.223, .724), (.212, .724), (.167, .645), (.155, .598), (.159, .503), (.175, .456), (.190, .444), (.185, .402)],
+            [(.163, .639), (.207, .698), (.217, .805), (.220, .994), (.137, .994), (.143, .710)],
+            [(.248, .432), (.283, .420), (.285, .473), (.273, .507), (.257, .503), (.247, .473)],
+            [(.230, .491), (.283, .515), (.311, .544), (.309, .580), (.283, .645), (.277, .781), (.253, .805), (.213, .757), (.197, .627), (.203, .533)],
+            [(.227, .805), (.279, .805), (.277, .994), (.237, .994)],
+            [(.347, .420), (.383, .420), (.390, .467), (.385, .509), (.367, .521), (.343, .503), (.335, .485)],
+            [(.320, .538), (.373, .538), (.392, .604), (.393, .734), (.392, .828), (.397, .994), (.325, .994), (.319, .757), (.311, .686), (.312, .580)],
+            [(.543, .414), (.580, .414), (.584, .456), (.577, .497), (.543, .497), (.539, .456)],
+            [(.517, .515), (.595, .511), (.597, .663), (.592, .828), (.585, .994), (.567, .994), (.533, .828), (.525, .734), (.508, .757), (.503, .686), (.507, .556)],
+            [(.505, .734), (.523, .734), (.522, .793), (.511, .793)],
+            [(.600, .369), (.640, .367), (.653, .414), (.649, .462), (.627, .473), (.605, .450), (.596, .408)],
+            [(.605, .521), (.640, .473), (.665, .495), (.682, .523), (.685, .615), (.665, .757), (.655, .805), (.665, .899), (.679, .994), (.598, .994), (.592, .911), (.601, .663)],
+            [(.798, .373), (.833, .372), (.840, .414), (.835, .462), (.810, .462), (.798, .414)],
+            [(.803, .488), (.867, .483), (.882, .529), (.894, .627), (.881, .734), (.877, .899), (.869, .994), (.785, .994), (.791, .769), (.807, .627)]])]),
     'shawnta-01': dict(LOOSE=[[(0, .6), (.12, .5), (.22, .42), (.27, .23), (.45, .2), (.7, .23), (.8, .45), (1, .47), (1, 1), (0, 1)]]),
     'shawnta-08': dict(LOOSE=[[(.2, 1), (.15, .75), (.13, .5), (.24, .32), (.3, .08), (.45, .03), (.64, .05), (.78, .22), (.86, .42), (.92, .7), (.88, 1)]]),
     'shawnta-07': dict(LOOSE=[[(.18, 1), (.18, .6), (.22, .42), (.32, .32), (.36, .18), (.6, .17), (.7, .3), (.74, .42), (.86, .6), (.86, 1)]]),
@@ -116,6 +139,7 @@ def cut(rgb, d, spec, eps):
         g = lambda v: np.hypot(sobel(v, 0), sobel(v, 1)); e = np.max([g(gaussian_filter(rgb[..., i], .8)) for i in range(3)], 0) * spec.get('color', 1) + g(gaussian_filter(d, .8)) * 9
         mark = np.zeros((h, w), np.int16); mark[~loose] = 1; mark[shape(spec['CORE'], w, h)] = 2
         hard = (watershed_ift((np.clip(e / 2.5, 0, 1) * 65535).astype(np.uint16), mark) == 2).astype(np.float32); hard = (gaussian_filter(hard, 1.2) > .5).astype(np.float32)
+    if 'ADD' in spec: hard = np.maximum(hard, shape(spec['ADD'], w, h))  # somebody right up against the drapes
     r = max(3, round(w * .008)); soft = guided(rgb, hard, r, 1e-4); edge = binary_dilation(hard > .5, iterations=r) & ~binary_erosion(hard > .5, iterations=r, border_value=1)
     m = np.where(edge, np.clip((soft - .08) / .84, 0, 1), hard > .5)
     return m.astype(np.float32), back
@@ -171,9 +195,11 @@ def main(names):
         out = (OUT if not name.startswith('shawnta') else KEEP / 'out') / name; out.mkdir(parents=True, exist_ok=True); fw = spec.get('far', 190); fh = round(fw * H / W)
         gray(cuts, out / 'cut.webp', 82); gray([small(f, fw, fh) for f in far], out / 'far.webp', 86)
         plate = fill(rgb, hidden); plate = np.where(hidden[..., None], np.stack([gaussian_filter(plate[..., i], w * .012) for i in range(3)], -1), plate)
-        pw = 240 if W > H else 152; Image.fromarray((np.clip(plate, 0, 1) * 255).astype(np.uint8)).resize((pw, round(pw * H / W)), Image.LANCZOS).save(out / 'fill.webp', quality=74, method=6)
+        if spec.get('behind'):  # and what the back row looks like behind the front row
+            m = binary_dilation(cuts[-1] > .04, iterations=5); q = fill(rgb, m); q = np.where(m[..., None], np.stack([gaussian_filter(q[..., i], w * .008) for i in range(3)], -1), q); plate = np.concatenate([plate, q], 0)
+        pw = 240 if W > H else 152; Image.fromarray((np.clip(plate, 0, 1) * 255).astype(np.uint8)).resize((pw, round(pw * plate.shape[0] / w)), Image.LANCZOS).save(out / 'fill.webp', quality=74, method=6)
         if 'bump' in spec: bump(near, cuts, far, spec['bump'], out / 'bump.webp')
-        np.savez_compressed(KEEP / f'{name}.layers.npz', cuts=np.stack(cuts), far=np.stack(far), plate=plate.astype(np.float32))
+        np.savez_compressed(KEEP / f'{name}.layers.npz', cuts=np.stack(cuts), far=np.stack(far), plate=plate[:h].astype(np.float32))
         kb = sum(f.stat().st_size for f in out.iterdir()) / 1024; total += kb; print(f'{name}: {len(cuts)} in front, {kb:.0f} KB', flush=True)
     print(f'{total:.0f} KB in all'); doors()
 

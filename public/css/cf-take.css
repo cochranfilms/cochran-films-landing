@@ -1,6 +1,6 @@
 /* The One Take. Only the portfolio loads this. Everything in here waits for .cx-3d, so without 3D, with reduced motion or on
    data saver, the page is the one it always was. */
-.cx-take__stage, .cx-say, .cx-rooms, .cx-inside, .cx-knobs, .cx-looks { display: none; }
+.cx-take__stage, .cx-say, .cx-rooms, .cx-inside, .cx-knobs, .cx-looks, .cx-shoot { display: none; }
 .cx-hero--page .cx-one { margin-top: 12px; color: #fff; font-weight: 650; }
 html:not(.cx-3d) .cx-one, .cx-3d:has(.cx-take.is-flat) .cx-one { display: none; }
 
@@ -76,6 +76,14 @@ html:not(.cx-3d) .cx-one, .cx-3d:has(.cx-take.is-flat) .cx-one { display: none; 
 .cx-looks button:hover { border-color: #fff; }
 .cx-looks button[aria-pressed="true"] { border-color: var(--cx-gold); background: var(--cx-gold); color: #0b0a08; }
 @media (min-width: 901px) { .cx-3d .cx-take:not(.is-flat) #portfolio-iheart .cx-beat .cx-top { max-width: 400px; } }
+
+/* Shot 6: the shutter */
+.cx-3d .cx-take:not(.is-flat) .cx-shoot { display: flex; align-items: center; gap: 16px; margin-top: 18px; }
+.cx-3d .cx-take:not(.is-flat) .cx-shoot .cx-say { display: block; margin: 0; color: var(--cx-gold); font: 700 clamp(1.05rem, 1.3vw, 1.2rem)/1.35 var(--cx-body); letter-spacing: -0.01em; }
+.cx-shutter { flex: none; width: 68px; height: 68px; padding: 0; border: 4px solid #fff; border-radius: 50%; background: radial-gradient(circle, #fff 0 58%, transparent 60%); cursor: pointer; pointer-events: auto; transition: transform 0.12s, opacity 0.4s, border-color 0.2s; }
+.cx-shutter:hover { border-color: var(--cx-gold); }
+.cx-shutter:active { transform: scale(0.92); }
+.cx-shutter[aria-disabled="true"] { opacity: 0.4; border-color: #fff; cursor: default; }
 
 /* ——— The viewfinder ——— */
 .cx-vf { --top: calc(var(--cx-head) + 16px); --right: 18px; --bottom: 18px; --left: 18px; position: absolute; top: var(--top); right: var(--right); bottom: var(--bottom); left: var(--left); z-index: 3; color: rgba(255, 255, 255, 0.92); font: 600 13px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; pointer-events: none; opacity: 0; transition: opacity 0.6s, top 0.7s cubic-bezier(0.3, 0.9, 0.3, 1), right 0.7s cubic-bezier(0.3, 0.9, 0.3, 1), bottom 0.7s cubic-bezier(0.3, 0.9, 0.3, 1), left 0.7s cubic-bezier(0.3, 0.9, 0.3, 1); }

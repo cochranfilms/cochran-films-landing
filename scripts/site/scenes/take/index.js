@@ -212,7 +212,7 @@ export default async function take({ el, canvas, picture, env, renderer, phone, 
       if (ready) change = s.set.pose(p, dt, moved) || change;
       const cam = act.camera;
       vf.tick(dt, s.set?.mm || lens(cam.fov), `Shot ${now + 1} of ${shots.length}`);
-      const d = (0.66 * smooth(2, 2 + Math.min(0.5, (V * 0.55) / Math.max(1, s.beats[3] - s.beats[2])), p.b) * (1 - smooth(2.82, 3, p.b))).toFixed(3);
+      const d = (0.66 * smooth(2, 2 + Math.min(0.5, (V * 0.55) / Math.max(1, s.beats[3] - s.beats[2])), p.b) * (1 - smooth(2.82, 3, p.b)) * (s.set?.calm ? 0 : 1)).toFixed(3); // the words that pass over it need a darker picture, when there are any
       if (d !== this.d) { this.d = d; dim.style.opacity = d; }
       const off = s.from - at;
       const words = ((1 - smooth(0.02, 0.42, off / V)) * (1 - smooth(0, 0.5, (-off - s.beats[2]) / V))).toFixed(3);
