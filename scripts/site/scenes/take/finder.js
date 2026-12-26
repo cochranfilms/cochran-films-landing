@@ -30,7 +30,7 @@ export function finder(stage) {
     /** Closes in on a picture, in px from the edges of the screen, or opens back up. */
     frame(r) {
       box.classList.toggle('is-in', !!r);
-      if (r) ['top', 'right', 'bottom', 'left'].forEach((k, i) => box.style.setProperty(`--${k}`, `${r[i].toFixed(1)}px`));
+      ['top', 'right', 'bottom', 'left'].forEach((k, i) => { if (r) box.style.setProperty(`--${k}`, `${r[i].toFixed(1)}px`); else box.style.removeProperty(`--${k}`); });
     },
     get seconds() { return sec; },
     off() { box.remove(); },

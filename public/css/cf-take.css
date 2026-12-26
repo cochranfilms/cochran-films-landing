@@ -38,7 +38,7 @@ html:not(.cx-3d) .cx-one, .cx-3d:has(.cx-take.is-flat) .cx-one { display: none; 
 .cx-3d .cx-take:not(.is-flat) > .cx-day::before { display: none; }
 /* A button made for a white page, on a dark one */
 .cx-3d .cx-take:not(.is-flat) [data-shot] .cx-btn--ink { background: var(--cx-gold); color: #000; }
-.cx-3d .cx-take:not(.is-flat) [data-shot] .cx-btn--quiet { border-color: rgba(255, 255, 255, 0.5); color: #fff; }
+.cx-3d .cx-take:not(.is-flat) [data-shot] .cx-btn--quiet { border-color: rgba(255, 255, 255, 0.5); background: rgba(11, 10, 8, 0.35); color: #fff; }
 .cx-3d .cx-take:not(.is-flat) [data-shot] .cx-btn--quiet:hover { border-color: #fff; background: rgba(255, 255, 255, 0.12); }
 .cx-3d .cx-take:not(.is-flat) .cx-card { background: #1a1712; color: rgba(255, 255, 255, 0.84); }
 .cx-3d .cx-take:not(.is-flat) .cx-card .cx-more { color: var(--cx-gold); }
