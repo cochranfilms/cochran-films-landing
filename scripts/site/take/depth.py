@@ -1,0 +1,164 @@
+"""
+Gives the real photos in The One Take (public/portfolio.html) their depth.
+
+    python3 scripts/site/take/depth.py [name ...]     needs onnxruntime, numpy, scipy and Pillow
+
+The depth comes from Depth Anything V2 Small, the only size whose license allows commercial use (Apache 2.0). Put its onnx
+file at reference/models/depth_anything_v2.onnx. Qualcomm publishes one in its open model list:
+  https://qaihub-public-assets.s3.us-west-2.amazonaws.com/qai-hub-models/models/depth_anything_v2/releases/v0.46.0/depth_anything_v2-onnx-float.zip
+
+The photo itself is never changed. For each one this writes, in public/assets/take/depth/<name>/:
+  cut.webp    who and what is in front, one gray picture per layer, top to bottom. Soft through hair
+  far.webp    how near everything is, back layer first, then each layer in front. Each runs on past its own edge, so nothing tears
+  fill.webp   what is behind them: only soft blur, made from what is around them
+  bump.webp   which way every surface faces, for the lamp in shot 1
+
+By hand, below: a loose outline around everyone (LOOSE), what is surely them where depth alone can not tell (CORE), and what
+is surely not (NOT). All in parts of the photo's own width and height.
+"""
+import sys
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy.ndimage import binary_closing, binary_dilation, binary_erosion, binary_fill_holes, gaussian_filter, sobel, uniform_filter, watershed_ift, zoom
+
+ROOT = Path(__file__).resolve().parents[3]
+MODEL = ROOT / 'reference/models/depth_anything_v2.onnx'
+OUT = ROOT / 'public/assets/take/depth'
+KEEP = ROOT / 'reference/models/depth'  # the model's own answers, so the hand work can be redone without it
+
+# size: the cut's width. far: the depth's width. eps: how far in front of the wall somebody has to be
+PHOTOS = {
+    'podcast-hero': dict(size=960, far=480, bump=640, eps=0.05, clear=15, layers=[
+        dict(LOOSE=[[(.1, 1), (.1, .76), (.15, .66), (.2, .57), (.33, .5), (.33, .36), (.35, .03), (.45, .0), (.57, .05), (.6, .32), (.58, .45), (.68, .55), (.74, .85), (.75, 1)]]),
+        dict(LOOSE=[[(0, .5), (.14, .53), (.25, .59), (.3, .57), (.39, .57), (.43, .7), (.41, .87), (.35, .9), (.34, .99), (.15, .99), (.14, .72), (0, .66)]], eps=.11)]),
+    'shawnta-01': dict(LOOSE=[[(0, .6), (.12, .5), (.22, .42), (.27, .23), (.45, .2), (.7, .23), (.8, .45), (1, .47), (1, 1), (0, 1)]]),
+    'shawnta-08': dict(LOOSE=[[(.2, 1), (.15, .75), (.13, .5), (.24, .32), (.3, .08), (.45, .03), (.64, .05), (.78, .22), (.86, .42), (.92, .7), (.88, 1)]]),
+    'shawnta-07': dict(LOOSE=[[(.18, 1), (.18, .6), (.22, .42), (.32, .32), (.36, .18), (.6, .17), (.7, .3), (.74, .42), (.86, .6), (.86, 1)]]),
+    'shawnta-02': dict(LOOSE=[[(.2, 1), (.17, .62), (.24, .44), (.3, .2), (.5, .12), (.66, .17), (.78, .32), (.82, .45), (.87, .62), (.8, .76), (.78, 1)]],
+        CORE=[[(.44, .22), (.6, .22), (.68, .36), (.72, .42), (.76, .6), (.72, .64), (.68, .72), (.68, 1), (.32, 1), (.36, .7), (.28, .62), (.34, .46), (.38, .4), (.42, .34)]]),
+    'shawnta-10': dict(LOOSE=[[(.12, .75), (.2, .58), (.28, .45), (.35, .25), (.5, .21), (.66, .24), (.74, .42), (.78, .58), (.88, .66), (.86, .8), (.12, .8)]],
+        CORE=[[(.48, .27), (.56, .27), (.6, .37), (.66, .44), (.68, .55), (.64, .58), (.68, .63), (.78, .68), (.76, .74), (.55, .74), (.36, .74), (.24, .72), (.22, .67), (.38, .62), (.36, .56), (.34, .54), (.36, .44), (.42, .4)]]),
+    'shawnta-05': dict(LOOSE=[[(.3, 1), (.18, .72), (.24, .5), (.38, .3), (.46, .17), (.65, .17), (.78, .32), (.8, .45), (.9, .75), (.9, 1)]]),
+    'shawnta-03': dict(LOOSE=[[(0, .39), (.14, .385), (.3, .385), (.42, .39), (.44, .3), (.49, .265), (.6, .265), (.68, .36), (1, .39), (1, 1), (0, 1)]]),
+    'shawnta-06': dict(LOOSE=[[(.33, .88), (.34, .6), (.38, .34), (.44, .2), (.54, .17), (.62, .22), (.67, .4), (.67, .76), (.6, .88)]],
+        CORE=[[(.5, .22), (.56, .22), (.57, .31), (.62, .4), (.62, .46), (.6, .5), (.63, .72), (.57, .77), (.57, .83), (.53, .84), (.5, .82), (.5, .77), (.42, .74), (.43, .6), (.44, .5), (.42, .45), (.44, .37), (.49, .3)]]),
+}
+
+
+def network():
+    import onnxruntime as ort
+    s = ort.InferenceSession(str(MODEL), providers=['CPUExecutionProvider'])
+
+    def net(im):
+        a = np.asarray(im.resize((518, 518), Image.LANCZOS), np.float32) / 255; r = []
+        for f in (0, 1):  # and once in the mirror
+            y = s.run(None, {'image': (a[:, ::-1] if f else a).transpose(2, 0, 1)[None].copy()})[0][0, 0]; r.append(y[:, ::-1] if f else y)
+        return np.asarray(Image.fromarray(((r[0] + r[1]) / 2).astype(np.float32)).resize(im.size, Image.BICUBIC))
+    return net
+
+
+def nearness(im, net):
+    """The whole photo once for the big shape, then closer pieces fitted to it for the edges. 0 is far, 1 is near."""
+    W, H = im.size; base = net(im); t = int(min(W, H) * .62); out = np.zeros((H, W)); wt = np.zeros((H, W)) + 1e-6
+    g = np.minimum(np.arange(t), np.arange(t)[::-1]) / t; w = np.clip(np.minimum(g[None], g[:, None]) * 5, 0, 1) + 1e-3
+    for y in np.linspace(0, H - t, max(2, round(H / t * 1.6))).astype(int):
+        for x in np.linspace(0, W - t, max(2, round(W / t * 1.6))).astype(int):
+            p = net(im.crop((x, y, x + t, y + t))); b = base[y:y + t, x:x + t]; k = np.ones(b.shape, bool)
+            for _ in range(4):
+                c = np.linalg.lstsq(np.stack([p[k], np.ones(k.sum())], 1), b[k], rcond=None)[0]; e = np.abs(p * c[0] + c[1] - b); k = e < np.quantile(e, .8)
+            q = p * c[0] + c[1]; q = q - gaussian_filter(q, t * .09) + gaussian_filter(b, t * .09) if c[0] > 0 else b
+            out[y:y + t, x:x + t] += q * w; wt[y:y + t, x:x + t] += w
+    d = out / wt; lo, hi = np.quantile(d, [.001, .999])
+    return np.clip((d - lo) / (hi - lo), 0, 1).astype(np.float32)
+
+
+def small(a, w, h):
+    return np.asarray(Image.fromarray(a.astype(np.float32)).resize((w, h), Image.BOX if a.shape[1] > w else Image.BICUBIC))
+
+
+def shape(polys, w, h):
+    m = Image.new('L', (w * 2, h * 2)); g = ImageDraw.Draw(m)
+    for p in polys: g.polygon([(x * w * 2, y * h * 2) for x, y in p], fill=255)
+    return np.asarray(m.resize((w, h), Image.BOX)) > 127
+
+
+def fill(a, hole):
+    """Carries what is around a hole into it, softly (coarse to fine, then smoothed)."""
+    a = np.where(hole[..., None] if a.ndim == 3 else hole, 0, a).astype(np.float64); w = (~hole).astype(np.float64); levels = []
+    while max(w.shape) > 1:
+        levels.append((a, w)); h2, w2 = (w.shape[0] + 1) // 2, (w.shape[1] + 1) // 2
+        pad = lambda v: np.pad(v, [(0, h2 * 2 - v.shape[0]), (0, w2 * 2 - v.shape[1])] + [(0, 0)] * (v.ndim - 2), mode='edge')
+        q = lambda v: (lambda p: p.reshape(h2, 2, w2, 2, *p.shape[2:]).sum((1, 3)))(pad(v))
+        a, s = q(a), q(w); k = np.maximum(s, 1); w = np.minimum(s, 1); a = a / (k[..., None] if a.ndim == 3 else k)
+    v = a / np.maximum(w, 1e-6)[..., None] if a.ndim == 3 else a / np.maximum(w, 1e-6)
+    for a, w in levels[::-1]:
+        z = (a.shape[0] / v.shape[0], a.shape[1] / v.shape[1]) + ((1,) if a.ndim == 3 else ()); v = zoom(v, z, order=1, mode='nearest', grid_mode=True)[:a.shape[0], :a.shape[1]]
+        ww = w[..., None] if a.ndim == 3 else w; v = v * (1 - ww) + a
+    return v
+
+
+def guided(I, p, r, eps):
+    """A soft cut that follows the photo: hair stays hair."""
+    f = lambda v: uniform_filter(v, size=(2 * r + 1, 2 * r + 1) + ((0,) if False else ()), mode='nearest')
+    m = [f(I[..., i]) for i in range(3)]; mp = f(p); cov = np.stack([f(I[..., i] * p) - m[i] * mp for i in range(3)], -1)
+    S = np.empty(p.shape + (3, 3))
+    for i in range(3):
+        for j in range(i, 3): S[..., i, j] = S[..., j, i] = f(I[..., i] * I[..., j]) - m[i] * m[j]
+    a = np.linalg.solve(S + eps * np.eye(3), cov[..., None])[..., 0]; b = mp - sum(a[..., i] * m[i] for i in range(3))
+    return sum(f(a[..., i]) * I[..., i] for i in range(3)) + f(b)
+
+
+def cut(rgb, d, spec, eps):
+    h, w = d.shape; loose = shape(spec['LOOSE'], w, h); back = fill(d, loose); back = np.where(loose, gaussian_filter(back, w * .01), back)
+    hard = np.clip((d - back - eps * .5) / (eps * .7), 0, 1) * loose
+    if 'CORE' in spec:  # they touch the wall or the floor: grow out from what is surely them until the photo or the depth has an edge
+        g = lambda v: np.hypot(sobel(v, 0), sobel(v, 1)); e = np.max([g(gaussian_filter(rgb[..., i], .8)) for i in range(3)], 0) * spec.get('color', 1) + g(gaussian_filter(d, .8)) * 9
+        mark = np.zeros((h, w), np.int16); mark[~loose] = 1; mark[shape(spec['CORE'], w, h)] = 2
+        hard = (watershed_ift((np.clip(e / 2.5, 0, 1) * 65535).astype(np.uint16), mark) == 2).astype(np.float32); hard = (gaussian_filter(hard, 1.2) > .5).astype(np.float32)
+    r = max(3, round(w * .008)); soft = guided(rgb, hard, r, 1e-4); edge = binary_dilation(hard > .5, iterations=r) & ~binary_erosion(hard > .5, iterations=r, border_value=1)
+    m = np.where(edge, np.clip((soft - .08) / .84, 0, 1), hard > .5)
+    return m.astype(np.float32), back
+
+
+def gray(tiles, path, q):
+    Image.fromarray((np.clip(np.concatenate(tiles, 0), 0, 1) * 255 + .5).astype(np.uint8)).save(path, quality=q, method=6)
+
+
+def bump(near, cuts, far, bw, path):
+    """Which way each surface faces, from the depth: each layer on its own, so the edge of a sleeve is not a cliff."""
+    H, W = near.shape; bh = round(bw * H / W); x, y = np.meshgrid((np.arange(bw) + .5) / bw - .5, .5 - (np.arange(bh) + .5) / bh); aspect = W / H; got = None
+    for i, f in enumerate(far):
+        z = 1 / (.388 + .612 * gaussian_filter(small(f, bw, bh).astype(np.float64), [5, 3.6, 1.8][min(i, 2)])); P = np.stack([x * aspect * .4 * z, y * .4 * z, -z * [.6, .72, 1][min(i, 2)]], -1)
+        n = np.cross(np.gradient(P, axis=1), -np.gradient(P, axis=0)); n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-9
+        a = 1 if got is None else small(cuts[i - 1], bw, bh)[..., None]; got = n if got is None else got * (1 - a) + n * a
+    got /= np.linalg.norm(got, axis=-1, keepdims=True); gray([got[..., 0] * .5 + .5, got[..., 1] * .5 + .5], path, 88); np.save(KEEP / 'bump.npy', got)
+
+
+def main(names):
+    net = None; KEEP.mkdir(parents=True, exist_ok=True); total = 0
+    for name in names or PHOTOS:
+        spec = PHOTOS[name]; im = Image.open(ROOT / f'public/assets/photos/{name}.webp').convert('RGB'); kept = KEEP / f'{name}.npy'
+        if kept.exists(): near = np.load(kept)
+        else:
+            net = net or network(); near = nearness(im, net); np.save(kept, near)
+        W, H = im.size; w = spec.get('size', 456); h = round(w * H / W); rgb = np.asarray(im.resize((w, h), Image.LANCZOS), np.float32) / 255; d = small(near, w, h)
+        layers = spec.get('layers') or [spec]; cuts = []; fars = []; taken = np.zeros((h, w), bool)
+        for s in layers:
+            m, _ = cut(rgb, d, s, s.get('eps', spec.get('eps', .06))); cuts.append(m)
+        # each layer: its own nearness, running on past its edge. A layer in front of another takes its place there
+        over = np.zeros((h, w), np.float32); far = []
+        for m in cuts[::-1]:
+            sure = (m > .9) & (over < .1) & ~binary_dilation(~(m > .5), iterations=2); far.append(fill(d, ~sure)); over = np.maximum(over, m)
+        hidden = binary_fill_holes(binary_closing(binary_dilation(over > .04, iterations=spec.get('clear', max(2, round(w * .006)))), iterations=8) | (over > .04)); back = fill(d, hidden); far.append(np.where(hidden, gaussian_filter(back, w * .012), back)); far = far[::-1]
+        out = OUT / name; out.mkdir(parents=True, exist_ok=True); fw = spec.get('far', 190); fh = round(fw * H / W)
+        gray(cuts, out / 'cut.webp', 82); gray([small(f, fw, fh) for f in far], out / 'far.webp', 86)
+        plate = fill(rgb, hidden); plate = np.where(hidden[..., None], np.stack([gaussian_filter(plate[..., i], w * .012) for i in range(3)], -1), plate)
+        pw = 240 if W > H else 152; Image.fromarray((np.clip(plate, 0, 1) * 255).astype(np.uint8)).resize((pw, round(pw * H / W)), Image.LANCZOS).save(out / 'fill.webp', quality=74, method=6)
+        if 'bump' in spec: bump(near, cuts, far, spec['bump'], out / 'bump.webp')
+        np.savez_compressed(KEEP / f'{name}.layers.npz', cuts=np.stack(cuts), far=np.stack(far), plate=plate.astype(np.float32))
+        kb = sum(f.stat().st_size for f in out.iterdir()) / 1024; total += kb; print(f'{name}: {len(cuts)} in front, {kb:.0f} KB', flush=True)
+    print(f'{total:.0f} KB in all')
+
+
+if __name__ == '__main__': main(sys.argv[1:])
