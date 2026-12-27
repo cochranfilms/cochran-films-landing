@@ -113,7 +113,7 @@ export default async function making({ el, canvas, phone, env, breath, renderer 
     k.matrixAutoUpdate = false; k.frustumCulled = false; k.castShadow = m.castShadow; k.receiveShadow = true; k.renderOrder = m.renderOrder;
     body.add(k); twins.push([k, m]);
   });
-  twin();
+  twin(); body.visible = false; // until his pieces know where they go
   await breath();
   const plate = new Mesh(new CylinderGeometry(2.55, 2.62, 0.26, 96), new MeshStandardMaterial({ color: '#4a3c30', roughness: 0.5, metalness: 0.2 })); plate.position.y = -0.14; plate.receiveShadow = true;
   const ticks = new Group(); const tick = new MeshStandardMaterial({ color: '#ffb200', roughness: 0.6 });
@@ -163,12 +163,12 @@ export default async function making({ el, canvas, phone, env, breath, renderer 
       if (u.two.value <= 0) { if (u.one.value >= 1 ? turn % 3 : u.one.value <= 0 && !want && s.live) return; }
       own.call(s, state); want = false;
       for (const [o, m] of twins) { o.matrix.copy(m.matrixWorld); o.matrixWorldNeedsUpdate = true; let v = true; for (let q = m; q && q !== rig.scene; q = q.parent) v = v && q.visible; o.visible = v; }
-      fresh = true;
+      fresh = true; posed = true;
     };
     undo = () => { delete s.draw; };
     return s;
   };
-  let fresh = false; let begun = false;
+  let fresh = false; let begun = false; let posed = false;
   let want = true; // the sketch needs a new picture of him
   let strip = -1; // which part of the sheet is next, or -1 when it is finished
   let p = 0; let speed = 0; let set = false; let shown = -1; let began = false; let drew = 0; let frame = 0; let stamp = 0; let act = 0; let cycle = 0; let was = NaN;
@@ -208,7 +208,10 @@ export default async function making({ el, canvas, phone, env, breath, renderer 
     },
     peak() { u.one.value = 0.6; u.two.value = 0.2; },
     tick(dt, now) {
-      const s = follow(); const r = read(dt); const dt0 = !begun; begun = true; // already here when it opened: the drawing they were looking at stays
+      const s = follow(); const r = read(dt);
+      // Whatever keeps him from being drawn by himself, the paper and the clay are never left waiting for him
+      if (s && !s.live && cue.able() && r.top < innerHeight * 1.2 && r.bottom > 0) { want = true; s.draw(s.step(Math.min(dt, 0.03))); }
+      body.visible = posed; const dt0 = !begun; begun = true; // already here when it opened: the drawing they were looking at stays
       u.time.value = now;
       if (!began && r.top < innerHeight * 0.55) { began = true; if (dt0) drew = 1; }
       if (began) drew = Math.min(1, drew + dt / 1.9);
@@ -229,15 +232,16 @@ export default async function making({ el, canvas, phone, env, breath, renderer 
       /* The pencil runs along the edge of what is drawn so far */
       const busy = drew > 0.02 && drew < 1 && p < 0.14; pencil.visible = busy || (drew < 1 && p < 0.14);
       if (pencil.visible) { const R = draw * 1.2 * 5.6; const a = now * 7.5; const x = clamp(Math.sin(a) * R * 0.8, -2.3, 2.3); const y = clamp(3.1 + Math.cos(a * 0.73) * R * 0.7, 0.1, 5.4); pencil.position.set(x, y, 0.15); pencil.rotation.set(0.62, 0, -0.62 + Math.sin(a) * 0.08); const go = smooth(0.9, 1, drew); pencil.position.x += go * 9; pencil.position.y += go * 3; }
-      /* What the page shows of the real one */
+      /* What the page shows of the real one. Only his picture is cut, never his place on the page: a browser counts an element
+         that is cut away completely as off screen, and then he would never be drawn at all. */
       const line = (1 - (u.two.value * (this.h + 60 * (mark.unit / 100)) - 30 * (mark.unit / 100)) / this.h) * this.h;
-      const cut = Math.round(line - this.top); if (cut !== was) { was = cut; host.style.clipPath = u.two.value >= 1 ? '' : `inset(${Math.min(this.tall * 1.5, Math.max(-this.tall, cut))}px -40% -40% -40%)`; }
+      const cut = Math.round(line - this.top); if (cut !== was) { was = cut; host.style.setProperty('--cut', u.two.value >= 1 ? 'none' : `inset(${Math.min(this.tall * 1.5, Math.max(-this.tall, cut))}px -40% -40% -40%)`); }
       const beat = p < 0.23 ? 0 : p < 0.61 ? 1 : p < 0.79 ? 2 : 3;
       if (beat !== shown) { shown = beat; beats.forEach((b, i) => b.classList.toggle('is-now', i === beat)); if (s) { if (beat === 3) { act = 0.05; cycle = 0; } else if (s.name !== 'stand') s.pose('stand'); } }
       if (beat === 3 && s && !document.hidden) { act -= dt; if (act < 0) { const move = ['wave', 'snap', 'thumbs', 'clap', 'present', 'cheer'][cycle % 6]; cycle += 1; act = 2.6; if (move === 'snap') { s.pose('stand'); s.snap(); } else if (move === 'clap') { s.pose('slate'); setTimeout(() => s.clap && s.clap(), 700); } else s.pose(move); } }
       return true;
     },
-    off() { undo?.(); host.style.clipPath = ''; el.removeEventListener('pointermove', over); target.dispose(); papers.forEach((t) => t.dispose()); const s = host.cueStage; if (s) s.shadow = 1; beats.forEach((b) => b.classList.remove('is-now')); },
+    off() { undo?.(); host.style.removeProperty('--cut'); el.removeEventListener('pointermove', over); target.dispose(); papers.forEach((t) => t.dispose()); const s = host.cueStage; if (s) s.shadow = 1; beats.forEach((b) => b.classList.remove('is-now')); },
     twins, u, rig,
   };
 }

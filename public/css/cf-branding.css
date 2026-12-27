@@ -59,6 +59,7 @@
 .cx-3d .ch-made:not(.is-flat) .ch-made__stage { position: absolute; inset: 0; }
 .cx-3d .ch-made:not(.is-flat) .cx-cue { --s: min(78vh, 47vw, 780px); --s: min(78svh, 47vw, 780px); position: absolute; left: calc(69% - var(--s) / 2); bottom: 7vh; bottom: 7svh; width: var(--s); height: var(--s); margin: 0; }
 .cx-3d .ch-made:not(.is-flat, .is-live) .cx-cue { opacity: 0; }
+.cx-3d .ch-made.is-live .cx-cue > * { clip-path: var(--cut, none); }
 /* Until the scene is ready, the finished drawing holds its place */
 .cx-3d .ch-made:not(.is-flat) .ch-made__stage::before { --s: min(78vh, 47vw, 780px); --s: min(78svh, 47vw, 780px); content: ''; position: absolute; left: calc(69% - var(--s) / 2); bottom: 7vh; bottom: 7svh; width: var(--s); height: var(--s); background: url('/assets/characters/flare-drawing.webp') center / contain no-repeat; mix-blend-mode: multiply; }
 .cx-3d .ch-made.is-live .ch-made__stage::before { opacity: 0; transition: opacity 0.35s 0.25s; }
