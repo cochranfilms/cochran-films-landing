@@ -1,5 +1,5 @@
 /**
- * Bundles Flare and the scenes into public/js. Both use Three.js, so it goes into one file of its own that they share.
+ * Bundles Flare, the scenes, and Byte and The Operator into public/js. The first two use Three.js, so it goes into one file of its own that they share.
  *   node build.mjs
  */
 import { build } from 'esbuild';
@@ -10,7 +10,7 @@ import { gzipSync } from 'node:zlib';
 const out = new URL('../../public/js/', import.meta.url);
 const { metafile } = await build({
   absWorkingDir: new URL('.', import.meta.url).pathname,
-  entryPoints: { cue: 'cue/index.js', scenes: 'scenes/index.js' },
+  entryPoints: { cue: 'cue/index.js', scenes: 'scenes/index.js', companions: 'companions/index.ts' },
   bundle: true, minify: true, format: 'esm', target: 'es2020', splitting: true, chunkNames: 'three-[hash]', outdir: out.pathname, metafile: true, legalComments: 'none',
 });
 const made = Object.keys(metafile.outputs).map((f) => basename(f));

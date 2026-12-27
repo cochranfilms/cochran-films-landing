@@ -33,6 +33,10 @@ const FLARE = {
   'invoice-overdue': 'Flare with a hand on his chin, thinking',
   'package-studio': 'Flare getting to work',
   'payment-studio': 'Flare standing proud with his hands on his hips',
+  'brand-invoice': 'Flare pointing the way',
+  'brand-started': 'Flare holding a clapperboard that says Lights. Camera.',
+  'brand-second-half': 'Flare waving you in to see what’s finished',
+  'brand-yours': 'Flare cheering with both hands up',
   'journal-issue': 'Flare sitting down with something to read',
   'journal-unsubscribed': 'Flare heading out for a walk',
 };

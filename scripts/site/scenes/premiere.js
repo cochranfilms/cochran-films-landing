@@ -271,7 +271,7 @@ export default async function premiere({ el, canvas, phone, env, wake, breath })
       const aim = clamp(-top / far);
       if (at < 0) { at = aim; speed = 0; }
       const steps = Math.max(1, Math.round(dt / 0.008));
-      for (let i = 0; i < steps && dt > 0; i += 1) { const h = dt / steps; speed += ((aim - at) * 120 - speed * 22) * h; at += speed * h; }
+      for (let i = 0; i < steps && dt > 0; i += 1) { const h = dt / steps; speed += ((aim - at) * 120 - speed * 22) * h; speed = clamp(speed, -1.15, 1.15); at += speed * h; }
       const p = clamp(at);
       if (!going && top < innerHeight * 0.45) going = true;
       if (going) out += dt;

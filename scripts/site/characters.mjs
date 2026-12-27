@@ -61,6 +61,13 @@ const save = async (page, src, name, w, h, q = 0.86, soft = false) => {
 };
 const png = (b) => `data:image/png;base64,${b.toString('base64')}`;
 
+/** How the cloth at the top of the page lies once it has settled: every thread, as whole numbers, 4096 to a unit. */
+async function cloth() {
+  const { writeFileSync } = await import('node:fs');
+  const js = (await build({ stdin: { resolveDir: new URL('.', import.meta.url).pathname, contents: "export { Cloth } from './scenes/cloth.js';" }, bundle: true, write: false, format: 'esm', minify: true })).outputFiles[0].text;
+  const { Cloth } = await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`);
+  for (const [n, passes] of [[30, 6], [42, 9]]) { const c = new Cloth(n, 7.7, passes); c.lay(4.2, 0.62); for (let i = 0; i < 110; i += 1) c.step(1 / 60); writeFileSync(join(out, `cloth-${n}.bin`), Buffer.from(Int16Array.from(c.p, (v) => Math.round(v * 4096)).buffer)); console.log(`cloth-${n}.bin`); }
+}
 /* ——— The samples, and what stands under the cloth ——— */
 async function samples() {
   const p = await browser.newPage(); await p.goto(`${base}/__samples`); await p.addScriptTag({ content: code });
@@ -148,6 +155,7 @@ const BOOK = {
 };
 
 const jobs = [];
+if (does('cloth')) await cloth();
 if (does('samples')) jobs.push(samples());
 if (does('made')) jobs.push(made());
 if (does('book') || only.length) jobs.push(...(only.length ? only : PAGES).map((n) => BOOK[n]()));

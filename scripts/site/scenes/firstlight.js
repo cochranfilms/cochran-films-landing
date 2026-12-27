@@ -267,7 +267,7 @@ export default async function firstlight({ el, canvas, phone, env, wake, breath 
       const goal = clamp(-el.getBoundingClientRect().top / far);
       if (at < 0) { at = goal; speed = 0; }
       const steps = Math.max(1, Math.round(dt / 0.008));
-      for (let i = 0; i < steps && dt > 0; i += 1) { const h = dt / steps; speed += ((goal - at) * 150 - speed * 24) * h; at += speed * h; }
+      for (let i = 0; i < steps && dt > 0; i += 1) { const h = dt / steps; speed += ((goal - at) * 150 - speed * 24) * h; speed = clamp(speed, -1.15, 1.15); at += speed * h; }
       pull += (want - pull) * (1 - Math.exp(-dt * 9));
       if (!held && !hand.matches(':active, :focus-visible') && Math.abs(want) > 0.004) { want *= Math.exp(-dt * 0.35); hand.value = String(Math.round(want * 100)); }
       time.value += dt;

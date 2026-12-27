@@ -1,5 +1,6 @@
 const Stripe = require('stripe');
 const {
+  HALF_FROM_DOLLARS,
   PACKAGE_SOURCE,
   addMonthsUnix,
   analyzePackageServices,
@@ -15,11 +16,14 @@ const {
   formatCommitmentTerm,
   formatDateFromUnix,
   formatLongDate,
+  formatUsdFromCents,
   getCachedInvoiceCreateResult,
+  isBrandOrder,
   parseBillingAnchorUnix,
   releaseDedupeKey,
   sendSiteEmail,
   setCors,
+  splitHalves,
   validateServicesPayload,
 } = require('./stripe-package-shared');
 const { isThrowawayEmail, THROWAWAY_EMAIL_MESSAGE } = require('../_lib/throwaway-email');
@@ -59,11 +63,13 @@ async function sendPackageEmails({
   customer,
   refNumber,
   isSubscription,
+  clientTemplate = isSubscription ? 'subscription-invoice' : 'package-invoice',
+  studioParams = {},
 }) {
   let emailWarning = null;
   try {
     const clientResult = await sendSiteEmail(
-      isSubscription ? 'subscription-invoice' : 'package-invoice',
+      clientTemplate,
       clientTemplateId,
       clientEmailParams,
       { to: customer.email.trim(), replyTo: 'info@cochranfilms.com', idempotencyKey: `${refNumber}-invoice-client` }
@@ -96,6 +102,7 @@ async function sendPackageEmails({
         dashboard_hint: isSubscription
           ? 'View in Stripe Dashboard → Subscriptions'
           : 'View in Stripe Dashboard → Invoices',
+        ...studioParams,
       }, { to: adminEmail, replyTo: customer.email.trim(), idempotencyKey: `${refNumber}-invoice-studio` });
       if (adminResult?.skipped) {
         adminEmailWarning = 'Admin notification could not be sent (email is not configured on the server).';
@@ -111,6 +118,29 @@ async function sendPackageEmails({
   return { emailWarning, adminEmailWarning };
 }
 
+/**
+ * The second half of a brand or character order. It waits in Stripe as a draft: when the work is finished, the studio opens
+ * it and sends it, and the client gets the "it’s finished" email (webhook.js, invoice.finalized).
+ */
+async function saveSecondHalf(stripe, { customerId, metadata, refNumber, daysUntilDue, cents }) {
+  const draft = await stripe.invoices.create({
+    customer: customerId,
+    collection_method: 'send_invoice',
+    days_until_due: daysUntilDue,
+    auto_advance: false,
+    metadata,
+    description: `Second half of ${refNumber}. Send this when the project is finished.`,
+  }, { idempotencyKey: `${refNumber}-second-half` });
+  await stripe.invoiceItems.create({
+    customer: customerId,
+    invoice: draft.id,
+    description: `Second half of your project, ${refNumber}`,
+    amount: cents,
+    currency: 'usd',
+  }, { idempotencyKey: `${refNumber}-second-half-line` });
+  return draft;
+}
+
 async function createOneTimeInvoice(stripe, {
   customer,
   normalizedServices,
@@ -120,27 +150,39 @@ async function createOneTimeInvoice(stripe, {
   projectType,
   eventDate,
   date,
+  inHalves = false,
 }) {
   const stripeCustomer = await ensureStripeCustomer(stripe, customer);
-  const servicesText = buildServicesText(normalizedServices);
+  const brandOrder = isBrandOrder(normalizedServices);
+  const halves = inHalves ? splitHalves(invoiceTotal) : null;
+  const dueNow = halves ? halves.first / 100 : invoiceTotal;
+  // Every line stays at its full price. What waits until the end comes off as a line of its own.
+  const lines = halves
+    ? [...normalizedServices, { name: 'Second half, when it’s finished', price: -halves.second / 100, quantity: 1, duration: '' }]
+    : normalizedServices;
+  const servicesText = buildServicesText(lines);
   const servicesTextTruncated =
     servicesText.length > 450 ? `${servicesText.slice(0, 447)}...` : servicesText;
+
+  const metadata = {
+    invoice_number: refNumber,
+    source: PACKAGE_SOURCE,
+    customer_name: customer.name.trim(),
+    customer_email: customer.email.trim(),
+    customer_phone: customer.phone?.trim() || 'Not provided',
+    services_list: servicesTextTruncated,
+    project_type: projectType?.trim() || '',
+    event_date: eventDate?.trim() || '',
+    ...(brandOrder ? { order_kind: 'brand', invoice_role: halves ? 'first_half' : 'full' } : {}),
+    ...(halves ? { second_half: formatUsdFromCents(halves.second) } : {}),
+  };
 
   const draftInvoice = await stripe.invoices.create({
     customer: stripeCustomer.id,
     collection_method: 'send_invoice',
     days_until_due: daysUntilDue,
     auto_advance: false,
-    metadata: {
-      invoice_number: refNumber,
-      source: PACKAGE_SOURCE,
-      customer_name: customer.name.trim(),
-      customer_email: customer.email.trim(),
-      customer_phone: customer.phone?.trim() || 'Not provided',
-      services_list: servicesTextTruncated,
-      project_type: projectType?.trim() || '',
-      event_date: eventDate?.trim() || '',
-    },
+    metadata,
     description: `Cochran Films service package — ${refNumber}`,
   });
 
@@ -159,6 +201,16 @@ async function createOneTimeInvoice(stripe, {
     });
   }
 
+  if (halves) {
+    await stripe.invoiceItems.create({
+      customer: stripeCustomer.id,
+      invoice: draftInvoice.id,
+      description: 'Second half, billed when your project is finished',
+      amount: -halves.second,
+      currency: 'usd',
+    });
+  }
+
   const finalized = await stripe.invoices.finalizeInvoice(draftInvoice.id, {
     auto_advance: false,
   });
@@ -168,11 +220,32 @@ async function createOneTimeInvoice(stripe, {
     return { error: 'Invoice was created but no payment link is available. Check Stripe Dashboard.' };
   }
 
+  let secondHalf = null;
+  if (halves) {
+    try {
+      secondHalf = await saveSecondHalf(stripe, {
+        customerId: stripeCustomer.id,
+        refNumber,
+        daysUntilDue,
+        cents: halves.second,
+        metadata: {
+          ...metadata,
+          invoice_role: 'second_half',
+          first_invoice_id: finalized.id,
+          services_list: `- Second half of your project: $${(halves.second / 100).toFixed(2)}`,
+        },
+      });
+    } catch (secondError) {
+      // The client can still pay the first half. The studio is told in its email to make the second one by hand.
+      console.error('Second half draft error:', secondError);
+    }
+  }
+
   const projectDate = formatLongDate(date);
   const dueDate = new Date();
   dueDate.setDate(dueDate.getDate() + daysUntilDue);
   const paymentDueDate = formatLongDate(dueDate);
-  const servicesHtml = buildServicesHtml(normalizedServices);
+  const servicesHtml = buildServicesHtml(lines);
   const stripeInvoiceNumber = finalized.number || '';
 
   const clientTemplateId = process.env.EMAILJS_PACKAGE_TEMPLATE_ID;
@@ -186,7 +259,9 @@ async function createOneTimeInvoice(stripe, {
     customer_phone: customer.phone?.trim() || 'Not provided',
     invoice_number: refNumber,
     stripe_invoice_number: stripeInvoiceNumber,
-    total_amount: `$${invoiceTotal.toFixed(2)}`,
+    total_amount: brandOrder ? formatUsdFromCents(Math.round(dueNow * 100)) : `$${invoiceTotal.toFixed(2)}`,
+    order_total: formatUsdFromCents(Math.round(invoiceTotal * 100)),
+    second_half: halves ? formatUsdFromCents(halves.second) : '',
     invoice_url: invoiceUrl,
     services_html: servicesHtml,
     services_list: servicesText,
@@ -208,6 +283,17 @@ async function createOneTimeInvoice(stripe, {
     customer,
     refNumber,
     isSubscription: false,
+    ...(brandOrder ? { clientTemplate: 'brand-invoice' } : {}),
+    studioParams: {
+      ...(brandOrder ? { email_heading: 'New Brand Order' } : {}),
+      ...(halves
+        ? {
+            email_intro: secondHalf
+              ? `New brand order from ${customer.name.trim()}, ${formatUsdFromCents(Math.round(invoiceTotal * 100))} in two halves. The first half was sent. The second half, ${formatUsdFromCents(halves.second)}, is waiting in Stripe as a draft. When the work is finished, open that draft and send it.`
+              : `New brand order from ${customer.name.trim()}, ${formatUsdFromCents(Math.round(invoiceTotal * 100))} in two halves. The first half was sent. The draft for the second half could not be saved, so please make an invoice for ${formatUsdFromCents(halves.second)} in Stripe when the work is finished.`,
+          }
+        : {}),
+    },
   });
 
   return {
@@ -217,7 +303,8 @@ async function createOneTimeInvoice(stripe, {
     invoiceNumber: refNumber,
     invoiceUrl,
     stripeInvoiceNumber,
-    total: invoiceTotal,
+    total: dueNow,
+    ...(halves ? { orderTotal: invoiceTotal, later: halves.second / 100 } : {}),
     paymentDueDate,
     emailWarning,
     adminEmailWarning,
@@ -465,7 +552,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { customer, services, invoiceNumber, total, date, projectType, eventDate, billingStartDate } =
+    const { customer, services, invoiceNumber, total, date, projectType, eventDate, billingStartDate, plan } =
       req.body || {};
 
     if (!customer?.email || !customer?.name) {
@@ -504,6 +591,11 @@ export default async function handler(req, res) {
     const packageAnalysis = analyzePackageServices(normalizedServices);
     if (packageAnalysis.ok === false) {
       return res.status(400).json({ error: packageAnalysis.error });
+    }
+
+    const inHalves = plan === 'half';
+    if (inHalves && (!isBrandOrder(normalizedServices) || invoiceTotal < HALF_FROM_DOLLARS)) {
+      return res.status(400).json({ error: `Paying in two halves is for brand and character orders of $${HALF_FROM_DOLLARS.toLocaleString('en-US')} or more.` });
     }
 
     const refNumber = invoiceNumber || `CF-${Date.now()}`;
@@ -549,6 +641,7 @@ export default async function handler(req, res) {
               projectType,
               eventDate,
               date,
+              inHalves,
             });
 
       if (successPayload.error) {

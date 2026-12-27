@@ -116,8 +116,18 @@
       "permanent": true
     },
     {
+      "source": "/branding.html",
+      "destination": "/branding",
+      "permanent": true
+    },
+    {
+      "source": "/characters",
+      "destination": "/branding",
+      "permanent": true
+    },
+    {
       "source": "/characters.html",
-      "destination": "/characters",
+      "destination": "/branding",
       "permanent": true
     },
     {
@@ -228,8 +238,8 @@
       "destination": "/flare.html"
     },
     {
-      "source": "/characters",
-      "destination": "/characters.html"
+      "source": "/branding",
+      "destination": "/branding.html"
     },
     {
       "source": "/services",

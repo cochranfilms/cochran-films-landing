@@ -20,7 +20,7 @@ function parseServicesFromMetadata(invoice) {
   const list = invoice.metadata?.services_list;
   if (!list) return [];
   return list.split('\n').filter(Boolean).map((line) => {
-    const match = line.match(/^- (.+?)(?: \(×(\d+)\))?: \$([\d.]+)$/);
+    const match = line.match(/^- (.+?)(?: \(×(\d+)\))?: \$(-?[\d.]+)$/);
     if (!match) return { name: line.replace(/^- /, ''), price: 0, quantity: 1, duration: '' };
     const qty = match[2] ? Number(match[2]) : 1;
     const total = Number(match[3]);
@@ -111,9 +111,15 @@ async function resolveInvoiceContext(stripe, invoice) {
       services_list: servicesList,
       services_html: servicesHtml,
       reply_to: 'info@cochranfilms.com',
+      // The second half still to come, on the first invoice of an order paid in halves
+      second_half: meta.invoice_role === 'first_half' ? meta.second_half || '' : '',
     },
   };
 }
+
+/** Brand and character orders have their own emails: one when the work starts, one when everything is theirs. */
+const PAID_EMAIL = { full: 'brand-started', first_half: 'brand-started', second_half: 'brand-yours' };
+const PAID_WHAT = { first_half: 'the first half of', second_half: 'the second half of' };
 
 async function handleInvoicePaid(stripe, invoice) {
   if (invoice.metadata?.source !== PACKAGE_SOURCE) {
@@ -134,6 +140,7 @@ async function handleInvoicePaid(stripe, invoice) {
   const paidClientTemplate = process.env.EMAILJS_PACKAGE_PAID_CLIENT_TEMPLATE_ID;
   const adminEmail = studioInbox('money');
   const results = [];
+  const role = invoice.metadata?.order_kind === 'brand' ? invoice.metadata.invoice_role : '';
 
   {
     try {
@@ -141,7 +148,7 @@ async function handleInvoicePaid(stripe, invoice) {
         ...ctx.baseParams,
         to_email: adminEmail,
         email_heading: 'Payment Received — Service Package',
-        email_intro: `${ctx.customerName} paid invoice ${ctx.refNumber} (${ctx.baseParams.total_amount}).`,
+        email_intro: `${ctx.customerName} paid ${PAID_WHAT[role] || 'invoice'} ${ctx.refNumber} (${ctx.baseParams.total_amount}).${role === 'first_half' ? ` The second half, ${ctx.baseParams.second_half}, is a draft in Stripe. Send it when the work is finished.` : ''}${role === 'second_half' ? ' It’s paid in full, so everything is theirs. Send them their files.' : ''}`,
         cta_label: 'View hosted invoice',
         cta_url: ctx.invoiceUrl || ctx.siteUrl,
         cta_subtext: ctx.stripeInvoiceNumber ? `Stripe #${ctx.stripeInvoiceNumber}` : 'Payment confirmed via Stripe',
@@ -156,7 +163,7 @@ async function handleInvoicePaid(stripe, invoice) {
 
   if (ctx.customerEmail) {
     try {
-      const sent = await sendSiteEmail('payment-receipt', paidClientTemplate, {
+      const sent = await sendSiteEmail(PAID_EMAIL[role] || 'payment-receipt', paidClientTemplate, {
         ...ctx.baseParams,
         to_email: ctx.customerEmail,
         email_heading: 'Thank You — Payment Confirmed',
@@ -279,6 +286,40 @@ async function handleSubscriptionRenewalFinalized(stripe, invoice) {
   }
 }
 
+/** The studio finished the work and sent the second half from Stripe. The client hears it from us. */
+async function handleSecondHalfReady(stripe, invoice) {
+  if (invoice.metadata?.source !== PACKAGE_SOURCE) {
+    return { skipped: true, reason: 'source_mismatch' };
+  }
+  const claimed = await claimDedupeKey(`webhook:invoice.finalized:${invoice.id}`);
+  if (!claimed) {
+    return { skipped: true, reason: 'duplicate' };
+  }
+
+  const ctx = await resolveInvoiceContext(stripe, invoice);
+  if (!ctx.customerEmail) {
+    return { ok: true, skipped: true, reason: 'no_customer_email' };
+  }
+
+  try {
+    const sent = await sendSiteEmail('brand-second-half', process.env.EMAILJS_PACKAGE_TEMPLATE_ID, {
+      ...ctx.baseParams,
+      to_email: ctx.customerEmail,
+      payment_due_date: ctx.dueDate,
+      email_heading: 'Your Project Is Finished',
+      email_intro: `Everything you ordered is finished. The second half of ${ctx.refNumber} is ready (${ctx.totalAmount}).`,
+      cta_label: 'View invoice & pay',
+      cta_url: ctx.invoiceUrl || ctx.siteUrl,
+      cta_subtext: 'Secure checkout · Stripe',
+    }, { to: ctx.customerEmail, idempotencyKey: `second-half-${invoice.id}` });
+    if (sent && sent.skipped) return { ok: true, skipped: true, reason: sent.reason };
+    return { ok: true, results: ['client_second_half'] };
+  } catch (err) {
+    console.error('Second half client email error:', err);
+    return { ok: false, error: 'email_send_failed' };
+  }
+}
+
 async function handleInvoiceOverdue(stripe, invoice) {
   if (invoice.metadata?.source !== PACKAGE_SOURCE) {
     return { skipped: true, reason: 'source_mismatch' };
@@ -354,7 +395,9 @@ export default async function handler(req, res) {
         return res.status(200).json({ received: true, type: event.type, ...outcome });
       }
       case 'invoice.finalized': {
-        const outcome = await handleSubscriptionRenewalFinalized(stripe, event.data.object);
+        const outcome = event.data.object.metadata?.invoice_role === 'second_half'
+          ? await handleSecondHalfReady(stripe, event.data.object)
+          : await handleSubscriptionRenewalFinalized(stripe, event.data.object);
         return res.status(200).json({ received: true, type: event.type, ...outcome });
       }
       default:

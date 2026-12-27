@@ -1,5 +1,5 @@
 /** Small things every set is built from. */
-import { BoxGeometry, CanvasTexture, CylinderGeometry, Euler, Matrix4, Quaternion, RepeatWrapping, SphereGeometry, SRGBColorSpace, Vector3 } from 'three';
+import { BoxGeometry, BufferAttribute, CanvasTexture, CylinderGeometry, Euler, Matrix4, Mesh, Quaternion, RepeatWrapping, SphereGeometry, SRGBColorSpace, Vector3 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { LOGO_H, LOGO_PATH, LOGO_W } from '../cue/logo.js';
 
@@ -14,6 +14,38 @@ export const rod = (r, h, ...at) => put(new CylinderGeometry(r, r, h, 14), ...at
 export const ball = (r, ...at) => put(new SphereGeometry(r, 18, 14), ...at);
 /** Many shapes, one draw. */
 export const weld = (list) => { const all = mergeGeometries(list.map((g) => (g.index ? g.toNonIndexed() : g))); list.forEach((g) => g.dispose()); return all; };
+/**
+ * Joins every still piece under a joint into one shape per surface, so a whole character takes a few drawing steps, not
+ * a hundred. joints: whatever moves, or shows and hides, on its own. A joint has to sit right under another one.
+ */
+export function fuse(root, joints = new Set()) {
+  const bins = new Map();
+  const gone = [];
+  const walk = (o, at) => [...o.children].forEach((k) => {
+    if (joints.has(k)) { fuse(k, joints); return; }
+    k.updateMatrix();
+    const m = new Matrix4().multiplyMatrices(at, k.matrix);
+    if (k.isMesh) {
+      const g = k.geometry;
+      g.applyMatrix4(m);
+      if (!g.index) g.setIndex(new BufferAttribute(Uint32Array.from({ length: g.attributes.position.count }, (_, i) => i), 1));
+      for (const n of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(n)) g.deleteAttribute(n);
+      const key = `${k.material.uuid}${k.castShadow}`;
+      if (!bins.has(key)) bins.set(key, { material: k.material, cast: k.castShadow, receive: k.receiveShadow, list: [] });
+      bins.get(key).list.push(g);
+      gone.push(k);
+    }
+    walk(k, m);
+  });
+  walk(root, new Matrix4());
+  gone.forEach((k) => k.removeFromParent());
+  for (const { material, cast, receive, list } of bins.values()) {
+    const m = new Mesh(list.length > 1 ? mergeGeometries(list) : list[0], material);
+    m.castShadow = cast; m.receiveShadow = receive;
+    root.add(m);
+  }
+  return root;
+}
 
 /**
  * A picture drawn by hand, used as a surface.

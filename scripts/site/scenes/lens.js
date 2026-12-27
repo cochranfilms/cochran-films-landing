@@ -283,9 +283,10 @@ export default async function lens({ el, canvas, picture, env, phone, rest }) {
     tick(dt) {
       const goal = clamp(-el.getBoundingClientRect().top / far);
       if (at < 0) { at = goal; speed = 0; }
-      // The page scrolls as it always does. The camera has weight, so it follows a hair behind.
+      // The page scrolls as it always does. The camera has weight, so it follows a hair behind, and it
+      // has a top speed: however hard someone flicks, they see the ride and not a jump.
       const steps = Math.max(1, Math.round(dt / 0.008));
-      for (let i = 0; i < steps && dt > 0; i += 1) { const h = dt / steps; speed += ((goal - at) * 190 - speed * 26) * h; at += speed * h; }
+      for (let i = 0; i < steps && dt > 0; i += 1) { const h = dt / steps; speed += ((goal - at) * 190 - speed * 26) * h; speed = Math.max(-1.15, Math.min(1.15, speed)); at += speed * h; }
       if (Math.abs(goal - at) < 0.0004 && Math.abs(speed) < 0.002) { at = goal; speed = 0; }
       const ease = 1 - Math.exp(-dt * 5);
       const lx = lean.x; const ly = lean.y;

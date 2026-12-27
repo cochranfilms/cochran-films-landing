@@ -24,12 +24,15 @@ const DAY = {
   flightcase: () => import('./flightcase.js'),
   backlot: () => import('./backlot.js'),
   premiere: () => import('./premiere.js'),
-  // Characters
+  // Branding
   unveil: () => import('./unveil.js'),
   making: () => import('./making.js'),
   rulebook: () => import('./rulebook.js'),
   maker: () => import('./maker.js'),
+  wired: () => import('./wired.js'),
 };
+/* Their code comes along at once, so that no scene waits for its turn and then for the network too. */
+document.querySelectorAll('[data-scene]').forEach((el) => DAY[/** @type {HTMLElement} */ (el).dataset.scene]?.().catch(() => { /* asked for again when it is needed */ }));
 const mounts = new Set();
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let studio = null;
@@ -47,6 +50,13 @@ let beat = 16.7;
 /** Draws on every frame, or on every other one. An even half beats an uneven whole. */
 let every = 1;
 let back = false;
+/**
+ * What this device has already told us, on this page or the one before it: how sharp it can draw, and whether shadows can be
+ * new on every frame. The next scene starts there, so nobody has to sit through it being worked out again.
+ */
+const sure = { fit: 1, thrift: false };
+try { Object.assign(sure, JSON.parse(sessionStorage.getItem('cf-3d') || '{}')); } catch { /* private window */ }
+const note = (next) => { Object.assign(sure, next); try { sessionStorage.setItem('cf-3d', JSON.stringify(sure)); } catch { /* private window */ } };
 /** Frames left to sit out, and how long each one took, to tell a phone that is saving its battery from one that is busy. */
 let sitting = 0;
 const sat = [];
@@ -81,6 +91,24 @@ let built = -1e4;
 /** Flare reads cxBusy too: slow frames around now are not his to fix. */
 const busy = () => { built = performance.now(); window.cxBusy = built; };
 const idle = (ms) => new Promise((go) => { if (window.requestIdleCallback) requestIdleCallback(() => go(), { timeout: ms }); else setTimeout(go, 24); });
+/** Lets go until the graphics chip is done with what it was given. The page can move the whole time. */
+function done(gl) {
+  const mark = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  if (!mark) return Promise.resolve();
+  gl.flush();
+  const from = performance.now();
+  const post = new MessageChannel();
+  return new Promise((go) => {
+    const look = () => {
+      const state = gl.clientWaitSync(mark, 0, 0);
+      const t = performance.now() - from;
+      if (state === gl.TIMEOUT_EXPIRED && t < 500) { if (t < 40) post.port2.postMessage(0); else setTimeout(look, 6); return; }
+      gl.deleteSync(mark); post.port1.close(); go();
+    };
+    post.port1.onmessage = look;
+    post.port2.postMessage(0);
+  });
+}
 /** How far a scene is from the screen, in screens. One further down counts as closer than one already passed. */
 const far = (el) => { const r = el.getBoundingClientRect(); return (r.top > innerHeight ? r.top - innerHeight : r.bottom < 0 ? -r.bottom * 2 : 0) / innerHeight; };
 /** Waits for a quiet moment. Someone who is nearly there waits less, and nobody looks at a section that is still waiting. */
@@ -187,7 +215,7 @@ class Mount {
     this.easy = 0;
     this.eased = 0;
     this.pace = 16;
-    this.thrift = false; // shadows on every other frame
+    this.thrift = sure.thrift || Math.min(innerWidth, screen.width) < 760; // shadows on every other frame. On a phone nobody can tell.
     this.drawn = 0;
     this.held = false; // whether its own canvas has a picture in it
     this.born = 0;
@@ -242,10 +270,8 @@ class Mount {
   async measure() {
     if (window.cxSoft && !window.cxProbe) return true;
     const gl = studio.renderer.getContext();
-    const dot = new Uint8Array(4);
     this.act.peak?.();
-    // Reading one dot back makes the graphics chip finish, so the clock is honest. One drawing at a time, with the page free
-    // to move in between.
+    // The clock stops when the graphics chip says it is done. One drawing at a time, with the page free to move in between.
     const time = async (k, n) => {
       const W = Math.max(1, Math.round(this.W * k));
       const H = Math.max(1, Math.round(this.H * k));
@@ -254,26 +280,27 @@ class Mount {
         await idle(50);
         const t = performance.now();
         this.render(W, H);
-        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot);
-        best = Math.min(best, performance.now() - t);
+        const end = done(gl);
         // It was drawn on the canvas the visitor is looking at, so that gets its own picture back before anyone can see it.
         if (star && star !== this) star.paint();
+        await end;
+        best = Math.min(best, performance.now() - t);
         busy();
       }
       return best;
     };
-    await time(0.5, 2);
+    await time(0.5, 1);
     const small = await time(0.5, 2);
-    const all = small > BUDGET * 2.4 ? small * 4 : await time(1, 2);
+    const all = small > BUDGET * 2.4 ? small * 4 : await time(1, 1);
     if (this.gone) return true;
     const each = Math.max(0, (all - small) / 0.75); // what the pixels cost at full size; the rest is the same at any size
     const base = Math.max(0, all - each);
     const room = Math.max(0.0001, BUDGET - base);
-    this.fit = Math.max(LEAST, Math.min(1, Math.sqrt(room / Math.max(0.0001, each))));
+    this.fit = Math.max(LEAST, Math.min(1, sure.fit, Math.sqrt(room / Math.max(0.0001, each))));
     this.cost = base + each * this.fit * this.fit;
     if (this.fit < 1) this.size();
     this.act.tick(0, 0);
-    return small < 90;
+    return small < 240;
   }
 
   size() {
@@ -365,6 +392,7 @@ class Mount {
       this.eased = now;
       this.tried = this.fit;
       this.fit = Math.min(this.most, this.fit * 1.2);
+      note({ fit: this.fit });
       this.size();
       return;
     }
@@ -387,9 +415,10 @@ class Mount {
     // A display that is quicker than most: 60 a second, evenly, is plenty.
     if (beat < 9 && every === 1) { every = 2; return; }
     const by = Math.max(0.72, Math.min(0.88, Math.sqrt(goal / this.pace)));
-    if (this.fit > 0.64) { this.fit = Math.max(0.6, this.fit * by); this.size(); return; }
-    if (!this.thrift) { this.thrift = true; return; }
+    if (!this.thrift) { this.thrift = true; note({ thrift: true }); return; }
+    if (this.fit > 0.76) { this.fit = Math.max(0.74, this.fit * by); note({ fit: this.fit }); this.size(); return; }
     if (window.CFCue?.level.help?.()) return;
+    if (this.fit > 0.64) { this.fit = Math.max(0.6, this.fit * by); note({ fit: this.fit }); this.size(); return; }
     if (this.fit > 0.52) { this.fit = 0.5; this.size(); return; }
     if (every === 1) { every = 2; return; }
     if (this.pace > 75) this.done = true;

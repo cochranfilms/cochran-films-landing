@@ -1,9 +1,9 @@
 /**
  * Play with one: a sample character on a little stage. The form beside it says what they are made of, what color, what they
- * are like and what they are called, and here they are. The three pictures under it (a website, an email, a film) are taken
- * of whoever is standing here, so they always match.
+ * have on, what they are like and what they are called, and here they are, with the visitor's own logo on if they added one.
+ * The three pictures under it (a website, an email, a film) are taken of whoever is standing here, so they always match.
  */
-import { Color, CylinderGeometry, DirectionalLight, Group, HemisphereLight, InstancedMesh, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PerspectiveCamera, PlaneGeometry, Scene, ShadowMaterial, SRGBColorSpace } from 'three';
+import { CanvasTexture, Color, CylinderGeometry, DirectionalLight, Group, HemisphereLight, InstancedMesh, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PerspectiveCamera, PlaneGeometry, Scene, ShadowMaterial, SRGBColorSpace } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { COLORS, KINDS, Pal } from './cast.js';
 import { FONT, paint, type } from './kit.js';
@@ -22,7 +22,7 @@ export default async function maker({ el, canvas, phone, env, wake, breath }) {
   const camera = new PerspectiveCamera(FOV, 1, 1, 60);
   await type();
 
-  const pal = new Pal(next);
+  const pal = new Pal(next, phone);
   const stand = new Group(); stand.position.y = PODIUM; stand.add(pal.root); scene.add(stand);
   for (const k of KINDS) { await breath(); pal.make(k); }
 
@@ -37,6 +37,8 @@ export default async function maker({ el, canvas, phone, env, wake, breath }) {
   const words = new Mesh(new CylinderGeometry(R + 0.006, R + 0.006, PODIUM - 0.14, 48, 1, true, -arc / 2, arc), new MeshStandardMaterial({ map: sign, transparent: true, roughness: 0.5 })); words.position.y = (PODIUM - 0.12) / 2;
   podium.add(top, drum, words); scene.add(podium);
   const ground = new Mesh(new PlaneGeometry(40, 40), new ShadowMaterial({ opacity: 0.2 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  /* The sign they hold up says their name until there is a logo for it */
+  const board = paint(512, 320, () => {});
   let name = '';
   const letter = (text) => {
     if (text === name) return; name = text;
@@ -44,19 +46,21 @@ export default async function maker({ el, canvas, phone, env, wake, breath }) {
     let size = 138; g.font = `800 ${size}px ${FONT}`; const w = g.measureText(text).width; if (w > 960) size *= 960 / w;
     g.font = `800 ${size}px ${FONT}`; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; if ('letterSpacing' in g) g.letterSpacing = '-4px'; g.fillText(text, 512, 94);
     sign.needsUpdate = true;
+    const b = /** @type {HTMLCanvasElement} */ (board.image).getContext('2d'); b.clearRect(0, 0, 512, 320); size = 190; b.font = `800 ${size}px ${FONT}`; const wide = b.measureText(text).width; if (wide > 470) size *= 470 / wide;
+    b.font = `800 ${size}px ${FONT}`; b.fillStyle = '#1b1815'; b.textAlign = 'center'; b.textBaseline = 'middle'; if ('letterSpacing' in b) b.letterSpacing = '-5px'; b.fillText(text, 253, 172); board.needsUpdate = true;
   };
   sign.colorSpace = SRGBColorSpace;
 
   const key = new DirectionalLight('#fff4e2', 3.0); key.position.set(-6, 11, 10); key.castShadow = true;
-  key.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.022; key.shadow.radius = 3; Object.assign(key.shadow.camera, { left: -4.4, right: 4.4, top: 5.6, bottom: -3, near: 4, far: 28 });
+  key.shadow.mapSize.set(phone ? 896 : 1536, phone ? 896 : 1536); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.022; key.shadow.radius = 3; Object.assign(key.shadow.camera, { left: -4.4, right: 4.4, top: 5.6, bottom: -3, near: 4, far: 28 });
   const rim = new DirectionalLight('#ffe0b0', 1.5); rim.position.set(7, 5, -6);
   const cool = new DirectionalLight('#eaf0ff', 1.1); cool.position.set(-8, 5, -4);
   scene.add(key, rim, cool, new HemisphereLight('#ffffff', '#d8c7a5', 0.95));
 
   /* A puff of paper when they change */
-  const N = phone ? 30 : 54;
-  const bits = new InstancedMesh(new RoundedBoxGeometry(0.24, 0.24, 0.05, 2, 0.02), new MeshStandardMaterial({ color: '#fff', roughness: 0.6 }), N);
-  bits.frustumCulled = false; bits.visible = false; bits.castShadow = true; scene.add(bits);
+  const N = phone ? 24 : 44;
+  const bits = new InstancedMesh(new RoundedBoxGeometry(0.24, 0.24, 0.05, 1, 0.02), new MeshStandardMaterial({ color: '#fff', roughness: 0.6 }), N);
+  bits.frustumCulled = false; bits.visible = false; bits.castShadow = false; scene.add(bits);
   const fly = Array.from({ length: N }, () => ({ p: [0, 0, 0], v: [0, 0, 0], r: next() * 6, w: 4 + next() * 9, s: 0.5 + next() * 0.8 }));
   const o = new Object3D();
   let burst = 9;
@@ -65,7 +69,12 @@ export default async function maker({ el, canvas, phone, env, wake, breath }) {
   const puff = () => { burst = 0; bits.visible = true; for (let i = 0; i < N; i += 1) bits.setColorAt(i, i % 3 === 0 ? goal : i % 3 === 1 ? white : gold); bits.instanceColor.needsUpdate = true; fly.forEach((b) => { const a = next() * 6.283; const u = 2 + next() * 3.4; b.p = [Math.cos(a) * 0.7, PODIUM + 0.6 + next() * 1.8, Math.sin(a) * 0.7]; b.v = [Math.cos(a) * u, 3 + next() * 4.6, Math.sin(a) * u * 0.7]; }); };
 
   const tint = (now) => { const hex = COLORS[pick('color')]; pal.tint(hex, now); goal.set(hex); if (now) dyed.color.copy(goal); };
-  pal.wear(pick('kind')); pal.feel(pick('mood')); tint(true); letter(form.elements.name.value);
+  /** What they have on, and the color of it */
+  const SLOTS = ['hat', 'eyes', 'outfit', 'hand'];
+  const outfit = () => { pal.wash(pick('trim')); pal.dress(Object.fromEntries(SLOTS.map((k) => [k, pick(k)]))); };
+  let own = null;
+  const stick = () => { const kept = /** @type {any} */ (form).cfLogo; own?.dispose(); own = null; if (kept) { own = new CanvasTexture(kept.canvas); own.colorSpace = SRGBColorSpace; own.anisotropy = 8; } pal.logo(own, kept ? kept.aspect : 1); };
+  pal.wear(pick('kind')); pal.feel(pick('mood')); tint(true); letter(form.elements.name.value.trim() || 'Your name'); pal.named(board, 1.6); outfit(); stick();
   await breath();
 
   box.prepend(canvas);
@@ -75,17 +84,22 @@ export default async function maker({ el, canvas, phone, env, wake, breath }) {
   const shots = [...el.querySelectorAll('.ch-shot')].map((at, i) => { const c = document.createElement('canvas'); c.width = 480; c.height = 570; c.setAttribute('aria-hidden', 'true'); at.prepend(c); return { at, g: c.getContext('2d'), move: ['present', 'shy', 'cheer'][i], turn: [-0.3, 0.1, 0][i] }; });
   let todo = [];
   let rest = 0.1; // how long since the last change, before the pictures are taken again
-  const lens = new PerspectiveCamera(FOV, 480 / 570, 1, 60); lens.position.set(0, 3.0, 17.2); lens.lookAt(0, 2.14, 0); lens.updateMatrixWorld();
+  const lens = new PerspectiveCamera(FOV, 480 / 570, 1, 60); lens.position.set(0, 3.2, 18.6); lens.lookAt(0, 2.32, 0); lens.updateMatrixWorld();
   const changed = (e) => {
     const n = e && e.target ? e.target.name : '';
     if (n === 'kind' && pick('kind') !== want) { want = pick('kind'); poof = 0; }
     if (n === 'color') { tint(); pal.hop(0.7); }
+    if (SLOTS.includes(n)) { outfit(); pal.hop(0.6); pal.act({ hat: 'present', eyes: 'hips', outfit: 'present', hand: 'cheer' }[n], 1.4); }
+    if (n === 'trim') { outfit(); pal.act('present', 1.2); }
     if (n === 'mood') { pal.feel(pick('mood')); pal.act({ cheerful: 'cheer', bold: 'hips', chill: 'chill' }[pick('mood')], 1.8); }
     if (n === 'name' && n) pal.act('wave', 1.4); else rest = 0.75;
     letter(form.elements.name.value.trim() || 'Your name');
     wake();
   };
   form.addEventListener('input', changed);
+  /** They put a logo on, or took it off */
+  const marked = () => { stick(); if (own) { pal.hop(0.9); pal.act('cheer', 1.7); burst = 9; puff(); } rest = 0.75; wake(); };
+  form.addEventListener('maker:logo', marked);
 
   /* Drag to spin, tap to say hi */
   let down = null; let last = 0; let swipe = 0;
@@ -99,11 +113,14 @@ export default async function maker({ el, canvas, phone, env, wake, breath }) {
   canvas.addEventListener('pointerdown', start); el.addEventListener('pointermove', drag, { passive: true });
   canvas.addEventListener('pointerup', drop); canvas.addEventListener('pointercancel', drop);
 
+  /* Down at the three pictures nobody can see the stage, so it only runs there while the pictures are being taken */
+  let here = true; const eyes = new IntersectionObserver((rows) => { here = rows[rows.length - 1].isIntersecting; }); eyes.observe(box);
+
   return {
-    scene, camera, cap: phone ? 2 : 1.75, exposure: 1.0, watch: el, textures: [sign],
+    scene, camera, cap: phone ? 1.75 : 1.7, exposure: 1.0, watch: el, textures: [sign, board],
     size(w, h) {
-      const t = Math.tan((FOV * Math.PI) / 360); const d = Math.max((5.9 / 2 / t) * (h / box.clientHeight), (5.6 / 2 / t / (w / h)) * (w / box.clientWidth));
-      camera.aspect = w / h; camera.position.set(0, 3.1 + d * 0.07, d); camera.lookAt(0, 2.42, 0); camera.updateProjectionMatrix();
+      const t = Math.tan((FOV * Math.PI) / 360); const d = Math.max(((phone ? 6.95 : 6.5) / 2 / t) * (h / box.clientHeight), (5.6 / 2 / t / (w / h)) * (w / box.clientWidth));
+      camera.aspect = w / h; camera.position.set(0, 3.1 + d * 0.07, d); camera.lookAt(0, 2.72, 0); camera.updateProjectionMatrix();
     },
     /** One of the three pictures, drawn on the same canvas just before the real thing is drawn over it. */
     before(renderer) {
@@ -121,6 +138,7 @@ export default async function maker({ el, canvas, phone, env, wake, breath }) {
       podium.visible = true; stand.position.y = PODIUM; bits.visible = burst < 2.2; pal.step(0, 0, eye);
     },
     tick(dt, now) {
+      if (!here && rest <= 0 && !todo.length) return false;
       if (rest > 0) { rest -= dt; if (rest <= 0) todo = shots.slice(); }
       poof += dt;
       if (poof < 0.13) pal.root.scale.set(1 + poof * 2, 1 - poof * 6.4, 1 + poof * 2);
@@ -133,7 +151,7 @@ export default async function maker({ el, canvas, phone, env, wake, breath }) {
       }
       return true;
     },
-    off() { form.removeEventListener('input', changed); el.removeEventListener('pointermove', drag); shots.forEach(({ at, g }) => { at.classList.remove('is-on'); g.canvas.remove(); }); },
+    off() { eyes.disconnect(); form.removeEventListener('input', changed); form.removeEventListener('maker:logo', marked); own?.dispose(); el.removeEventListener('pointermove', drag); shots.forEach(({ at, g }) => { at.classList.remove('is-on'); g.canvas.remove(); }); },
     pal, dye: () => { burst = 9; bits.visible = false; },
   };
 }

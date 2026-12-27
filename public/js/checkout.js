@@ -62,6 +62,7 @@ function renderCheckoutPage() {
         const name = `${s.name || s.title || 'Service'}${n > 1 ? (s.isHourly ? ` (${n} hours)` : ` × ${n}`) : ''}`;
         return line(name, s.price != null ? Number(s.price) * n : s.lineTotal);
       }).join('') +
+      (Number(payload.later) > 0 ? line('Second half, when it’s finished', -Number(payload.later)) : '') +
       line('Total due now', payload.total);
   }
 

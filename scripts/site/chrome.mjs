@@ -38,7 +38,7 @@ const brand = (n) => `<svg class="cx-icon" viewBox="0 0 24 24" aria-hidden="true
 
 const hash = (file) => createHash('sha256').update(readFileSync(join(PUB, file))).digest('hex').slice(0, 8);
 
-const NAV = [['Home', '/'], ['Services', '/services'], ['Portfolio', '/portfolio'], ['Systems', '/systems'], ['Characters', '/characters'], ['Pricing', '/pricing'], ['Blog', '/blog/'], ['Careers', '/careers'], ['Contact', '/contact']];
+const NAV = [['Home', '/'], ['Services', '/services'], ['Portfolio', '/portfolio'], ['Systems', '/systems'], ['Branding', '/branding'], ['Pricing', '/pricing'], ['Blog', '/blog/'], ['Careers', '/careers'], ['Contact', '/contact']];
 /** Under the big links in the phone menu. */
 const SMALL = [['Resume', '/resume'], ['Meet Flare', '/flare']];
 
@@ -96,7 +96,7 @@ function band(name) {
 
 const COLS = [
   ['Make something', [['Event video', '/event-videography-atlanta'], ['Podcasts', '/podcast-production-atlanta'], ['Print booth', '/event-photo-printing-atlanta'], ['Real estate', '/real-estate-media'], ['Atlanta videographer', '/videographer-atlanta'], ['Douglasville videographer', '/videographer-douglasville'], ['Build a package', '/pricing']]],
-  ['Studio', [['Services', '/services'], ['Portfolio', '/portfolio'], ['Systems', '/systems'], ['Brand characters', '/characters'], ['60/40 partnership', '/systems#partnership'], ['Blog', '/blog/'], ['Careers', '/careers'], ['Cody’s resume', '/resume'], ['Meet Flare', '/flare']]],
+  ['Studio', [['Services', '/services'], ['Portfolio', '/portfolio'], ['Systems', '/systems'], ['Branding', '/branding'], ['60/40 partnership', '/systems#partnership'], ['Blog', '/blog/'], ['Careers', '/careers'], ['Cody’s resume', '/resume'], ['Meet Flare', '/flare']]],
   ['Our family', [['Creator Collective', 'https://www.creatorcollective.media/'], ['Course Creator Academy', 'https://coursecreatoracademy.org/'], ['cochranfilms.studio', 'https://cochranfilms.studio'], ['Google reviews', 'https://maps.app.goo.gl/hdZVSuKzztsKMKo28']]],
 ];
 
@@ -178,10 +178,15 @@ export function run(check) {
   const next = js.replace(/\/\* cf:icons \*\/[\s\S]*?\/\* \/cf:icons \*\//, () => `/* cf:icons */${set}/* /cf:icons */`).replace(/\/\* cf:cue \*\/[\s\S]*?\/\* \/cf:cue \*\//, () => `/* cf:cue */'/js/cue.js?v=${hash('js/cue.js')}'/* /cf:cue */`).replace(/\/\* cf:scenes \*\/[\s\S]*?\/\* \/cf:scenes \*\//, () => `/* cf:scenes */'/js/scenes.js?v=${hash('js/scenes.js')}'/* /cf:scenes */`).replace(/\/\* cf:meet \*\/[\s\S]*?\/\* \/cf:meet \*\//, () => `/* cf:meet */['/js/meet.js?v=${hash('js/meet.js')}', '/css/cf-meet.css?v=${hash('css/cf-meet.css')}']/* /cf:meet */`).replace(/\/\* cf:ride \*\/[\s\S]*?\/\* \/cf:ride \*\//, () => `/* cf:ride */'/js/ride.js?v=${hash('js/ride.js')}'/* /cf:ride */`).replace(/\/\* cf:open \*\/[\s\S]*?\/\* \/cf:open \*\//, () => `/* cf:open */'/js/open.js?v=${hash('js/open.js')}'/* /cf:open */`);
   let n = 0;
   if (next !== js) { n += 1; if (!check) writeFileSync(jsFile, next); }
+  // The Branding page's own script brings in Byte and The Operator
+  const brandFile = join(PUB, 'js/branding.js');
+  const brand = readFileSync(brandFile, 'utf8');
+  const brandNext = brand.replace(/\/\* cf:companions \*\/[\s\S]*?\/\* \/cf:companions \*\//, () => `/* cf:companions */'/js/companions.js?v=${hash('js/companions.js')}'/* /cf:companions */`);
+  if (brandNext !== brand) { n += 1; if (!check) writeFileSync(brandFile, brandNext); }
   for (const file of pages(PUB)) {
     const html = readFileSync(file, 'utf8');
     if (!/<!-- cf:|<i data-i=/.test(html)) continue;
-    const done = stamp(html, urlOf(file));
+    const done = stamp(html, urlOf(file)).replace(/\/(css\/cf-branding\.css|js\/branding\.js)\?v=\w+/g, (_, own) => `/${own}?v=${hash(own)}`);
     if (done !== html) { n += 1; if (check) console.log('out of date:', relative(PUB, file)); else writeFileSync(file, done); }
   }
   console.log(check ? `${n} out of date` : `${n} updated`);

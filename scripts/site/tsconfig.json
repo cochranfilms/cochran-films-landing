@@ -13,5 +13,5 @@
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true
   },
-  "include": ["*.mjs", "*.d.ts", "cue/**/*.js", "scenes/**/*.js", "../../public/js/cf.js"]
+  "include": ["*.mjs", "*.d.ts", "cue/**/*.js", "scenes/**/*.js", "companions/**/*.ts", "../../public/js/cf.js"]
 }

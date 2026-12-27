@@ -194,7 +194,24 @@ function load() {
   if (!loaded) loaded = import(/* cf:cue */'/js/cue.js?v=7a139ecf'/* /cf:cue */).then(() => { steady(window.CFCue); window.CFCue.wear(outfit()); return window.CFCue.ready(); }).then(() => window.CFCue).catch(() => null);
   return loaded;
 }
-function live(el) { return load().then((cue) => (cue ? cue.mount(el) : null)); }
+/**
+ * On a phone the Flare in the corner is as big as a thumb, and drawing him takes as much as a whole 3D scene does. So while
+ * one of those has the screen he is drawn on every other frame, and on every third one while the page is moving. He moves
+ * exactly the same, and as soon as he has the screen to himself he is drawn on every frame again.
+ */
+function share(s) {
+  if (!s || s.cxShares || !touch.matches) return s;
+  s.cxShares = true;
+  const { draw } = s;
+  let n = 0;
+  s.draw = function shared(state) {
+    const now = performance.now();
+    if (this.live && this.w < 130 && now - Math.max(window.cxBusy || 0, window.cxShare || 0) < 250) { n += 1; if (n % (now - moved < 150 ? 3 : 2)) return; }
+    draw.call(this, state);
+  };
+  return s;
+}
+function live(el) { return load().then((cue) => (cue ? share(cue.mount(el)) : null)); }
 /** He goes back to being a picture, so nothing is spent on a Flare nobody can see. */
 function park(el) { if (el.cueStage) { window.CFCue.unmount(el); el.classList.remove('is-live'); } }
 /* A phone that has trouble keeping up gets some help while it is being scrolled: Flare holds still, all but the one who
@@ -240,7 +257,7 @@ if (scenes.length) {
     close.unobserve(r.target);
     bring().then((m) => m.mount(r.target)).catch(() => r.target.classList.add('is-flat'));
   }), { rootMargin: '220% 0px' });
-  const code = /* cf:scenes */'/js/scenes.js?v=99bf5da6'/* /cf:scenes */;
+  const code = /* cf:scenes */'/js/scenes.js?v=7004cae6'/* /cf:scenes */;
   const bring = () => import(code);
   const watch = () => {
     // The code comes along during the opening film, so it only has to be run afterwards.
@@ -581,11 +598,11 @@ const PLACES = [
   ['users', 'Join the crew', 'Camera, edit and creator jobs', '/careers'],
   ['book-open', 'Read the blog', 'Prices, gear and how we work', '/blog'],
   ['id-card', 'Meet Cody', 'The person behind the camera', '/resume'],
-  ['smile-plus', 'Get your own character', 'Like me, but made of what you do', '/characters'],
+  ['smile-plus', 'Get a brand and a character', 'Like me, but made of what you do', '/branding'],
   ['aperture', 'Meet Flare', 'That’s me! See what I can do', '/flare'],
 ];
 const SAYS = {
-  '/': 'Need a hand?', '/services': 'Not sure? Ask me.', '/portfolio': 'Want one like this?', '/systems': 'Need a site?', '/characters': 'Want a friend like me?', '/pricing': 'Stuck? Tap me.', '/contact': 'Want a price first?', '/careers': 'Lost? Tap me.', '/checkout': 'Need help?',
+  '/': 'Need a hand?', '/services': 'Not sure? Ask me.', '/portfolio': 'Want one like this?', '/systems': 'Need a site?', '/branding': 'Want a friend like me?', '/pricing': 'Stuck? Tap me.', '/contact': 'Want a price first?', '/careers': 'Lost? Tap me.', '/checkout': 'Need help?',
 };
 function saved() {
   try {

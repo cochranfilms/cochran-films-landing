@@ -1,7 +1,7 @@
 /**
  * Draws the picture at the top of every email: Flare standing in an open aperture, one pose for each template, into
  * public/assets/email/. Same Flare as the share pictures (cinema/poses/, from the film renderer).
- *   cd scripts/site && node mail.mjs             all 14
+ *   cd scripts/site && node mail.mjs             all 18
  *   node mail.mjs payment-receipt                 only the ones named
  */
 import { createRequire } from 'node:module';
@@ -14,6 +14,7 @@ const ART = {
   'contact-studio': 'call', 'contact-confirmation': 'listen', 'journal-new-subscriber': 'wave', 'roster-studio': 'present',
   'roster-confirmation': 'cheer', 'package-invoice': 'invoice', 'subscription-invoice': 'point-down', 'payment-receipt': 'thumbs',
   'payment-failed': 'oops', 'invoice-overdue': 'think', 'package-studio': 'work', 'payment-studio': 'proud',
+  'brand-invoice': 'point-right', 'brand-started': 'slate', 'brand-second-half': 'wave', 'brand-yours': 'cheer',
   'journal-issue': 'sit', 'journal-unsubscribed': 'walk',
 };
 const N = 9;

@@ -29,7 +29,7 @@ const PAGES = {
   'careers.html': ['How to become a videographer', ['You love cameras.', 'Get paid for it.'], 'Eight steps, a day rate calculator and real tools to try.', 'thumbs', [`${P}cody-filming.webp`, `${P}event-community.webp`, '/assets/careers/kit-studio.webp']],
   'contact.html': ['We write back within 24 hours', ['Say hi.', 'We’re listening.'], 'Tell us about your event, video, photos or website.', 'listen', [`${P}event-interview.webp`, `${P}cody-filming.webp`]],
   'flare.html': ['The Cochran Films character', ['Say hi', 'to Flare.'], 'See what he’s made of, ride through his backlot, and dress him for the premiere.', 'wave', ['/flare/cheer.webp', '/flare/sleep.webp']],
-  'characters.html': ['Brand characters', ['We built Flare.', 'We’ll build yours.'], 'A character for your company, live on your website, emails and films.', 'proud', ['/assets/characters/coffee.webp', '/assets/characters/gym.webp', '/assets/characters/garden.webp']],
+  'branding.html': ['Branding and characters', ['Give your brand a face.', 'Then give it a job.'], 'Logos, brands and characters that work with your business.', 'proud', ['/assets/characters/coffee.webp', '/assets/companions/byte-invoice-dark-still.webp', '/assets/characters/garden.webp']],
   'resume.html': ['Resume', ['Cody Cochran', 'films it and', 'builds it.'], 'Founder of Cochran Films and Creator Collective in Atlanta.', 'point-right', [`${P}cody-portrait.webp`]],
   'checkout.html': ['Your invoice is ready', ['One step left.'], 'Look over your invoice and pay on Stripe’s secure page.', 'thumbs', [`${P}invoice-desk.webp`, `${P}cody-filming.webp`]],
   'privacy-policy.html': ['Privacy policy', ['Your info', 'is yours.'], 'How we collect, use and protect your information.', 'sleep', []],
@@ -112,7 +112,7 @@ function page(j) {
   const shots = j.prints.slice(0, 2);
   const places = PLACE[shots.length] || [];
   const one = shots.length === 1;
-  const prints = shots.map((src, i) => { const p = places[i]; const tall = /portrait|invoice-desk|shawnta/.test(src); const me = /\/(flare|characters)\//.test(src); return `<figure style="left:${p.x + (tall && one ? 50 : 0)}px;top:${p.y}px;width:${tall && one ? 300 : p.w}px;transform:rotate(${p.r}deg)"><img src="${src}" style="aspect-ratio:${tall && one ? '3/4' : '3/2'};${me ? 'object-fit:contain;background:#FFB200' : ''}${tall ? ';object-position:50% 20%' : ''}"></figure>`; }).join('');
+  const prints = shots.map((src, i) => { const p = places[i]; const tall = /portrait|invoice-desk|shawnta/.test(src); const me = /\/(flare|characters|companions)\//.test(src); return `<figure style="left:${p.x + (tall && one ? 50 : 0)}px;top:${p.y}px;width:${tall && one ? 300 : p.w}px;transform:rotate(${p.r}deg)"><img src="${src}" style="aspect-ratio:${tall && one ? '3/4' : '3/2'};${me ? `object-fit:contain;background:${/companions/.test(src) ? '#20208f' : '#FFB200'}` : ''}${tall ? ';object-position:50% 20%' : ''}"></figure>`; }).join('');
   const lens = one ? { x: 780, y: 384, r: 176, f: 430 } : shots.length ? { x: 806, y: 318, r: 200, f: 490 } : { x: 890, y: 318, r: 232, f: 556 };
   return `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/css/cf-chrome.css"><style>
 *{box-sizing:border-box;margin:0}html,body{width:1200px;height:630px;overflow:hidden;background:#0b0a08}

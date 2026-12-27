@@ -337,6 +337,149 @@ T['invoice-overdue'] = {
   }),
 };
 
+/* ------------------------------------------------------------------ Money: brands and characters */
+
+const TERMS = L.link('our terms', `${SITE}/terms#yours`);
+const brandFooter = 'You are receiving this because you ordered a brand or a character from Cochran Films.';
+
+T['brand-invoice'] = {
+  name: 'Brand · Order ready (client)',
+  group: 'money',
+  audience: 'client',
+  fromName: 'Cochran Films',
+  subject: 'Your brand order is ready · {{total_amount}}',
+  html: L.emailDocument({
+    flare: 'brand-invoice',
+    title: 'Your brand order is ready',
+    preheaderText: 'Your invoice for {{total_amount}} is ready. We start as soon as it’s paid.',
+    label: 'Your order',
+    footerNote: brandFooter,
+    body: [
+      L.kicker('Branding and characters'),
+      L.heading('Let’s make something people remember.'),
+      L.paragraph('Hi {{customer_name}}, thanks for picking us to build it. Your order and your invoice are below. We start as soon as it’s paid.'),
+      L.amountPanel({ label: '{{#second_half}}First half, due now{{/second_half}}{{^second_half}}Due now{{/second_half}}', amount: '{{total_amount}}', sub: '{{#payment_due_date}}Pay by {{payment_due_date}}.{{/payment_due_date}}{{#second_half}} The second half, {{second_half}}, comes when everything is finished.{{/second_half}}' }),
+      L.button('See my invoice', '{{invoice_url}}'),
+      L.smallNote('You pay on a safe page from Stripe.', '0 0 32px'),
+      L.servicesTable({ totalLabel: 'Due now' }),
+      L.sectionTitle('What happens next'),
+      L.steps([
+        ['We talk', 'We reach out to set up one good conversation about what you do and who you do it for.'],
+        ['We draw', 'You see it on paper before anything gets built. You say what you love and what you don’t.'],
+        ['We build', 'We make it, we show you, and you say yes before anybody else sees it.'],
+        ['It’s yours', `Once it’s paid in full, everything we made belongs to you. It’s in ${TERMS}.`],
+      ]),
+      L.details([
+        ['Order', L.mono('{{invoice_number}}'), 'invoice_number'],
+        ['Whole order', '{{order_total}}', 'order_total'],
+        ['Billed to', '{{customer_name}}'],
+      ]),
+      L.smallNote('Got a question first? Reply to this email and a person will answer.'),
+    ].join('\n'),
+  }),
+};
+
+T['brand-started'] = {
+  name: 'Brand · Work is starting (client)',
+  group: 'money',
+  audience: 'client',
+  fromName: 'Cochran Films',
+  subject: 'We’re starting · {{total_amount}} received',
+  html: L.emailDocument({
+    flare: 'brand-started',
+    title: 'We’re starting',
+    preheaderText: 'Your payment is in, so we’re getting to work.',
+    label: 'We’re starting',
+    footerNote: brandFooter,
+    body: [
+      L.kicker('Paid', L.COLORS.green),
+      L.heading('Thank you, {{customer_name}}. We’re on it.'),
+      L.paragraph('Your payment is in, so we’re getting to work. Keep this email. It’s your receipt.'),
+      L.amountPanel({ label: 'Paid', amount: '{{total_amount}}', sub: '{{#payment_date}}{{payment_date}}{{/payment_date}}', tone: 'green' }),
+      L.sectionTitle('What happens now'),
+      L.steps([
+        ['We reach out to you', 'Somebody from the studio sets up our first conversation.'],
+        ['You send us what you have', 'Reply to this email with your logo, your colors, and anything you love or can’t stand. Don’t have any of that? That’s fine too.'],
+        ['You see it on paper', 'Nothing gets built until you like it.'],
+      ]),
+      '{{#second_half}}' + L.paragraph('The second half, {{second_half}}, comes when everything is finished. There’s nothing to do until then.') + '{{/second_half}}',
+      '{{^second_half}}' + L.paragraph('You’ve paid for all of it, so it’s yours the moment it’s finished.') + '{{/second_half}}',
+      L.servicesTable({ totalLabel: 'Paid' }),
+      L.details([
+        ['Order', L.mono('{{invoice_number}}'), 'invoice_number'],
+        ['Stripe invoice', L.mono('{{stripe_invoice_number}}'), 'stripe_invoice_number'],
+        ['Paid on', '{{payment_date}}', 'payment_date'],
+      ]),
+      '{{#invoice_url}}' + L.button('See my receipt', '{{invoice_url}}', { dark: false }) + '{{/invoice_url}}',
+      L.smallNote('Questions? Reply to this email and a person will answer.'),
+    ].join('\n'),
+  }),
+};
+
+T['brand-second-half'] = {
+  name: 'Brand · Second half due (client)',
+  group: 'money',
+  audience: 'client',
+  fromName: 'Cochran Films',
+  subject: 'It’s finished · your last invoice is {{total_amount}}',
+  html: L.emailDocument({
+    flare: 'brand-second-half',
+    title: 'It’s finished',
+    preheaderText: 'Everything you ordered is done. This is the second and last half.',
+    label: 'It’s finished',
+    footerNote: brandFooter,
+    body: [
+      L.kicker('The last part'),
+      L.heading('It’s finished. Come and get it.'),
+      L.paragraph('Hi {{customer_name}}, everything you ordered is done. This is the second and last half. Once it’s paid, all of it is yours.'),
+      L.amountPanel({ label: 'Second half', amount: '{{total_amount}}', sub: '{{#payment_due_date}}Pay by {{payment_due_date}}{{/payment_due_date}}' }),
+      L.button('See my invoice', '{{invoice_url}}'),
+      L.smallNote('You pay on a safe page from Stripe.', '0 0 32px'),
+      L.details([
+        ['Order', L.mono('{{invoice_number}}'), 'invoice_number'],
+        ['Stripe invoice', L.mono('{{stripe_invoice_number}}'), 'stripe_invoice_number'],
+        ['Billed to', '{{customer_name}}'],
+      ]),
+      L.smallNote('Is something not right yet? Reply to this email before you pay and we’ll fix it.'),
+    ].join('\n'),
+  }),
+};
+
+T['brand-yours'] = {
+  name: 'Brand · Paid in full (client)',
+  group: 'money',
+  audience: 'client',
+  fromName: 'Cochran Films',
+  subject: 'It’s all yours, {{customer_name}}',
+  html: L.emailDocument({
+    flare: 'brand-yours',
+    title: 'It’s all yours',
+    preheaderText: 'That was the last payment. Everything we made for you belongs to you now.',
+    label: 'It’s yours',
+    footerNote: brandFooter,
+    body: [
+      L.kicker('Paid in full', L.COLORS.green),
+      L.heading('It’s all yours, {{customer_name}}.'),
+      L.paragraph(`That was the last payment. Everything we made for you belongs to you now. It’s written down in ${TERMS}, and this email is your receipt.`),
+      L.amountPanel({ label: 'Last payment', amount: '{{total_amount}}', sub: '{{#payment_date}}{{payment_date}}{{/payment_date}}', tone: 'green' }),
+      L.sectionTitle('What that means'),
+      L.steps([
+        ['Use it anywhere', 'Your website, your shirts, your truck. You never have to ask us first.'],
+        ['Keep your files safe', 'We’ll send you everything we made. Save a copy somewhere you trust.'],
+        ['Come back any time', 'New moves, new outfits, new films, or one more tool to plug into.'],
+      ]),
+      L.button('See what you can add', `${SITE}/branding#packages`, { dark: false }),
+      L.details([
+        ['Order', L.mono('{{invoice_number}}'), 'invoice_number'],
+        ['Stripe invoice', L.mono('{{stripe_invoice_number}}'), 'stripe_invoice_number'],
+        ['Paid on', '{{payment_date}}', 'payment_date'],
+      ], { margin: '20px 0 28px' }),
+      '{{#invoice_url}}' + L.smallNote(`Need the receipt from Stripe? ${L.link('Open it here', '{{invoice_url}}')}.`) + '{{/invoice_url}}',
+      L.smallNote('Questions? Reply to this email and a person will answer.'),
+    ].join('\n'),
+  }),
+};
+
 /* ------------------------------------------------------------------ Money: studio */
 
 T['package-studio'] = {
@@ -508,6 +651,8 @@ const SAMPLE = {
   email_heading: 'Your Project Package Is Ready',
   email_intro: 'Thank you for choosing Cochran Films. Your custom service package is summarized below.',
   total_amount: '$2,450.00',
+  order_total: '$4,900.00',
+  second_half: '$2,450.00',
   payment_due_date: 'January 18, 2027',
   due_date: 'January 18, 2027',
   payment_date: 'December 20, 2026',

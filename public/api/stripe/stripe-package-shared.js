@@ -71,6 +71,22 @@ function buildServicesText(services) {
     .join('\n');
 }
 
+/** Brands and characters can be paid in two halves from here on (public/js/branding.js shows the same number). */
+const HALF_FROM_DOLLARS = 3000;
+const BRAND_CATEGORIES = ['branding', 'characters'];
+
+/** True when everything in the order is a brand or a character. Those get their own emails, and can be paid in halves. */
+function isBrandOrder(services) {
+  return services.length > 0 && services.every((line) => BRAND_CATEGORIES.includes(serviceCatalog[line.id]?.category));
+}
+
+/** What is paid now and what is paid when the work is finished, in cents. An odd cent goes on the first half. */
+function splitHalves(totalDollars) {
+  const cents = Math.round(totalDollars * 100);
+  const first = Math.ceil(cents / 2);
+  return { first, second: cents - first };
+}
+
 function getServiceCatalog() {
   return serviceCatalog;
 }
@@ -419,6 +435,9 @@ async function readRawBody(req) {
 
 module.exports = {
   PACKAGE_SOURCE,
+  HALF_FROM_DOLLARS,
+  isBrandOrder,
+  splitHalves,
   DEFAULT_ALLOWED_ORIGINS,
   setCors,
   formatUsdFromCents,

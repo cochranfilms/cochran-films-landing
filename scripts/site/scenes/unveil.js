@@ -44,7 +44,7 @@ export default async function unveil({ el, canvas, phone, env, breath }) {
 
   const key = new DirectionalLight('#ffeccd', 3.5);
   key.position.set(-3.4, 12, 11); key.target.position.set(2, 1.5, 0); key.castShadow = true;
-  key.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.025; key.shadow.radius = 3;
+  key.shadow.mapSize.set(phone ? 896 : 1536, phone ? 896 : 1536); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.025; key.shadow.radius = 3;
   Object.assign(key.shadow.camera, { left: -2.6, right: 5.4, top: 6, bottom: -4, near: 4, far: 30 });
   const back = new DirectionalLight('#ffb347', 2.6); back.position.set(8, 6, -7); back.target.position.set(SPOT, 2, 0);
   const side = new DirectionalLight('#fff', 0.7); side.position.set(-8, 4, -5);
@@ -53,23 +53,27 @@ export default async function unveil({ el, canvas, phone, env, breath }) {
   scene.add(his);
   await breath();
 
-  const pal = new Pal(next);
+  // How the cloth lies when it has settled. Worked out ahead of time, so the page doesn't have to (characters.mjs cloth).
+  const threads = phone ? 30 : 42;
+  const lying = fetch(`/assets/characters/cloth-${threads}.bin`).then((r) => { if (!r.ok) throw new Error('no cloth'); return r.arrayBuffer(); }).then((b) => new Int16Array(b)).catch(() => null);
+  const pal = new Pal(next, phone);
   const place = new Group(); place.position.set(SPOT, 0, 0); place.add(pal.root); scene.add(place);
   const cast = KINDS;
-  for (const k of cast) { await breath(); pal.make(k); }
+  pal.make(cast[0]);
   let at = 0;
   const become = (kind) => { pal.wear(kind); pal.tint(COLORS[TINT[kind]], true); pal.feel(kind === 'gym' ? 'bold' : kind === 'paint' ? 'chill' : 'cheerful'); };
   become(cast[at]);
   await breath();
 
-  const cloth = new Cloth(phone ? 30 : 42, 7.7, phone ? 6 : 9);
+  const cloth = new Cloth(threads, 7.7, phone ? 6 : 9);
   const satin = new MeshPhysicalMaterial({ color: '#f79c00', roughness: 0.42, side: DoubleSide, sheen: 0.5, sheenColor: new Color('#ffc65c'), sheenRoughness: 0.3, bumpMap: grit(next, 0.5, [40, 40]), bumpScale: 0.25, envMapIntensity: 0.9 });
   const sheet = new Mesh(cloth.geo, satin); sheet.castShadow = sheet.receiveShadow = true; sheet.frustumCulled = false;
   place.add(sheet);
   const over = cloth.over;
   /* It has already settled by the time anyone sees it. */
   cloth.lay(4.2, 0.62);
-  for (let i = 0; i < 110; i += 1) { cloth.step(1 / 60); if (i % (phone ? 5 : 8) === 0) await breath(); }
+  const flat = await lying;
+  if (flat && flat.length === cloth.p.length) { for (let i = 0; i < flat.length; i += 1) cloth.p[i] = cloth.q[i] = flat[i] / 4096; } else for (let i = 0; i < 110; i += 1) { cloth.step(1 / 60); if (i % (phone ? 5 : 8) === 0) await breath(); }
   cloth.show();
 
   el.prepend(canvas);
@@ -112,12 +116,15 @@ export default async function unveil({ el, canvas, phone, env, breath }) {
   el.addEventListener('pointermove', over2, { passive: true });
   el.addEventListener('unveil:ask', ask);
 
+  // The others are made one at a time while the first one is having a look around
+  let later = 1; let gap = 1.5;
   return {
-    scene, camera, cap: phone ? 1.75 : 1.6, exposure: 1.0,
+    scene, camera, cap: phone ? 1.6 : 1.6, exposure: 1.0,
     // The lamps are always above the picture, however tall it is
     size() { mark.size(); const high = Math.max(12.5, mark.view.top + 3.4); beams.forEach((b) => { b.scale.y = high; b.position.y = high / 2 - 0.35; }); },
     tick(dt, now) {
       t += dt;
+      if (later < cast.length && part === 'out') { gap -= dt; if (gap < 0) { gap = 0.5; pal.make(cast[later]); later += 1; } }
       beams.forEach((b, i) => { b.material.uniforms.t.value = now + i * 40; });
       if (part === 'covered') {
         pal.root.visible = false;
