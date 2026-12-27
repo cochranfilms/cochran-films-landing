@@ -120,39 +120,77 @@ const crew = $('[data-crew]');
 if (crew) {
   const asks = $$('[data-ask]', crew);
   const answer = $('[data-answer]', crew);
+  const stage = $('.br-crew__stage', crew);
+  const track = $('.br-crew__track', crew);
   const LINES = {
     plan: ['One sentence in. Byte writes the bill. The Operator holds the day, makes the folders and starts the gallery.', 'byte-invoice', 'operator-notes'],
     owe: ['Byte looks at the real invoices and answers with names, amounts and dates.', 'byte-finance', 'operator-ready'],
     day: ['Late invoices, messages waiting for an answer and what’s coming up, in one short list.', 'byte-mail', 'operator-slate'],
     flow: ['They find the right steps and show you every one. It stays off until you turn it on.', 'byte-ready', 'operator-photos'],
   };
+  /** What they do in each part of the story: they are glad to see you, listen, sort, show the plan, wait for the yes, and celebrate. */
+  const MOODS = { hello: 'act', say: 'listening', split: 'working', plan: 'presenting', yes: 'waiting', made: 'done', turn: 'act' };
+  /** When each part starts, as a share of the scroll. scripts/site/scenes/job.js moves things at the same times. */
+  const PARTS = [['turn', 0.885], ['made', 0.731], ['yes', 0.632], ['plan', 0.467], ['split', 0.248], ['say', 0.086], ['hello', 0]];
   /** The two of them, once they are up and moving */
   const cast = [];
   let turn = 0;
-  const act = (pose, mood) => cast.forEach((c) => c.show.change({ pose: pose[c.i], mood, theme: 'dark' }));
+  let beat = 'hello';
+  let asked = false;
+  const START = ['operator-notes', 'byte-invoice'];
+  const act = (pose, mood) => cast.forEach((c) => { c.el.dataset.pose = pose[c.i]; c.show.change({ pose: pose[c.i], mood, theme: 'dark' }); });
   const say = async (key) => {
     const mine = turn += 1;
     asks.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ask === key)));
     const [words, byte, operator] = LINES[key];
     const pose = [operator, byte];
-    if (cast.length) { act(pose, 'thinking'); await wait(1000); if (mine !== turn) return; act(pose, 'working'); await wait(1100); if (mine !== turn) return; }
+    if (cast.length) { act(pose, 'thinking'); await wait(700); if (mine !== turn) return; }
+    crew.dispatchEvent(new CustomEvent('job:ask', { detail: key }));
     $$('[data-screen]', crew).forEach((p) => { p.hidden = p.dataset.screen !== key; });
     answer.textContent = words;
-    if (cast.length) { act(pose, 'done'); await wait(2600); if (mine === turn) act(pose, 'act'); }
+    if (cast.length) { act(pose, 'presenting'); await wait(3200); if (mine === turn) act(pose, 'act'); }
   };
-  asks.forEach((b) => b.addEventListener('click', () => say(b.dataset.ask)));
-  if (!saver()) near(crew, '700px', async () => {
+  asks.forEach((b) => b.addEventListener('click', () => { asked = true; say(b.dataset.ask); }));
+  const pinned = () => document.documentElement.classList.contains('cx-3d') && !crew.classList.contains('is-flat');
+  const tell = (p) => {
+    const next = PARTS.find(([, from]) => p >= from)[0];
+    if (next === beat) return;
+    beat = next;
+    stage.dataset.beat = beat;
+    turn += 1;
+    act(START, MOODS[beat]);
+    // The first time, they show how it works
+    if (beat === 'turn' && !asked) { const mine = turn; setTimeout(() => { if (mine === turn && !asked) { asked = true; say('owe'); } }, 900); }
+  };
+  crew.addEventListener('job:at', (e) => tell(e.detail));
+  // Until the 3D is ready the words follow the page by themselves
+  const read = () => {
+    if (!pinned() || crew.classList.contains('is-live')) return;
+    const r = track.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    tell(Math.min(1, Math.max(0, ((parseFloat(getComputedStyle(stage).top) || 0) - r.top) / Math.max(1, r.height - stage.offsetHeight))));
+  };
+  addEventListener('scroll', read, { passive: true });
+  read();
+  // Somebody using the keyboard gets to the questions before the scroll does
+  $('.br-turn', crew).addEventListener('focusin', () => {
+    if (!pinned() || beat === 'turn') return;
+    const r = track.getBoundingClientRect();
+    scrollTo({ top: scrollY + r.top - parseFloat(getComputedStyle(stage).top) + (r.height - stage.offsetHeight) * 0.97, behavior: 'instant' });
+  });
+  if (!saver()) near(crew, '900px', async () => {
     try {
       const { perform, canPerform } = await import(/* cf:companions */'/js/companions.js?v=0144f706'/* /cf:companions */);
       if (!canPerform()) return;
       // Flare in the corner gives them the room while they are on screen (see share() in cf.js)
-      new IntersectionObserver((rows) => { window.cxShare = rows[rows.length - 1].isIntersecting ? Infinity : 0; }).observe($('.br-card__stage', crew));
-      $$('[data-live]', crew).forEach((el, i) => {
+      new IntersectionObserver((rows) => { window.cxShare = rows[rows.length - 1].isIntersecting ? Infinity : 0; }).observe(stage);
+      ['operator', 'byte'].forEach((who, i) => {
+        const el = $(`[data-stand="${who}"] .br-live`, crew);
         const canvas = document.createElement('canvas');
         canvas.setAttribute('aria-hidden', 'true');
         el.append(canvas);
-        const c = { i, show: null };
-        c.show = perform(canvas, { pose: el.dataset.live, mood: 'act', theme: 'dark' }, () => { el.classList.add('is-on'); cast.push(c); }, () => { el.classList.remove('is-on'); canvas.remove(); const n = cast.indexOf(c); if (n >= 0) cast.splice(n, 1); });
+        const c = { i, el, show: null };
+        c.show = perform(canvas, { pose: el.dataset.live, mood: MOODS[beat], theme: 'dark' }, () => { el.classList.add('is-on'); cast.push(c); }, () => { el.classList.remove('is-on'); canvas.remove(); const n = cast.indexOf(c); if (n >= 0) cast.splice(n, 1); });
       });
     } catch { /* the pictures stay */ }
   });

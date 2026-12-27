@@ -30,6 +30,7 @@ const DAY = {
   rulebook: () => import('./rulebook.js'),
   maker: () => import('./maker.js'),
   wired: () => import('./wired.js'),
+  job: () => import('./job.js'),
 };
 /* Their code comes along at once, so that no scene waits for its turn and then for the network too. */
 document.querySelectorAll('[data-scene]').forEach((el) => DAY[/** @type {HTMLElement} */ (el).dataset.scene]?.().catch(() => { /* asked for again when it is needed */ }));
@@ -243,6 +244,7 @@ class Mount {
       if (performance.now() - since > 5) { await breathe(el); if (this.gone) { this.act.off?.(); return; } since = performance.now(); }
       s.renderer.initTexture(t);
     }
+    s.renderer.toneMapping = this.act.tone ?? ACESFilmicToneMapping; // it is part of what gets built
     if (s.renderer.compileAsync) await Promise.race([Promise.all([[this.act.scene, this.act.camera], ...(this.act.also || [])].map(([a, b]) => s.renderer.compileAsync(a, b))), pause(3000)]);
     await quiet(el);
     if (this.gone) { this.act.off?.(); return; }
@@ -329,6 +331,7 @@ class Mount {
     renderer.setViewport(0, 0, W, H);
     renderer.setScissor(0, 0, W, H);
     renderer.toneMappingExposure = this.act.exposure || 1;
+    renderer.toneMapping = this.act.tone ?? ACESFilmicToneMapping;
     this.drawn += 1;
     renderer.shadowMap.autoUpdate = !this.thrift || this.drawn % 2 === 1;
     // Without this, three leaves moving pieces where they were on every frame that has no new shadow (see draw() in cue/index.js).

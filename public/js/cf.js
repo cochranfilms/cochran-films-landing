@@ -191,7 +191,7 @@ function steady(cue) {
   }, 1000);
 }
 function load() {
-  if (!loaded) loaded = import(/* cf:cue */'/js/cue.js?v=7a139ecf'/* /cf:cue */).then(() => { steady(window.CFCue); window.CFCue.wear(outfit()); return window.CFCue.ready(); }).then(() => window.CFCue).catch(() => null);
+  if (!loaded) loaded = import(/* cf:cue */'/js/cue.js?v=9664451d'/* /cf:cue */).then(() => { steady(window.CFCue); window.CFCue.wear(outfit()); return window.CFCue.ready(); }).then(() => window.CFCue).catch(() => null);
   return loaded;
 }
 /**
@@ -257,7 +257,7 @@ if (scenes.length) {
     close.unobserve(r.target);
     bring().then((m) => m.mount(r.target)).catch(() => r.target.classList.add('is-flat'));
   }), { rootMargin: '220% 0px' });
-  const code = /* cf:scenes */'/js/scenes.js?v=9d1674fb'/* /cf:scenes */;
+  const code = /* cf:scenes */'/js/scenes.js?v=5534449b'/* /cf:scenes */;
   const bring = () => import(code);
   const watch = () => {
     // The code comes along during the opening film, so it only has to be run afterwards.
