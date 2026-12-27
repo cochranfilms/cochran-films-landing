@@ -322,6 +322,19 @@ export default async function job({ el, canvas, picture, renderer, phone: small,
     if (Math.abs(goal - p) < 0.0002 && Math.abs(speed) < 0.0004) { p = goal; speed = 0; }
   }
 
+  /** Where the page put the two of them, before we move them. */
+  function findHomes() {
+    const all = stage.getBoundingClientRect();
+    homes = stands.map((one, i) => {
+      one.style.transform = ''; lives[i].style.transform = '';
+      const b = lives[i].getBoundingClientRect();
+      return [b.left + b.width / 2 - all.left, b.bottom - all.top, b.height];
+    });
+  }
+  // The page puts them somewhere else until this is ready, so look again when it is.
+  const ready = () => { findHomes(); tick(0, clock); if (el.dataset.asked) asked({ detail: el.dataset.asked }); };
+  el.addEventListener('scene:live', ready);
+
   function tick(dt, time) {
     // By the clock, so a slow computer shows fewer pictures and not a later story
     const real = dt > 0 && time - clock < 0.4 ? time - clock : dt; clock = time;
@@ -501,7 +514,6 @@ export default async function job({ el, canvas, picture, renderer, phone: small,
     scene, camera, cap: small ? 1.6 : 1.75, exposure: 1, tone: NeutralToneMapping, watch: stage, textures: [plan, made],
     size(width, height) {
       w = width; h = height;
-      const all = stage.getBoundingClientRect();
       room.h = stage.offsetHeight; room.head = parseFloat(getComputedStyle(stage).top) || 0;
       now = layout(w, h, (lines.offsetTop + Math.max(...others.map((one) => one.offsetHeight))) / h);
       camera.aspect = w / h;
@@ -524,7 +536,7 @@ export default async function job({ el, canvas, picture, renderer, phone: small,
       const box = [panel.offsetLeft, panel.offsetTop, panel.offsetWidth];
       if (now.tall) {
         const A = box[1] - 6; const k = clamp((A * 0.37) / (now.stand[0] * u), 0.45, 1.15);
-        const size = Math.min((A * 0.86) / (u * k * TALL), (w * 0.62) / (u * k * WIDE));
+        const size = Math.min((A * 0.78) / (u * k * TALL), (w * 0.62) / (u * k * WIDE));
         frames.turn = { k, x: w / 2, y: A - Math.min(40, A * 0.09), out: Math.min(1.9, w / 2 / (u * k) - 1.02), phone: { at: new Vector3(0, 0.2 + (size * TALL) / 2, -0.5), size }, ring: Math.min(size * TALL * 0.56, (w / (u * k)) * 0.47) };
       } else {
         const from = box[0] + box[2] + 34; const free = w - from - 26; const g = (now.phone.size * WIDE) / 2 + 1.16;
@@ -532,19 +544,14 @@ export default async function job({ el, canvas, picture, renderer, phone: small,
         frames.turn = { k, x: from + free / 2, y: Math.min(h - 60, (h + 4.3 * u * k) / 2 + 6), out: g, phone: { at: now.phone.at.clone().setZ(-0.1), size: now.phone.size }, ring: 2.5 };
       }
       place();
-      // Where the page put them, before we move them.
-      homes = stands.map((one, i) => {
-        one.style.transform = ''; lives[i].style.transform = '';
-        const b = lives[i].getBoundingClientRect();
-        return [b.left + b.width / 2 - all.left, b.bottom - all.top, b.height];
-      });
+      findHomes();
     },
     /** The busiest moment, for the speed test. */
     peak() { forced = 0.62; tick(0, 0); forced = -1; },
     tick,
     off() {
       lamps.off();
-      el.removeEventListener('job:ask', asked); stage.removeEventListener('pointermove', over); stage.removeEventListener('pointerleave', away);
+      el.removeEventListener('job:ask', asked); el.removeEventListener('scene:live', ready); stage.removeEventListener('pointermove', over); stage.removeEventListener('pointerleave', away);
       stands.forEach((one, i) => { one.style.transform = ''; lives[i].style.transform = ''; lives[i].style.filter = ''; tags[i].style.transform = ''; });
     },
   };

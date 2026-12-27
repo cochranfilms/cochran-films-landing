@@ -145,6 +145,7 @@ if (crew) {
     const [words, byte, operator] = LINES[key];
     const pose = [operator, byte];
     if (cast.length) { act(pose, 'thinking'); await wait(700); if (mine !== turn) return; }
+    crew.dataset.asked = key; // for a scene that starts later
     crew.dispatchEvent(new CustomEvent('job:ask', { detail: key }));
     $$('[data-screen]', crew).forEach((p) => { p.hidden = p.dataset.screen !== key; });
     answer.textContent = words;
