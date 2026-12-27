@@ -47,6 +47,9 @@
     },
     "api/admin/email-templates.js": {
       "maxDuration": 60
+    },
+    "api/search/indexnow.js": {
+      "maxDuration": 15
     }
   },
   "redirects": [
@@ -197,9 +200,33 @@
     }
   ],
   "headers": [
-    { "source": "/js/three-(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
-    { "source": "/assets/open/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
-    { "source": "/assets/fonts/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    {
+      "source": "/js/three-(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/open/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
     {
       "source": "/assets/careers/frames/(.*)",
       "headers": [
@@ -224,6 +251,24 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/((?!assets/|js/|css/|api/).*)",
+      "headers": [
+        {
+          "key": "Content-Language",
+          "value": "en-US"
+        }
+      ]
+    },
+    {
+      "source": "/assets/video/branding-(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
         }
       ]
     }
@@ -316,6 +361,12 @@
     {
       "source": "/work/rice-way-challenge",
       "destination": "/work/rice-way-challenge.html"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/search/indexnow",
+      "schedule": "17 11 * * *"
     }
   ]
 }

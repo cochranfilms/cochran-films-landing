@@ -1,50 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://www.cochranfilms.com/</loc>
-    <lastmod>2026-08-02</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://www.cochranfilms.com/systems</loc>
-    <lastmod>2026-08-02</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
     <loc>https://www.cochranfilms.com/services</loc>
-    <lastmod>2026-08-02</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.cochranfilms.com/pricing</loc>
-    <lastmod>2026-08-02</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.cochranfilms.com/portfolio</loc>
-    <lastmod>2026-08-02</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.cochranfilms.com/contact</loc>
-    <lastmod>2026-08-02</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.cochranfilms.com/privacy-policy</loc>
-    <lastmod>2026-08-02</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
     <loc>https://www.cochranfilms.com/careers</loc>
-    <lastmod>2026-09-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image><image:loc>https://www.cochranfilms.com/assets/careers/roster-crew.jpg</image:loc><image:title>Film crew inside a dim room</image:title></image:image>
@@ -59,23 +59,17 @@
   </url>
   <url>
     <loc>https://www.cochranfilms.com/resume</loc>
-    <lastmod>2026-08-02</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.cochranfilms.com/blog/</loc>
-    <lastmod>2026-10-08</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-      <url>
-      <url>
-      <url>
-      <url>
-      <url>
-      <url>
     <loc>https://www.cochranfilms.com/blog/posts/price-the-finished-job.html</loc>
     <lastmod>2026-10-08</lastmod>
     <changefreq>monthly</changefreq>
@@ -305,7 +299,7 @@
   </url>
   <url>
     <loc>https://www.cochranfilms.com/terms</loc>
-    <lastmod>2026-09-22</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -364,18 +358,18 @@
     <priority>0.6</priority>
   </url>
 
-  <url><loc>https://www.cochranfilms.com/event-photo-printing-atlanta</loc><lastmod>2026-09-25</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.cochranfilms.com/videographer-douglasville</loc><lastmod>2026-09-25</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.cochranfilms.com/podcast-production-atlanta</loc><lastmod>2026-09-25</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.cochranfilms.com/real-estate-media</loc><lastmod>2026-09-25</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.cochranfilms.com/event-videography-atlanta</loc><lastmod>2026-09-25</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.cochranfilms.com/videographer-atlanta</loc><lastmod>2026-09-25</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.cochranfilms.com/work/dickens-inaugural-ball</loc><lastmod>2026-09-25</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://www.cochranfilms.com/work/iheart-storytime</loc><lastmod>2026-09-25</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://www.cochranfilms.com/work/rice-way-challenge</loc><lastmod>2026-09-25</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.cochranfilms.com/event-photo-printing-atlanta</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.cochranfilms.com/videographer-douglasville</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.cochranfilms.com/podcast-production-atlanta</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.cochranfilms.com/real-estate-media</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.cochranfilms.com/event-videography-atlanta</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.cochranfilms.com/videographer-atlanta</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.cochranfilms.com/work/dickens-inaugural-ball</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.cochranfilms.com/work/iheart-storytime</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.cochranfilms.com/work/rice-way-challenge</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url>
     <loc>https://www.cochranfilms.com/flare</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
     <image:image><image:loc>https://www.cochranfilms.com/assets/og/flare-og.jpg</image:loc><image:title>Flare, the Cochran Films character</image:title></image:image>
@@ -385,6 +379,7 @@
     <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
-    <image:image><image:loc>https://www.cochranfilms.com/assets/share/branding.jpg</image:loc><image:title>Give your brand a face. Then give it a job.</image:title></image:image>
+    <image:image><image:loc>https://www.cochranfilms.com/assets/share/branding.jpg</image:loc><image:title>Branding and 3D mascot design by Cochran Films, Atlanta</image:title></image:image>
+    <video:video><video:thumbnail_loc>https://www.cochranfilms.com/assets/video/branding-wide-cover.webp</video:thumbnail_loc><video:title>From a plain logo to a brand with a face and a job</video:title><video:description>A 56-second film by Cochran Films. A plain coffee shop logo gets a face, a full brand and a 3D mascot, who then goes to work.</video:description><video:content_loc>https://www.cochranfilms.com/assets/video/branding-wide.mp4</video:content_loc><video:duration>56</video:duration><video:publication_date>2026-12-27T08:00:00-05:00</video:publication_date><video:family_friendly>yes</video:family_friendly></video:video>
   </url>
 </urlset>

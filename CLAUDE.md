@@ -8,6 +8,8 @@
 - The site is `public/`. Page headers, footers, icons and version numbers are stamped by `scripts/site/chrome.mjs`, so change them there.
 - 3D: `scripts/site/cue` is Flare, `scripts/site/scenes` is every scene, `scripts/site/companions` is Byte and The Operator.
 - Prices live in `public/data/services-catalog.json` and `public/js/service-builder.js`. Keep both the same, and the words on `/branding` and `/pricing` with them.
+- The film on `/branding` is drawn by `scripts/site/film` (`render.mjs`, then `score.py` for the music, then `finish.mjs`). Its words are also on the page under "Read the film", so change both.
+- `node scripts/site/seo.mjs` reads every page the way Google and Bing do. Run it after changing titles, headings, questions or the sitemap.
 - Emails live in `public/api/_lib/email/templates.js`. After a change, push them to Resend from the admin page.
 
 ## House rules

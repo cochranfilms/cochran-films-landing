@@ -90,7 +90,10 @@ function landing(corner) {
   const onScreen = (el) => { const r = el.getBoundingClientRect(); return r.width > 40 && r.top > -r.height * 0.3 && r.bottom < innerHeight + r.height * 0.45; };
   const home = [...document.querySelectorAll('main .cx-lens')].find(onScreen) || null;
   const homeCue = home ? home.querySelector('.cx-cue[data-cue]') : [...document.querySelectorAll('main .cx-cue[data-cue]')].find(onScreen) || null;
+  // A page that starts with a film: the lens closes to a dot in the middle of it, and the film takes over.
+  const reel = homeCue ? null : [...document.querySelectorAll('main .br-film__screen')].find(onScreen) || null;
   const spot = () => {
+    if (reel) { const r = reel.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: 3 }; }
     // A Flare with no lens around it: land so the two pictures of Flare lie exactly on top of each other.
     if (!home && homeCue) { const r = homeCue.getBoundingClientRect(); const w = (Math.min(r.height, r.width / 0.9)) / 0.92; return { x: r.left + r.width / 2, y: r.top + r.height / 2 - w * 0.065, w }; }
     if (home) { const r = home.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; }

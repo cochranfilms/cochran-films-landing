@@ -383,10 +383,9 @@ sitemap = sitemap.replace(
   /<loc>https:\/\/www\.cochranfilms\.com\/blog\/<\/loc>\s*<lastmod>[^<]*<\/lastmod>/,
   () => `<loc>https://www.cochranfilms.com/blog/</loc>\n    <lastmod>${iso}</lastmod>`
 );
-sitemap = sitemap.replace(
-  "<loc>https://www.cochranfilms.com/blog/posts/",
-  () => `${mapUrl}  <url>\n    <loc>https://www.cochranfilms.com/blog/posts/`
-);
+// The whole <url> goes in front of the first essay's <url>, never inside it.
+sitemap = sitemap.replace(/ *<url>\s*<loc>https:\/\/www\.cochranfilms\.com\/blog\/posts\//, (first) => mapUrl + first);
+if (sitemap.split("<url>").length !== sitemap.split("</url>").length) throw new Error("The sitemap would be broken. Nothing was written to it.");
 writeFileSync(join(root, "public/sitemap.xml"), sitemap);
 
 let home = readFileSync(join(root, "public/index.html"), "utf8");

@@ -13,6 +13,89 @@ const near = (el, room, then) => { const eye = new IntersectionObserver((rows) =
 /** What this browser remembers for the visitor. Private windows remember nothing, and that is fine. */
 const keep = { read(k) { try { return localStorage.getItem(k); } catch { return null; } }, write(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; } catch { return false; } } };
 
+/* ——— The film at the top. It plays by itself without sound, over and over, and only while somebody can see it ——— */
+const film = $('[data-brand-film]');
+if (film) {
+  const root = document.documentElement;
+  const v = /** @type {HTMLVideoElement} */ ($('video', film));
+  const stop = $('[data-film-stop]', film);
+  const sound = $('[data-film-sound]', film);
+  const glow = /** @type {HTMLCanvasElement} */ ($('.br-film__glow', film));
+  const upright = matchMedia('(max-width: 700px) and (orientation: portrait)');
+  let seen = false;     // is it on the screen
+  let held = saver();   // did somebody pause it, or ask for less motion or less data
+  let heard = false;    // has the sound been on yet
+  let light = 0;
+  const FIRST = 1.2;    // where branding-*-start.webp was taken, in seconds (see scripts/site/film/finish.mjs)
+  const cut = () => (upright.matches ? 'tall' : 'wide');
+  // The two smaller files are only for devices with a chip that plays them. Without one the film would stutter, so everybody else gets the plain one.
+  let kind = '';
+  const chip = (async () => {
+    for (const [end, codec] of [['.av1', 'av01.0.09M.08'], ['.hevc', 'hvc1.1.6.L123.B0']]) {
+      const can = await navigator.mediaCapabilities?.decodingInfo({ type: 'file', video: { contentType: `video/mp4; codecs="${codec}"`, width: 1920, height: 1080, bitrate: 3e6, framerate: 60 } }).catch(() => null);
+      if (can?.supported && can.smooth && can.powerEfficient) { kind = end; return; }
+    }
+  })();
+  const load = () => {
+    if (v.dataset.cut === cut()) return;
+    // The first time, it picks up from the very frame in the picture, so there is no blink
+    const at = v.currentTime || (saver() ? 0 : FIRST);
+    v.dataset.cut = cut();
+    v.src = `/assets/video/branding-${cut()}${kind}.mp4`;
+    v.preload = 'auto';
+    v.load();
+    if (at) v.addEventListener('loadedmetadata', () => { v.currentTime = at; }, { once: true });
+  };
+  const label = () => {
+    const off = v.paused;
+    stop.classList.toggle('is-on', off);
+    $('.cx-hide', stop).textContent = off ? 'Play the film' : 'Pause the film';
+    sound.classList.toggle('is-on', !v.muted);
+    $('[data-film-sound-say]', sound).textContent = v.muted ? 'Turn on sound' : 'Turn off sound';
+  };
+  const go = async () => {
+    if (v.dataset.cut !== cut()) { await chip; load(); }
+    try { await v.play(); } catch (e) {
+      if (/** @type {Error} */ (e).name === 'AbortError') return;
+      // Some phones only let it start again without sound, and some not at all until it is tapped
+      if (!v.muted) { v.muted = true; label(); await v.play().catch(() => film.classList.remove('is-soon')); } else film.classList.remove('is-soon');
+    }
+  };
+  v.addEventListener('playing', () => { if (kind && !v.videoWidth) { plain(); return; } film.classList.add('is-rolling'); film.classList.remove('is-soon'); stop.hidden = false; sound.hidden = false; label(); shine(); });
+  // If a device was wrong about its chip, it still gets to see the film. Some say nothing and play only the sound.
+  const plain = () => { if (!kind) { film.classList.remove('is-soon'); return; } kind = ''; delete v.dataset.cut; if (seen && !held) go(); else load(); };
+  v.addEventListener('error', plain);
+  v.addEventListener('pause', label);
+  v.addEventListener('volumechange', label);
+  $('[data-film-play]', film).addEventListener('click', () => { held = false; go(); });
+  stop.addEventListener('click', () => { held = !v.paused; if (held) v.pause(); else go(); });
+  sound.addEventListener('click', () => {
+    v.muted = !v.muted;
+    if (v.muted) return;
+    v.volume = 1;
+    // The music tells the story too, so the first time it starts from the top
+    if (!heard) { heard = true; v.currentTime = 0; }
+    held = false;
+    go();
+  });
+  /* The light it throws on the walls when the screen is wider than the film: twelve pixels, a few times a second. */
+  const pen = glow.getContext('2d');
+  function shine() {
+    clearInterval(light);
+    const wide = film.clientWidth - v.clientWidth > 40;
+    film.classList.toggle('is-lit', wide);
+    if (wide && pen) light = window.setInterval(() => { if (v.paused) { clearInterval(light); return; } pen.globalAlpha = 0.35; try { pen.drawImage(v, 0, 0, 12, 7); } catch { /* no picture yet */ } }, 90);
+  }
+  addEventListener('resize', () => { if (film.classList.contains('is-rolling')) { if (v.dataset.cut !== cut()) { load(); if (!v.paused || (seen && !held)) go(); } shine(); } });
+  const look = () => { if (seen && !document.hidden && !held) go(); else if (!v.paused) v.pause(); };
+  document.addEventListener('visibilitychange', look);
+  if (!held) film.classList.add('is-soon');
+  // The opening film comes first. This one starts loading in the middle of it, so it is ready when the lens opens.
+  const opened = root.classList.contains('cx-opening') ? new Promise((done) => { document.addEventListener('cf:opened', done, { once: true }); setTimeout(done, 6500); }) : Promise.resolve();
+  if (!held) wait(root.classList.contains('cx-opening') ? 2200 : 0).then(() => chip).then(load);
+  opened.then(() => new IntersectionObserver((rows) => { seen = rows[rows.length - 1].isIntersecting; look(); }, { threshold: 0.25 }).observe(film.querySelector('.br-film__screen')));
+}
+
 /* ——— The cloth ——— */
 const WHO = { coffee: ['Perk', 'for a coffee shop'], gym: ['Clank', 'for a gym'], garden: ['Sprout', 'for a garden shop'], paint: ['Dab', 'for a painter'], bakery: ['Swirl', 'for a bakery'], home: ['Shingle', 'for a real estate agent'] };
 const hero = $('[data-scene="unveil"]');

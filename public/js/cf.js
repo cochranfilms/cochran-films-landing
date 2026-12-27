@@ -688,6 +688,7 @@ function guide() {
   };
   const io = new IntersectionObserver((rows) => { rows.forEach((r) => { if (r.isIntersecting) big.add(r.target); else big.delete(r.target); }); place(); }, { threshold: 0.3 });
   cues.forEach((el) => { if (!el.closest('.cx-menu')) io.observe(el); });
+  $$('[data-own-corner]').forEach((el) => io.observe(el)); // something else has a button in that corner
   const watch = () => { const p = scrollY > innerHeight * 0.45 || document.body.scrollTop > 300; if (p !== past) { past = p; place(); } };
   addEventListener('scroll', watch, { passive: true, capture: true });
   watch();
@@ -820,7 +821,7 @@ $$('[data-replay]').forEach((b) => b.addEventListener('click', () => { scrollTo(
 
 /* ——— The opening. The line in <head> decides if this visit gets it (scripts/site/chrome.mjs). ——— */
 if (root.classList.contains('cx-opening')) {
-  import(/* cf:open */'/js/open.js?v=e7790a27'/* /cf:open */)
+  import(/* cf:open */'/js/open.js?v=325ee52e'/* /cf:open */)
     .then((m) => m.open({ iris, live, lite, calm, corner, resting: outfit().rest }))
     .catch(() => { root.classList.remove('cx-opening'); document.dispatchEvent(new CustomEvent('cf:opened')); });
 }
