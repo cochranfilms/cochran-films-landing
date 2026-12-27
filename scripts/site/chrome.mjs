@@ -38,7 +38,7 @@ const brand = (n) => `<svg class="cx-icon" viewBox="0 0 24 24" aria-hidden="true
 
 const hash = (file) => createHash('sha256').update(readFileSync(join(PUB, file))).digest('hex').slice(0, 8);
 
-const NAV = [['Home', '/'], ['Services', '/services'], ['Portfolio', '/portfolio'], ['Systems', '/systems'], ['Pricing', '/pricing'], ['Blog', '/blog/'], ['Careers', '/careers'], ['Contact', '/contact']];
+const NAV = [['Home', '/'], ['Services', '/services'], ['Portfolio', '/portfolio'], ['Systems', '/systems'], ['Characters', '/characters'], ['Pricing', '/pricing'], ['Blog', '/blog/'], ['Careers', '/careers'], ['Contact', '/contact']];
 /** Under the big links in the phone menu. */
 const SMALL = [['Resume', '/resume'], ['Meet Flare', '/flare']];
 
@@ -96,7 +96,7 @@ function band(name) {
 
 const COLS = [
   ['Make something', [['Event video', '/event-videography-atlanta'], ['Podcasts', '/podcast-production-atlanta'], ['Print booth', '/event-photo-printing-atlanta'], ['Real estate', '/real-estate-media'], ['Atlanta videographer', '/videographer-atlanta'], ['Douglasville videographer', '/videographer-douglasville'], ['Build a package', '/pricing']]],
-  ['Studio', [['Services', '/services'], ['Portfolio', '/portfolio'], ['Systems', '/systems'], ['60/40 partnership', '/systems#partnership'], ['Blog', '/blog/'], ['Careers', '/careers'], ['Cody’s resume', '/resume'], ['Meet Flare', '/flare']]],
+  ['Studio', [['Services', '/services'], ['Portfolio', '/portfolio'], ['Systems', '/systems'], ['Brand characters', '/characters'], ['60/40 partnership', '/systems#partnership'], ['Blog', '/blog/'], ['Careers', '/careers'], ['Cody’s resume', '/resume'], ['Meet Flare', '/flare']]],
   ['Our family', [['Creator Collective', 'https://www.creatorcollective.media/'], ['Course Creator Academy', 'https://coursecreatoracademy.org/'], ['cochranfilms.studio', 'https://cochranfilms.studio'], ['Google reviews', 'https://maps.app.goo.gl/hdZVSuKzztsKMKo28']]],
 ];
 

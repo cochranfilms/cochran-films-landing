@@ -6,8 +6,9 @@
  */
 import { DoubleSide, Group, Mesh, MeshStandardMaterial, PlaneGeometry, ShaderMaterial, Vector3 } from 'three';
 
-/* His own camera, from cue/index.js: FRAMES.full and a 19 degree lens. */
-const EYE = { x: -0.04, y: 2.5, d: 19.2 };
+/* His own camera, from cue/index.js: FRAMES.full, or FRAMES.roomy with more air over his head, and a 19 degree lens. */
+const FULL = { x: -0.04, y: 2.5, d: 19.2 };
+const ROOMY = { x: 0, y: 2.5, d: 21.3 };
 const TAN = Math.tan((9.5 * Math.PI) / 180);
 export const TILT = 0.055;
 
@@ -15,6 +16,7 @@ export class Mark {
   /** el: the section. canvas: the scene's own. The camera is moved for you. */
   constructor({ el, canvas, camera, near = 1, far = 90 }) {
     this.host = /** @type {any} */ (el.querySelector('.cx-cue'));
+    this.eye = this.host.dataset.cueFrame === 'roomy' ? ROOMY : FULL;
     this.canvas = canvas;
     this.camera = camera;
     this.near = near;
@@ -30,21 +32,21 @@ export class Mark {
     const { canvas, host, camera, near, far } = this;
     const c = canvas.getBoundingClientRect();
     const r = host.getBoundingClientRect();
-    this.unit = r.height / (2 * EYE.d * TAN);
+    this.unit = r.height / (2 * this.eye.d * TAN);
     const x = r.left + r.width / 2;
     const y = r.top + r.height / 2;
     const k = (near * TAN * 2) / r.height;
     camera.projectionMatrix.makePerspective((c.left - x) * k, (c.right - x) * k, (y - c.top) * k, (y - c.bottom) * k, near, far);
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     // What the picture shows, in his units, at the depth he stands
-    this.view = { left: (c.left - x) / this.unit + EYE.x, right: (c.right - x) / this.unit + EYE.x, top: (y - c.top) / this.unit + EYE.y, bottom: (y - c.bottom) / this.unit + EYE.y };
+    this.view = { left: (c.left - x) / this.unit + this.eye.x, right: (c.right - x) / this.unit + this.eye.x, top: (y - c.top) / this.unit + this.eye.y, bottom: (y - c.bottom) / this.unit + this.eye.y };
     this.place();
   }
 
   place() {
     const { camera, at } = this;
-    camera.position.set(at.x + EYE.x, at.y + EYE.y + EYE.d * TILT, at.z + EYE.d);
-    camera.lookAt(at.x + EYE.x, at.y + EYE.y, at.z);
+    camera.position.set(at.x + this.eye.x, at.y + this.eye.y + this.eye.d * TILT, at.z + this.eye.d);
+    camera.lookAt(at.x + this.eye.x, at.y + this.eye.y, at.z);
     camera.updateMatrixWorld();
   }
 

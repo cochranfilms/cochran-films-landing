@@ -56,7 +56,12 @@ function renderCheckoutPage() {
   if (summary && services.length) {
     summary.hidden = false;
     summary.innerHTML =
-      services.map((s) => line(s.name || s.title || 'Service', s.price != null ? s.price : s.lineTotal)).join('') +
+      services.map((s) => {
+        // Two of something shows as "× 2" with what both cost together, so the lines add up to the total
+        const n = Number(s.quantity) || 1;
+        const name = `${s.name || s.title || 'Service'}${n > 1 ? (s.isHourly ? ` (${n} hours)` : ` × ${n}`) : ''}`;
+        return line(name, s.price != null ? Number(s.price) * n : s.lineTotal);
+      }).join('') +
       line('Total due now', payload.total);
   }
 

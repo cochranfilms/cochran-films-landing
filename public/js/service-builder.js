@@ -85,6 +85,12 @@
         'ignite-brand': { name: 'Ignite', price: 1200, duration: 'Logo + landing page + strategy', icon: 'fas fa-fire', category: 'branding' },
         'collaborate-brand': { name: 'Collaborate', price: 2400, duration: 'Multi-page site + social setup', icon: 'fas fa-handshake', category: 'branding' },
         'transform-brand': { name: 'Transform', price: 4500, duration: 'E-commerce + automation', icon: 'fas fa-rocket', category: 'branding' },
+        'character-cameo': { name: 'Cameo Character', price: 3500, duration: '3D character + 12 pictures + rule book', icon: 'fas fa-star', category: 'characters' },
+        'character-costar': { name: 'Co-star Character', price: 7500, duration: 'Cameo + live on your website and emails', icon: 'fas fa-wand-magic-sparkles', category: 'characters' },
+        'character-lead': { name: 'Lead Character', price: 15000, duration: 'Co-star + new website + short films', icon: 'fas fa-crown', category: 'characters' },
+        'character-outfit': { name: 'Extra Character Outfit', price: 400, duration: 'One new outfit', icon: 'fas fa-shirt', category: 'characters' },
+        'character-moves': { name: 'More Character Moves', price: 600, duration: 'Four new poses or tricks', icon: 'fas fa-person-running', category: 'characters' },
+        'character-film': { name: 'Extra Character Film', price: 1500, duration: 'One short film', icon: 'fas fa-clapperboard', category: 'characters' },
 
         // On-Site Printing, 4×6
         'quick-print-4x6': { name: 'Quick Print Booth (4×6)', price: 500, duration: 'Up to 100 prints', icon: 'fas fa-print', category: 'printing' },
@@ -258,6 +264,7 @@
         'event-packages': ['event', 'events', 'party', 'nightlife', 'club', 'gala', 'wedding', 'photo', 'photographer', 'video', 'videographer', 'photo and video', 'bundle', 'package', 'packages', 'recap', 'reel', 'vertical', 'holiday', 'rush', 'add-on'],
         photography: ['photography', 'photographer', 'photo', 'photos', 'shoot', 'camera', 'gallery', 'coverage', 'portrait', 'wedding', 'event photos', 'digital photos'],
         videography: ['video', 'videography', 'videos', 'film', 'filming', 'filmmaker', 'event', 'events', 'podcast', 'podcasts', 'commercial', 'commercials', 'production', 'recap', 'live', 'edit', 'editing', 'raw files', 'hourly', 'camera', 'broadcast'],
+        characters: ['character', 'characters', 'mascot', 'mascots', 'flare', '3d', 'cartoon', 'brand', 'cameo', 'co-star', 'costar', 'lead', 'outfit', 'animation'],
         branding: ['brand', 'branding', 'logo', 'identity', 'strategy', 'social', 'ignite', 'collaborate', 'transform', 'crm'],
         printing: ['print', 'printing', 'booth', 'prints', '4x6', '5x7', 'snap', 'station', 'media roll', 'backdrop', 'sleeves', 'onsite', 'on-site'],
         retainer: ['retainer', 'monthly', 'subscription', 'content', 'package', 'packages', 'fast frame', 'cinematic', 'masterpiece', 'spotlight'],
@@ -269,6 +276,7 @@
         photography: 'photography photos',
         videography: 'video videography film',
         branding: 'branding brand',
+        characters: 'characters character mascot',
         printing: 'printing print booth',
         retainer: 'retainer monthly content',
       };
@@ -491,7 +499,7 @@
           item.dataset.searchText = buildServiceSearchBlob(key, data, description, features);
           item.dataset.searchOwn = normalizeSearchText([
             key.replace(/-/g, ' '), title, data.name, data.duration, description, ...(features || []),
-            ({ website: 'website websites site web', photography: 'photo photos photography photographer', videography: 'video videos videography film', branding: 'brand branding', printing: 'print prints printing', retainer: 'retainer monthly content' })[data.category] || '',
+            ({ website: 'website websites site web', photography: 'photo photos photography photographer', videography: 'video videos videography film', branding: 'brand branding', characters: 'character characters mascot mascots flare', printing: 'print prints printing', retainer: 'retainer monthly content' })[data.category] || '',
             data.subcategory === 'white-label' ? 'white label white-label agency partner reseller' : '',
           ].join(' '));
           item.dataset.formatted = 'true';
@@ -623,7 +631,7 @@
           const params = new URLSearchParams(window.location.search);
           const categoryParam = (params.get('category') || '').trim().toLowerCase();
           const preselectRaw = (params.get('preselect') || '').trim();
-          const allowedCategories = new Set(['event-packages', 'website', 'photography', 'videography', 'branding', 'printing', 'retainer']);
+          const allowedCategories = new Set(['event-packages', 'website', 'photography', 'videography', 'branding', 'characters', 'printing', 'retainer']);
 
           if (categoryParam && allowedCategories.has(categoryParam)) {
             currentCategory = categoryParam;

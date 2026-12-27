@@ -65,7 +65,7 @@ html.cx-lock, html.cx-lock body { overflow: hidden; }
 .cx-nav a:hover { background: rgba(255, 255, 255, 0.09); color: #fff; }
 .cx-nav > a[aria-current]::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 5px; height: 3px; border-radius: 3px; background: var(--cx-gold); }
 .cx-nav [aria-current] { color: #fff; }
-.cx-head__book { margin-left: 0; }
+.cx-head__book { margin-left: 0; white-space: nowrap; }
 .cx-head__home { display: none; place-items: center; width: 44px; height: 44px; border-radius: 14px; color: #fff; font-size: 20px; }
 .cx-head__home:hover { background: rgba(255, 255, 255, 0.09); }
 .cx-head__home[aria-current] { color: var(--cx-gold); }
@@ -171,6 +171,7 @@ html.cx-lock, html.cx-lock body { overflow: hidden; }
 
 @keyframes cx-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 
+@media (max-width: 1220px) { .cx-nav a { padding: 0 9px; font-size: 15px; } }
 @media (max-width: 1040px) {
   .cx-nav { display: none; }
   .cx-head__home { display: grid; margin-left: auto; }

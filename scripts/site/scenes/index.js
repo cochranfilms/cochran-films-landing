@@ -16,7 +16,7 @@ const MAKERS = {
   prints,
   room,
 };
-/* Meet Flare, and The One Take on the portfolio. Only those pages have these, so only those pages download them. */
+/* Meet Flare, Characters, and The One Take on the portfolio. Only those pages have these, so only those pages download them. */
 const DAY = {
   take: () => import('./take/index.js'),
   yours: () => import('./take/yours.js'),
@@ -24,6 +24,11 @@ const DAY = {
   flightcase: () => import('./flightcase.js'),
   backlot: () => import('./backlot.js'),
   premiere: () => import('./premiere.js'),
+  // Characters
+  unveil: () => import('./unveil.js'),
+  making: () => import('./making.js'),
+  rulebook: () => import('./rulebook.js'),
+  maker: () => import('./maker.js'),
 };
 const mounts = new Set();
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
