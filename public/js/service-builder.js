@@ -360,7 +360,7 @@
           if (!header || !info) return;
 
           const description = info.querySelector('p')?.textContent || '';
-          const title = info.querySelector('h4')?.textContent?.trim() || data.name;
+          const title = info.querySelector('h3')?.textContent?.trim() || data.name;
           const isWhiteLabel =
             data.subcategory === 'white-label' || item.dataset.subcategory === 'white-label';
           let features = parseServiceFeatures(description);
@@ -391,7 +391,7 @@
             }
             header.appendChild(headerTop);
 
-            const titleEl = document.createElement('h4');
+            const titleEl = document.createElement('h3');
             titleEl.className = 'service-item-title service-item-title--white-label';
             const shortName = title.replace(/^White-Label\s+/i, '').trim();
             titleEl.innerHTML = `<span class="service-title-eyebrow">White-Label</span><span class="service-title-main">${shortName}</span>`;
@@ -400,7 +400,7 @@
             if (existingBadge) existingBadge.remove();
             if (icon) header.appendChild(icon);
 
-            const titleEl = document.createElement('h4');
+            const titleEl = document.createElement('h3');
             titleEl.className = 'service-item-title';
             applyServiceCardTitle(titleEl, title);
             header.appendChild(titleEl);
@@ -1085,7 +1085,7 @@
                   <i class="${service.icon}"></i>
                 </div>
                 <div class="selected-service-details">
-                  <h5>${service.name}</h5>
+                  <h3>${service.name}</h3>
                   <p>${service.isHourly ? `$${service.price.toLocaleString()}/hr` : service.quantity > 1 ? `$${service.price.toLocaleString()} each` : service.duration}</p>
                 </div>
               </div>
@@ -1430,7 +1430,7 @@
                   ${invoiceData.services.map(service => `
                     <div class="invoice-item">
                       <div class="item-details">
-                        <h4>${service.name}</h4>
+                        <h3>${service.name}</h3>
                         <p>${service.duration}</p>
                       </div>
                       <div class="item-price">
