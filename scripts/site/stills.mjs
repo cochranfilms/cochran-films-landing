@@ -33,7 +33,7 @@ await page.goto(base);
 await page.evaluate(() => Promise.all([document.fonts.load('800 40px Poppins'), document.fonts.load('700 40px Inter')]));
 await page.addScriptTag({ url: '/js/cue.js', type: 'module' });
 await page.waitForFunction('window.CFCue');
-// His velvet, knit and fur are painted first. A picture taken before that would be bare.
+// His grain and fur are painted first. A picture taken before that would be bare.
 await page.evaluate(() => window.CFCue.ready());
 /** @type {Record<string, any[]>} */
 const jobs = Object.fromEntries(Object.entries(STILLS).map(([name, [pose, frame, w, h, board]]) => [`flare/${name}`, [pose, frame, w, h, board, 'cream', false, 0.9]]));

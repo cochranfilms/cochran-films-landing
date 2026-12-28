@@ -1,5 +1,5 @@
 /**
- * Makes every picture on /characters that is not live: the samples and the covered figure for people who don't get 3D, the
+ * Makes every picture on /branding that is not live: the samples and the covered figure for people who don't get 3D, the
  * drawing and the clay of Flare, and the pages of his rule book. All of it comes from the same scenes and the same Flare.
  *   node characters.mjs                 everything
  *   node characters.mjs samples made    only those parts (samples, made, book)
@@ -85,7 +85,7 @@ async function live(path, w, h) {
 
 /* ——— Flare on paper and in clay ——— */
 async function made() {
-  const p = await live('/characters', 1500, 1000);
+  const p = await live('/branding', 1500, 1000);
   await p.addStyleTag({ content: '.cx-guide, .cx-head { display: none !important; } .ch-made__in { visibility: hidden; }' });
   for (const [name, f] of [['flare-drawing', 0.16], ['flare-clay', 0.595]]) {
     await p.evaluate((k) => { const r = document.querySelector('.ch-made').getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * k, behavior: 'instant' }); }, f);
@@ -132,7 +132,7 @@ const BOOK = {
   async rules() {
     const c = [['Brand gold', '#ffb200', '#12100b'], ['Deep gold', '#dc7600', '#12100b'], ['Set black', '#1d1a1c', '#fff'], ['Cream', '#f3ebdd', '#12100b']];
     await sheet('rules', `<div class="half l">${c.map(([n, h, t]) => `<div class="chip" style="background:${h};color:${t}"><b>${n}</b><span>${h}</span></div>`).join('')}</div>
-      <div class="half r"><div style="padding:60px 60px 0"><h1>The rules.</h1><h2 class="yes">Always</h2><p>Leave room around him.</p><p>Keep him matte. Only glass, brass and steel shine.</p><p>Check him at phone size.</p><h2 class="no">Never</h2><p>Make him glossy or flat.</p><p>Draw an outline around him.</p><p>Put a box behind the mark on his chest.</p></div><div class="ruler">${flare('stand')}</div></div>`,
+      <div class="half r"><div style="padding:60px 60px 0"><h1>The rules.</h1><h2 class="yes">Always</h2><p>Leave room around him.</p><p>Keep him matte. Only the glass in his eyes shines.</p><p>Check him at phone size.</p><h2 class="no">Never</h2><p>Make him glossy or flat.</p><p>Draw an outline around him.</p><p>Put a box behind the mark on his chest.</p></div><div class="ruler">${flare('stand')}</div></div>`,
     '.chip{display:flex;justify-content:space-between;align-items:flex-end;height:300px;padding:0 90px 34px 56px}.chip b{font:800 58px/1 P;letter-spacing:-.055em}.chip span{font:650 34px/1 I}h1{font-size:92px!important}h2{margin:44px 0 12px;font-size:42px}.yes{color:#1c6b3a}.no{color:#b3261e}.r p{max-width:470px;margin-top:10px;font-size:30px;font-weight:550;line-height:1.3}.ruler{position:absolute;right:-6px;bottom:20px;width:420px}.ruler img{width:100%}');
   },
   async site() {

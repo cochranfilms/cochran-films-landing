@@ -244,6 +244,8 @@ export class Rig {
     const lean = s.T[3];
     // When his mane swings round, or tips, toward the mic, the tail carries it clear. Real things don't pass through each other.
     tip.z += Math.max(0, -tip.x * Math.sin(s.hy)) * 1.4 + Math.max(0, -0.8 * Math.sin(s.hx));
+    // The blades are thick pads, so when it hangs in front of them it hangs a little further out
+    tip.z += 0.2 * clamp((tip.z + 0.85) / 0.4, 0, 1);
     const T = this.tail;
     const bx = 0;
     const by = 0.1;

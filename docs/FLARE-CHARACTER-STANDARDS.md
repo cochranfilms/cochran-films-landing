@@ -4,7 +4,7 @@ How Flare looks, moves and is lit, everywhere he shows up. This covers Flare onl
 
 **The goal:** Flare looks like a real, physical collectible that came to life on a film set. You should feel like you could pick him up.
 
-**Status:** the real toy look below is waiting for approval from Cochran Films. The look before it, velvet, steel and knit, was approved on December 26, 2026 and stays live until then.
+**Status:** the real toy look below was approved by Cochran Films on December 28, 2026. This is the only Flare. The velvet and steel look before it is gone from the code.
 
 ## 1. What never changes
 
@@ -136,9 +136,11 @@ python scripts/site/cinema/render.py out/stand.json out/stand.png --w 1520 --h 1
 | `node openings.mjs` | The opening film phones play, in all 8 outfits, about a minute each. Then run `npm run build` |
 | `bash cinema/poses.sh` | The 20 cinematic poses in `cinema/poses/`, about 2 minutes each |
 | `node share.mjs` | The picture phones and apps show when someone shares a page (cinematic) |
-| `node mail.mjs` | The top of all 14 emails (cinematic). Then raise `LOOK` in `public/api/_lib/email/layout.js` and push the templates to Resend |
+| `node mail.mjs` | The top of all 18 emails (cinematic). Then raise `LOOK` in `public/api/_lib/email/layout.js` and push the templates to Resend |
+| `node characters.mjs made book` | On Branding: his drawing, his clay, and the pages of his rule book |
+| `node film/render.mjs shots wide logo crew run end`, the same for `tall`, then `node film/finish.mjs` | The Branding film. Those are the four shots he is in, about 20 minutes a size |
 
-Two more hold him too: the phone picture of the package builder (`public/assets/story/builder.webp` and `builder-card.webp`), and the iPhone app, which packs him from this project (see `Tools/Flare` there).
+Some pictures are taken by hand, as plain screenshots of our own site and emails, so take them again too: the package builder on a phone (`public/assets/story/builder.webp` and `builder-card.webp`), the invoice and receipt emails (`invoice.webp` and `receipt.webp`, same folder), and our front page in the list of websites we built (`public/assets/sites/cochran-films.webp` and `cochran-films-2160.webp`). The iPhone app packs him from this project (see `Tools/Flare` there).
 
 To change a pose for one picture, like a hand resting on a box, see the note at the top of `export.mjs`. Poses are listed in `scripts/site/cue/poses.js`.
 
