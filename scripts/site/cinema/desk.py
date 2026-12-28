@@ -365,8 +365,8 @@ def shine(k, view):
             F = np.concatenate([np.stack([j, j + 1, j + n + 1], 1), np.stack([j, j + n + 1, j + n], 1)])
             o = k.mesh(name, (c + q * e['r'] * 1.075).astype(np.float32), F.astype(np.int32), mat)
             o.visible_diffuse = o.visible_glossy = o.visible_shadow = o.visible_transmission = False
-        patch(f'shine {i}', 'shine', -0.20, 0.44, 0.27, 0.27, 1)
-        patch(f'spark {i}', 'shine', 0.20, 0.02, 0.10, 0.10, 1)
+        patch(f'shine {i}', 'shine', -0.27, 0.63, 0.15, 0.15, 1)
+        patch(f'spark {i}', 'shine', -0.10, 0.25, 0.05, 0.05, 1)
         for a in range(2):
             for b in range(3):
                 patch(f'pane {i}{a}{b}', 'pane', 0.10 + a * 0.13, 0.28 + b * 0.12, 0.112, 0.102)
