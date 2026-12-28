@@ -178,10 +178,11 @@ export function run(check) {
   const next = js.replace(/\/\* cf:icons \*\/[\s\S]*?\/\* \/cf:icons \*\//, () => `/* cf:icons */${set}/* /cf:icons */`).replace(/\/\* cf:cue \*\/[\s\S]*?\/\* \/cf:cue \*\//, () => `/* cf:cue */'/js/cue.js?v=${hash('js/cue.js')}'/* /cf:cue */`).replace(/\/\* cf:scenes \*\/[\s\S]*?\/\* \/cf:scenes \*\//, () => `/* cf:scenes */'/js/scenes.js?v=${hash('js/scenes.js')}'/* /cf:scenes */`).replace(/\/\* cf:meet \*\/[\s\S]*?\/\* \/cf:meet \*\//, () => `/* cf:meet */['/js/meet.js?v=${hash('js/meet.js')}', '/css/cf-meet.css?v=${hash('css/cf-meet.css')}']/* /cf:meet */`).replace(/\/\* cf:ride \*\/[\s\S]*?\/\* \/cf:ride \*\//, () => `/* cf:ride */'/js/ride.js?v=${hash('js/ride.js')}'/* /cf:ride */`).replace(/\/\* cf:open \*\/[\s\S]*?\/\* \/cf:open \*\//, () => `/* cf:open */'/js/open.js?v=${hash('js/open.js')}'/* /cf:open */`);
   let n = 0;
   if (next !== js) { n += 1; if (!check) writeFileSync(jsFile, next); }
-  // The Branding page's own script brings in Byte and The Operator
+  // The Branding page's own script brings in Byte and The Operator, and the film
   const brandFile = join(PUB, 'js/branding.js');
   const brand = readFileSync(brandFile, 'utf8');
-  const brandNext = brand.replace(/\/\* cf:companions \*\/[\s\S]*?\/\* \/cf:companions \*\//, () => `/* cf:companions */'/js/companions.js?v=${hash('js/companions.js')}'/* /cf:companions */`);
+  const brandNext = brand.replace(/\/\* cf:companions \*\/[\s\S]*?\/\* \/cf:companions \*\//, () => `/* cf:companions */'/js/companions.js?v=${hash('js/companions.js')}'/* /cf:companions */`)
+    .replace(/\/\* cf:film \*\/[\s\S]*?\/\* \/cf:film \*\//, () => `/* cf:film */'${hash('assets/video/branding-wide.mp4')}${hash('assets/video/branding-tall.mp4')}'/* /cf:film */`);
   if (brandNext !== brand) { n += 1; if (!check) writeFileSync(brandFile, brandNext); }
   for (const file of pages(PUB)) {
     const html = readFileSync(file, 'utf8');
