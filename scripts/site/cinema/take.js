@@ -1,7 +1,12 @@
 /** Runs in the browser for export.mjs: poses Flare and reads out every piece of him. */
 import { Matrix3, Matrix4, Quaternion, Vector3 } from 'three';
 import '../cue/index.js';
+import { detail } from '../cue/parts.js';
 import { POSES, pose } from '../cue/poses.js';
+import { touch } from './touch.js';
+
+// Every stitch, for the film camera
+detail.fine = true;
 
 const round = (x) => Math.round(x * 1e5) / 1e5;
 
@@ -14,10 +19,11 @@ const round = (x) => Math.round(x * 1e5) / 1e5;
   const stage = cue.mount(el);
   const s = pose(name);
   // The moment of the move the picture is taken: seconds on his own clock, then seconds since the pose began
-  const { when = [0.9, 1.2], ...rest } = more || {};
+  const { when = [0.9, 1.2], touch: on, ...rest } = more || {};
   if (POSES[name].anim) POSES[name].anim(s, when[0], when[1]);
   // Small changes for one picture, like a hand laid flat on the thing he is sitting on
   for (const [k, w] of Object.entries(rest)) { if (w && typeof w === 'object' && !Array.isArray(w)) Object.assign(s[k], w); else s[k] = w; }
+  if (on) touch(s, on);
   stage.lag = { mane: 0, maneV: 0, flare: 0, flareV: 0, tail: [0, 0, 0], tailV: [0, 0, 0], hang: [0, 0], hangV: [0, 0] };
   stage.t = 0.9;
   stage.draw(s);
@@ -63,7 +69,7 @@ const round = (x) => Math.round(x * 1e5) / 1e5;
   const stripes = [];
   rig.slate.group.traverse((o) => { if (o.isMesh && o.material.map && o !== rig.slate.face) stripes.push(o.material.map.image.toDataURL('image/png')); });
   const cam = cue.make().camera;
-  const colors = { jacket: '#fbeed6', trim: '#1d1a1c' };
+  const colors = { jacket: '#e9dfce', trim: '#1c1a1b' };
   const [open, smile, wide, skew] = rig.face.mouth.key.split(' ').map(Number);
   const data = { name, parts, skull, mouth: { open, smile, wide, skew }, eyes, board: map, stripes: map ? stripes : [], colors, camera: { at: cam.position.toArray(), look: cam.matrixWorld.toArray(), fov: cam.fov } };
   cue.unmount(el);

@@ -83,8 +83,8 @@ function makeWorld() {
   renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene();
   scene.environment = studio(renderer);
-  scene.environmentIntensity = 0.9;
-  const key = new DirectionalLight('#fff4e2', 2.35);
+  scene.environmentIntensity = 1.15;
+  const key = new DirectionalLight('#fff4e6', 1.95);
   key.position.set(-4, 8.5, 8);
   key.target.position.set(0, 2.2, 0);
   key.castShadow = true;
@@ -93,9 +93,9 @@ function makeWorld() {
   key.shadow.bias = -0.0006;
   key.shadow.normalBias = 0.03;
   key.shadow.radius = 5;
-  const rimGold = new DirectionalLight('#ffbf3d', 2.6);
+  const rimGold = new DirectionalLight('#ffdca6', 1.5);
   rimGold.position.set(7, 5, -6);
-  const rimCool = new DirectionalLight('#e8edff', 2.2);
+  const rimCool = new DirectionalLight('#eef1ff', 1.5);
   rimCool.position.set(-8, 5, -4);
   const room = new HemisphereLight('#ffffff', '#8a8074', 0.5);
   scene.add(key, key.target, rimGold, rimCool, room);

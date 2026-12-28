@@ -48,8 +48,9 @@ export class Rig {
     const sleeve = (f) => lerp(0.21, 0.165, f) + Math.sin(f * Math.PI) * 0.02;
     this.armL = new Bendy(mats.jacket, 16, 20, sleeve, this.torso);
     this.armR = new Bendy(mats.jacket, 16, 20, sleeve, this.torso);
-    this.handL = hand(mats, true);
-    this.handR = hand(mats, false);
+    // Arms down, thumbs forward: the one on the left of the screen is his right hand.
+    this.handL = hand(mats, false);
+    this.handR = hand(mats, true);
     this.torso.add(this.handL.group, this.handR.group);
     // Legs
     const leg = (f) => lerp(0.27, 0.225, f);
@@ -90,7 +91,7 @@ export class Rig {
 
   /** The pieces that are never welded get what they are made of put on them here. */
   finish() {
-    const wrap = new Map([[this.armL, [0.6, 1.15]], [this.armR, [0.6, 1.15]], [this.legL, [0.78, 0.55]], [this.legR, [0.78, 0.55]], [this.tail, [0.25, 3]]].map(([b, w]) => [/** @type {any} */ (b).mesh, w]));
+    const wrap = new Map([[this.armL, [0.6, 1.15]], [this.armR, [0.6, 1.15]], [this.legL, [0.78, 0.55]], [this.legR, [0.78, 0.55]], [this.tail, [0.3, 3]]].map(([b, w]) => [/** @type {any} */ (b).mesh, w]));
     const { mouth } = this.face;
     [mouth.inside, mouth.tongue, mouth.teeth].forEach((x) => { x.m.receiveShadow = false; wrap.set(x.m, [0.7, 0.25]); });
     this.scene.traverse((/** @type {any} */ o) => {
@@ -114,6 +115,8 @@ export class Rig {
     near(4, this.shoeL, 0, 0.3, 0.1, 0.36, camera);
     near(5, this.shoeR, 0, 0.3, 0.1, 0.36, camera);
     near(6, this.slate.group, 0, this.slate.group.visible ? 0.1 : -99, 0, 0.55, camera);
+    this.handL.settle(camera);
+    this.handR.settle(camera);
     const f = this.blob.userData.floor;
     [this.shoeL, this.shoeR].forEach((sh, i) => { a.setFromMatrixPosition(sh.matrixWorld); const t = this.root.rotation.y + sh.rotation.y; f.uFeet.value[i].set(a.x, a.z, Math.sin(t), Math.cos(t)); if (i) f.uRise.value.y = Math.max(0, a.y); else f.uRise.value.x = Math.max(0, a.y); });
     [this.handL.group, this.handR.group].forEach((h, i) => { a.set(0, 0.3, 0); h.localToWorld(a); f.uHands.value[i].set(a.x, a.y, a.z, 0.34); });
@@ -265,8 +268,10 @@ export class Rig {
     this.slate.group.visible = show;
     if (show) {
       const h = s.R.p;
-      this.slate.group.position.set(h[0] + 0.2, h[1] + 0.86, h[2] + 0.16);
-      this.slate.group.rotation.set(-0.06, -s.ry * 0.75 - s.by, -0.07);
+      // It stands on his palm and leans on nothing, so it is square to the hand it is in.
+      this.handR.fingers.forEach((x) => { const k = clamp(s.sl, 0, 1); x.base.rotation.x = lerp(x.base.rotation.x, 1.36, k); x.tip.rotation.x = lerp(x.tip.rotation.x, 0.2, k); });
+      this.slate.group.position.set(h[0] + 0.12, h[1] + 0.76, h[2] + 0.36);
+      this.slate.group.rotation.set(-0.04, -s.ry * 0.62 - s.by, -0.05);
       this.slate.group.scale.setScalar(clamp(s.sl, 0.02, 1.1) * 0.98);
       this.slate.arm.rotation.z = clamp(s.so, 0, 1) * 0.72;
       const tex = slateTexture(extra.slate || {});

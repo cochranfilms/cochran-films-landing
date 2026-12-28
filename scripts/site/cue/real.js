@@ -1,5 +1,6 @@
 /**
- * What Flare is made of, for real: velvet, cotton twill, ribbed knit, suede, rubber, blackened steel, brass and glass.
+ * What Flare is made of: he is a real toy. One soft-touch rubber skin with a fine grain molded into it, in black, white,
+ * amber and gold, glass eyes, and a real fur wind cover on the mic.
  *
  * This is the live version. scripts/site/cinema/render.py makes the film version from the same model with the same list of
  * materials, and docs/FLARE-CHARACTER-STANDARDS.md says what both have to look like. Change one, look at the other.
@@ -7,18 +8,19 @@
  * It has to run on a phone, so everything here is one surface program that looks up its texture once:
  *   - every piece carries what it is made of (surf) and how its texture is laid on (duv), so pieces still weld together
  *   - shade where he touches himself (chin on collar, arm on jacket) is worked out per corner, not per pixel
+ *   - his hands are cast as one skin: where two fingers meet there is a soft crease, worked out per corner too
  *   - his eyes are one ball each, painted by the program, with the iris set back behind clear glass
  */
 import {
-  BufferAttribute, BufferGeometry, CircleGeometry, Color, DataArrayTexture, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Matrix3, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  BufferAttribute, BufferGeometry, CapsuleGeometry, CircleGeometry, Color, DataArrayTexture, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Matrix3, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   PlaneGeometry, PMREMGenerator, Quaternion, RepeatWrapping, RGBAFormat, Scene, ShaderMaterial, UnsignedByteType, Vector2, Vector3, Vector4,
 } from 'three';
 
 /* ——— Textures: one small stack of tiles, made here so there is nothing to download ——— */
 const S = 256;
 /** The order of the stack. */
-const TILE = { velvet: 0, twill: 1, knit: 2, leather: 3, brushed: 4, soft: 5, braid: 6, teeth: 7, suede: 8, iris: 9 };
-const COUNT = 10;
+const TILE = { grain: 0, worn: 1, soft: 2, iris: 3, fur: 4 };
+const COUNT = 5;
 
 /** A steady run of random numbers, so he is the same Flare on every visit. */
 function dice(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
@@ -51,68 +53,29 @@ const layers = (n, m, seed, k = [0.55, 0.3, 0.15]) => {
   return out;
 };
 const TAU = Math.PI * 2;
-/** n short hairs, l long, laid down one over another. wild: how much each goes its own way. */
-function hairs(n, l, wild, seed) {
-  const r = dice(seed);
-  const lie = noise(4, 4, seed + 1);
-  const out = new Float32Array(S * S);
-  for (let i = 0; i < n; i += 1) {
-    let x = r() * S;
-    let y = r() * S;
-    const a = Math.PI / 2 + (lie[Math.floor(y) * S + Math.floor(x)] - 0.5) * 3 + (r() - 0.5) * 2 * wild;
-    const dx = Math.cos(a);
-    const dy = Math.sin(a);
-    const top = 0.35 + r() * 0.65;
-    for (let k = 0; k < l; k += 1) {
-      const p = (Math.floor(y) & 255) * S + (Math.floor(x) & 255);
-      const h = top * (0.45 + 0.55 * (k / l));
-      if (h > out[p] || r() < 0.3) out[p] = h;
-      x += dx; y += dy;
-    }
-  }
-  return out;
+/** Short ridges that wander into each other, the way they do on the grip of a good camera. */
+function ridges(n, seed) {
+  const a = noise(n, n, seed);
+  const b = noise(n * 2 + 5, n * 2 + 5, seed + 5);
+  const ridge = (v) => Math.max(0, 1 - Math.abs(v - 0.5) * 5.2);
+  return a.map((v, i) => ridge(v) * 0.62 + ridge(b[i]) * 0.38);
 }
 
 /** Each tile: h how high, c how light (1 is the plain color), r how rough (0 is the plain roughness). */
 const PAINT = [
-  // Velvet: thousands of short hairs, each lying its own way, in soft patches
-  () => { const fine = hairs(15000, 9, 0.9, 3); const patch = layers(5, 5, 7); return (p) => [fine[p] * 0.55, 0.80 + fine[p] * 0.20 + patch[p] * 0.14, 0]; },
-  // Twill: slanted threads
-  () => { const n = noise(128, 128, 11); const wear = layers(6, 6, 13); return (p, x, y) => { const a = Math.sin(((x + y) / S) * TAU * 28); const b = Math.sin(((x - y * 2) / S) * TAU * 28); const h = a * 0.55 + b * 0.1 + n[p] * 0.7; return [h, 0.93 + a * 0.035 + (n[p] - 0.5) * 0.07 + (wear[p] - 0.5) * 0.10, 0]; }; },
-  // Ribbed knit: eight ribs across, with the loops of the yarn in them
-  () => { const n = noise(128, 128, 17); return (p, x, y) => { const rib = Math.abs(Math.sin((x / S) * Math.PI * 8)); const loop = Math.sin((y / S) * TAU * 16 + rib * 2.4); return [rib * 3.4 + loop * 0.35 + n[p] * 0.5, 0.42 + rib * 0.66 + loop * 0.05 + (n[p] - 0.5) * 0.16, 0]; }; },
-  // Leather and rubber: fine cells, with scuffs
-  () => {
-    const n = 26;
-    const r = dice(23);
-    const at = Array.from({ length: n * n }, () => [r(), r()]);
-    const scuff = layers(7, 16, 29, [0.4, 0.3, 0.3]);
-    return (p, x, y) => {
-      const u = (x / S) * n;
-      const v = (y / S) * n;
-      const i = Math.floor(u);
-      const j = Math.floor(v);
-      let d = 9;
-      for (let b = -1; b < 2; b += 1) for (let a = -1; a < 2; a += 1) { const q = at[((j + b + n) % n) * n + ((i + a + n) % n)]; const dx = i + a + q[0] - u; const dy = j + b + q[1] - v; d = Math.min(d, dx * dx + dy * dy); }
-      const s = Math.max(0, scuff[p] - 0.58) * 4;
-      return [(1 - Math.sqrt(d)) * 0.9 - s * 0.3, 0.985 + (scuff[p] - 0.5) * 0.08 - Math.min(0.16, s * 0.2), (scuff[p] - 0.5) * 0.5];
-    };
-  },
-  // Brushed steel: long scratches, all one way, and the marks of hands
-  () => { const a = noise(200, 5, 31); const b = noise(90, 3, 37); const rub = layers(5, 5, 41); return (p) => [a[p] * 0.7 + b[p] * 0.3, 0.96 + (a[p] - 0.5) * 0.06 + (rub[p] - 0.5) * 0.10, (rub[p] - 0.5) * 0.34 + (a[p] - 0.5) * 0.06]; },
-  // Soft-touch rubber: almost nothing, until the light slides over it
-  () => { const n = noise(150, 150, 43); const rub = layers(5, 5, 47); return (p) => [n[p] * 0.5, 0.965 + (rub[p] - 0.5) * 0.14 + (n[p] - 0.5) * 0.04, (rub[p] - 0.5) * 0.45]; },
-  // Braid: laces and the cable his tail is
-  () => { const n = noise(128, 128, 53); return (p, x, y) => { const h = Math.sin(((x + y) / S) * TAU * 8) * Math.sin(((x - y) / S) * TAU * 8); return [h * 2.6 + n[p] * 0.4, 0.86 + h * 0.30 + (n[p] - 0.5) * 0.1, -h * 0.12]; }; },
-  // Zip teeth
-  () => (p, x) => { const t = Math.sin((x / S) * TAU * 12); const h = Math.max(-0.5, Math.min(0.6, t * 1.4)); return [h * 5, h > -0.2 ? 1 : 0.16, 0]; },
-  // Suede: a nap that lies two ways
-  () => { const a = hairs(16000, 6, 2.4, 59); const patch = layers(6, 6, 61); return (p) => [a[p] * 0.7, 0.80 + a[p] * 0.24 + (patch[p] - 0.5) * 0.34, 0]; },
+  // The grain of soft-touch rubber. Color sits a little deeper down in it, and hands have worn some places smoother.
+  () => { const g = ridges(25, 3); const low = layers(6, 6, 7); const rub = layers(4, 4, 47); return (p) => [g[p] * 0.8 + low[p] * 1.1, 0.93 + g[p] * 0.09 + (low[p] - 0.5) * 0.08, (rub[p] - 0.5) * 0.4 - g[p] * 0.08]; },
+  // The same on his shoes, with the marks of a floor
+  () => { const g = ridges(25, 23); const scuff = layers(7, 16, 29, [0.4, 0.3, 0.3]); return (p) => { const s = Math.max(0, scuff[p] - 0.6) * 4; return [g[p] * 0.8 + scuff[p] * 0.5, 0.94 + g[p] * 0.08 - Math.min(0.14, s * 0.2), (scuff[p] - 0.5) * 0.4]; }; },
+  // Small smooth things: almost nothing, until the light slides over it
+  () => { const n = noise(110, 110, 43); const rub = layers(5, 5, 47); return (p) => [n[p] * 0.4, 0.975 + (rub[p] - 0.5) * 0.1 + (n[p] - 0.5) * 0.03, (rub[p] - 0.5) * 0.35]; },
   // Iris: around is x, from the pupil out is y
   () => { const a = noise(64, 3, 67); const b = noise(180, 5, 71); return (p) => [0, 0.40 + a[p] * 0.75 + b[p] * 0.45, 0]; },
+  // Fur, seen from above: how tall each hair is, in locks
+  () => { const hair = noise(118, 118, 83); const lock = layers(13, 13, 89, [0.7, 0.3, 0]); return (p) => { const h = Math.max(0, Math.min(1, (hair[p] - 0.22) * 1.5)); return [0, 2 * Math.min(1, h * (0.42 + lock[p] * 0.95)), 0]; }; },
 ];
 /** How deep each tile is worn. */
-const DEPTH = [1.0, 0.8, 1.0, 0.26, 0.13, 0.35, 1.0, 1.0, 0.9, 0];
+const DEPTH = [0.62, 0.55, 0.35, 0, 0];
 
 /** Lets the page have the thread back: scrolling and taps go first. */
 const breathe = () => new Promise((go) => { const c = new MessageChannel(); c.port1.onmessage = go; c.port2.postMessage(0); });
@@ -134,7 +97,7 @@ export function tiles() {
       for (let y = 0, p = 0; y < S; y += 1) {
         if (y % 64 === 0) await breathe();
         for (let x = 0; x < S; x += 1, p += 1) {
-          const v = at(p, x, y);
+          const v = at(p);
           h[p] = v[0];
           data[base + p * 4 + 2] = byte(v[1] * 127.5);
           data[base + p * 4 + 3] = byte((v[2] + 0.5) * 255);
@@ -176,28 +139,95 @@ float shade(vec3 p, vec3 n) {
   return o;
 }`;
 
+/** How many round pieces a hand is made of besides the palm. */
+export const DIGITS = 8;
+/**
+ * A hand is a palm and eight round pieces that turn on their own. Each corner is moved out to one skin drawn over all of
+ * them, so there is a soft crease where two meet, however he holds his hand. Only what is made of his skin takes part
+ * (its light creeps the furthest: surf.w); the pads lie on top.
+ */
+const PAW_FIELD = `
+uniform mat4 uIn, uOut; uniform vec4 uA[${DIGITS}]; uniform vec3 uB[${DIGITS}]; uniform vec3 uPalm; uniform vec3 uPalmAt; varying vec3 vHand;
+/** How far p is from the skin of the hand. g: which way is out. fold: how deep in a crease between two parts it is. */
+float hand(vec3 p, out vec3 g, out float fold) {
+  vec3 q = p - uPalmAt;
+  float k0 = length(q / uPalm), k1 = length(q / (uPalm * uPalm));
+  float d = k0 * (k0 - 1.) / max(k1, 1e-4);
+  g = normalize(q / (uPalm * uPalm) + 1e-6);
+  fold = 0.;
+  for (int i = 0; i < ${DIGITS}; i++) {
+    vec3 a = p - uA[i].xyz, b = uB[i] - uA[i].xyz;
+    vec3 o = a - b * clamp(dot(a, b) / dot(b, b), 0., 1.);
+    float l = length(o) + 1e-5, e = l - uA[i].w;
+    const float K = .055;
+    float h = clamp(.5 + .5 * (d - e) / K, 0., 1.);
+    d = mix(d, e, h) - K * h * (1. - h);
+    fold = max(fold, 4. * h * (1. - h) * (.5 - .5 * dot(g, o / l)));
+    g = mix(g, o / l, h);
+  }
+  return d;
+}`;
+const PAW_GLSL = `${PAW_FIELD}
+void fuse(inout vec3 view, inout vec3 n) {
+  vec3 p = (uIn * vec4(view, 1.)).xyz, g;
+  float under = 0., fold;
+  for (int turn = 0; turn < 3; turn++) {
+    float d = hand(p, g, fold);
+    // What is deep inside is never seen
+    if (d < -.12) { vHand = p; return; }
+    // What was inside another piece stays just under the skin, so one layer is seen and not two
+    if (turn == 0) under = clamp((-d - .015) * 2., 0., .06);
+    p -= g * d / max(dot(g, g), .2) * .95;
+  }
+  view = (uOut * vec4(p - normalize(g) * under, 1.)).xyz;
+  n = normalize(mat3(uOut) * g);
+  vHand = p;
+}`;
+/** The grain is laid over the whole hand at once, from the front, the side and the top, so it runs on across every crease. */
+const PAW_GRAIN = `
+${PAW_FIELD}
+vec3 pawTilt, pawOut; float pawFold;
+vec4 pawTile(vec2 own) {
+  pawTilt = vec3(0.); pawFold = 0.;
+  if (vSurf.w < .4) return texture(uTiles, vec3(own, vSurf.x));
+  // Which way it faces is worked out at every point and not only at the corners, so no joint between two parts shows
+  hand(vHand, pawOut, pawFold);
+  pawOut = normalize(pawOut);
+  vec3 w = abs(pawOut); w = max(w - .35, 0.); w /= w.x + w.y + w.z;
+  vec3 p = vHand / .62;
+  vec4 a = texture(uTiles, vec3(p.xy, vSurf.x)), b = texture(uTiles, vec3(p.zy, vSurf.x)), c = texture(uTiles, vec3(p.xz, vSurf.x));
+  vec2 ga = a.xy * 2. - 1., gb = b.xy * 2. - 1., gc = c.xy * 2. - 1.;
+  pawTilt = normalize(uOut[0].xyz) * (ga.x * w.z + gc.x * w.y) + normalize(uOut[1].xyz) * (ga.y * w.z + gb.y * w.x) + normalize(uOut[2].xyz) * (gb.x * w.x + gc.y * w.y);
+  return a * w.z + b * w.x + c * w.y;
+}`;
+export function pawUniforms() {
+  return { uIn: { value: new Matrix4() }, uOut: { value: new Matrix4() }, uA: { value: Array.from({ length: DIGITS }, () => new Vector4()) }, uB: { value: Array.from({ length: DIGITS }, () => new Vector3()) }, uPalm: { value: new Vector3() }, uPalmAt: { value: new Vector3() } };
+}
+
 /**
  * One surface program for everything but his eyes and the fur on the mic.
  * color: for the pieces that change color as one (the jacket). The rest carry their own.
  */
-export function surface(color = '#ffffff', extra = {}) {
+export function surface(color = '#ffffff', extra = {}, paw = null) {
   const m = new MeshStandardMaterial({ color, vertexColors: true, roughness: 1, metalness: 0, ...extra });
   m.userData.real = true;
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, shared);
+    Object.assign(s.uniforms, shared, paw || {});
+    if (paw) s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>${PAW_GLSL}`).replace('#include <project_vertex>', '#include <project_vertex>\n#define FLARE_PAW\nif (surf.w > .4) { fuse(mvPosition.xyz, transformedNormal); gl_Position = projectionMatrix * mvPosition; }');
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>\nattribute vec4 surf; attribute vec2 duv; varying vec4 vSurf; varying vec2 vDuv; varying float vShade;${NEAR_GLSL}`)
       .replace('#include <fog_vertex>', '#include <fog_vertex>\nvSurf = surf; vDuv = duv; vShade = shade(mvPosition.xyz, normalize(transformedNormal));');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nprecision mediump sampler2DArray;\nuniform sampler2DArray uTiles; varying vec4 vSurf; varying vec2 vDuv; varying float vShade;')
+      .replace('#include <common>', '#include <common>\nprecision mediump sampler2DArray;\nuniform sampler2DArray uTiles; varying vec4 vSurf; varying vec2 vDuv; varying float vShade;' + (paw ? PAW_GRAIN : ''))
       .replace('#include <color_fragment>', `#include <color_fragment>
-        vec4 tile = texture(uTiles, vec3(vDuv, vSurf.x));
+        vec4 tile = ${paw ? 'pawTile(vDuv)' : 'texture(uTiles, vec3(vDuv, vSurf.x))'};
         float soft = max(vSurf.w, 0.);
         float gets = 1. + min(vSurf.w, 0.);
         diffuseColor.rgb *= tile.b * 2.;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(vSurf.y + (tile.a - .5) * .5, .07, 1.);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vSurf.z;')
       .replace('#include <normal_fragment_maps>', `
+        ${paw ? 'if (vSurf.w > .4) normal = normalize(normalize(mat3(uOut) * pawOut) + pawTilt); else' : ''}
         {
           vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition);
           vec2 dux = dFdx(vDuv), duy = dFdy(vDuv);
@@ -211,10 +241,11 @@ export function surface(color = '#ffffff', extra = {}) {
         {
           // Room light that can't reach in, and what the color next to it sends back instead of black
           vec3 a = diffuseColor.rgb * (1. - vSurf.z);
-          vec3 q = vec3(vShade);
+          float dim = vShade${paw ? ' * (1. - .6 * pawFold)' : ''};
+          vec3 q = vec3(dim);
           vec3 ao = max(q, ((q * (2.04 * a - .33) - 4.8 * a + .64) * q + 2.76 * a + .69) * q);
           reflectedLight.indirectDiffuse *= ao;
-          reflectedLight.indirectSpecular *= vShade * vShade;
+          reflectedLight.indirectSpecular *= dim * dim;
           reflectedLight.directDiffuse *= mix(vec3(1.), ao, .4) * gets;
           reflectedLight.directSpecular *= gets;
           reflectedLight.indirectSpecular *= gets;
@@ -229,11 +260,12 @@ export function surface(color = '#ffffff', extra = {}) {
           float edge = pow(1. - nv, 3.) * soft;
           reflectedLight.indirectDiffuse *= 1. + edge * 2.6;
           reflectedLight.directDiffuse *= 1. + edge * .7;
-          reflectedLight.directSpecular *= 1. - soft * .85;
-          reflectedLight.indirectSpecular *= 1. - soft * .8;
+          // Soft-touch: a thin haze of light over all of it, never a shine
+          reflectedLight.directSpecular *= 1. - soft * .5;
+          reflectedLight.indirectSpecular *= 1.7 + edge * 3.;
         }`);
   };
-  m.customProgramCacheKey = () => 'flare-surface';
+  m.customProgramCacheKey = () => (paw ? 'flare-paw' : 'flare-surface');
   return m;
 }
 
@@ -247,32 +279,32 @@ export function surface(color = '#ffffff', extra = {}) {
 const stuff = (tile, color, across, rough, metal = 0, soft = 0, wrap = false) => ({ tile: TILE[tile], color: new Color(color), across, rough, metal, soft, wrap });
 /** @type {Record<string, any>} */
 export const STUFF = {
-  fur: stuff('velvet', '#ea9f09', 0.85, 0.94, 0, 0.8),
-  brow: stuff('velvet', '#1c181a', 0.7, 0.95, 0, 0.6),
-  muzzle: stuff('velvet', '#ffeccb', 1.2, 0.9, 0, 0.8),
-  petal: stuff('soft', '#dc7600', 1.5, 0.56, 0, 0.35),
-  pad: stuff('soft', '#ef8a00', 1.0, 0.6, 0, 0.5),
-  suede: stuff('suede', '#cf7000', 0.95, 0.95, 0, 0.75),
-  white: stuff('leather', '#f3ebdd', 0.8, 0.52, 0, 0.12),
-  rubber: stuff('leather', '#e6dccb', 0.6, 0.66, 0, 0.1),
-  sole: stuff('leather', '#1d1a1c', 0.5, 0.7, 0, 0),
-  sock: stuff('knit', '#fbf5ea', 0.34, 0.95, 0, 0.5, true),
-  jacket: stuff('twill', '#f2f2f2', 0.9, 0.92, 0, 0.55, true),
-  trim: stuff('knit', '#ffffff', 0.36, 0.95, 0, 0.45, true),
-  pants: stuff('twill', '#262328', 0.7, 0.9, 0, 0.4, true),
-  dark: stuff('soft', '#1d1a1c', 0.8, 0.55, 0, 0.05),
-  line: stuff('soft', '#2a1409', 0.8, 0.5, 0, 0.1),
-  nose: stuff('leather', '#100d0e', 0.42, 0.42, 0, 0),
-  lace: stuff('braid', '#1d1a1c', 0.3, 0.92, 0, 0.3, true),
-  cable: stuff('braid', '#ffae12', 0.38, 0.6, 0, 0.2, true),
-  gold: stuff('soft', '#ffb52a', 0.8, 0.32, 1, 0),
-  mark: stuff('soft', '#ffb41c', 1.2, 0.4, 0.55, 0),
-  zip: stuff('teeth', '#f8ae1e', 0.46, 0.36, 1, 0, true),
-  blade: stuff('brushed', '#69666a', 1.25, 0.47, 0.86, 0),
-  barrel: { ...stuff('brushed', '#4b4644', 1.1, 0.42, 0.75, 0, true), turned: true },
+  fur: stuff('grain', '#ea9a0b', 0.85, 0.62, 0, 0.42),
+  brow: stuff('grain', '#363233', 0.7, 0.64, 0, 0.2),
+  muzzle: stuff('soft', '#f3e7d2', 1.2, 0.9, 0, 0.6),
+  petal: stuff('grain', '#d87000', 0.95, 0.64, 0, 0.3),
+  pad: stuff('grain', '#dc7a06', 0.7, 0.62, 0, 0.3),
+  suede: stuff('worn', '#d97602', 0.8, 0.66, 0, 0.25),
+  white: stuff('worn', '#efe6d8', 0.8, 0.64, 0, 0.3),
+  rubber: stuff('worn', '#e8ddcb', 0.7, 0.66, 0, 0.2),
+  sole: stuff('worn', '#322e2f', 0.6, 0.7, 0, 0.1),
+  sock: stuff('grain', '#efe6d8', 0.6, 0.68, 0, 0.3),
+  jacket: stuff('grain', '#f2f2f2', 0.85, 0.68, 0, 0.36, true),
+  trim: stuff('grain', '#ffffff', 0.6, 0.66, 0, 0.2),
+  pants: stuff('grain', '#343031', 0.8, 0.68, 0, 0.2, true),
+  dark: stuff('grain', '#312d2e', 0.7, 0.6, 0, 0.12),
+  line: stuff('soft', '#1f1410', 0.8, 0.5, 0, 0.1),
+  nose: stuff('grain', '#1e1b1c', 0.5, 0.42, 0, 0),
+  lace: stuff('grain', '#322e2f', 0.45, 0.72, 0, 0.15),
+  cable: stuff('grain', '#ee9a0a', 0.6, 0.62, 0, 0.35, true),
+  gold: stuff('soft', '#f3a200', 0.8, 0.5, 0, 0.2),
+  mark: stuff('soft', '#f4a505', 1.2, 0.5, 0, 0.2),
+  zip: stuff('soft', '#f2a305', 0.8, 0.46, 0, 0.15),
+  blade: stuff('grain', '#3a3637', 0.85, 0.6, 0, 0.16),
+  barrel: stuff('grain', '#343031', 0.75, 0.58, 0, 0.16),
   mouth: stuff('soft', '#4a130c', 0.7, 0.6, 0, -0.88),
-  tongue: stuff('leather', '#e8604c', 0.34, 0.4, 0, -0.4),
-  tooth: stuff('soft', '#fff6e6', 1.2, 0.26, 0, -0.15),
+  tongue: stuff('grain', '#d9553f', 0.5, 0.45, 0, -0.4),
+  tooth: stuff('soft', '#fff6e6', 1.2, 0.3, 0, -0.15),
 };
 for (const [name, s] of Object.entries(STUFF)) s.name = name;
 
@@ -291,19 +323,16 @@ export function trimmed(geo, at) {
   }
   return geo;
 }
-/** Real blades are dished a little, so light slides across them, and the paint is rubbed thin along the edges. */
+/** The blades are dished a little, so light slides across them. */
 export function bladed(geo) {
   const P = geo.attributes.position;
   const N = geo.attributes.normal;
-  const rub = new Float32Array(P.count);
   for (let i = 0; i < P.count; i += 1) {
     const x = P.getX(i);
     const y = P.getY(i);
     const z = N.getZ(i);
-    rub[i] = z > 0.2 && z < 0.96 ? 0.55 + 0.45 * Math.sin(y * 9 + x * 4) : 0;
-    if (z > 0.9) { nn.set(N.getX(i) + x * 0.42, N.getY(i) + (y - 0.6) * 0.3, z).normalize(); N.setXYZ(i, nn.x, nn.y, nn.z); }
+    if (z > 0.9) { nn.set(N.getX(i) + x * 0.26, N.getY(i) + (y - 0.6) * 0.2, z).normalize(); N.setXYZ(i, nn.x, nn.y, nn.z); }
   }
-  geo.userData.rub = rub;
   return geo;
 }
 
@@ -372,8 +401,6 @@ export function dress(geo, s, wrap) {
     col[i * 3] = s.color.r; col[i * 3 + 1] = s.color.g; col[i * 3 + 2] = s.color.b;
     if (s.wrap || wrap) { duv[i * 2] = U.getX(i) * ru; duv[i * 2 + 1] = (U.getY(i) * kv) / s.across; } else { duv[i * 2] = P.getX(i) / s.across; duv[i * 2 + 1] = P.getY(i) / s.across; }
   }
-  const { rub } = geo.userData;
-  if (rub) for (let i = 0; i < n; i += 1) { const k = 1 + rub[i] * 0.9; for (let j = 0; j < 3; j += 1) col[i * 3 + j] *= k; surf[i * 4 + 1] -= rub[i] * 0.08; }
   geo.setAttribute('surf', new BufferAttribute(surf, 4));
   geo.setAttribute('duv', new BufferAttribute(duv, 2));
   geo.setAttribute('color', new BufferAttribute(col, 3));
@@ -489,7 +516,7 @@ export function eyeMaterial() {
         // Light goes in on one side and lands on the other
         iris *= .34 + .42 * clamp(dot(q / max(r, .01), vec2(.45, -.62)) + .35, 0., 1.);
         iris *= 1. - .85 * smoothstep(.585, .668, r);
-        vec3 white = mix(vec3(.95, .915, .87), vec3(.86, .70, .60), smoothstep(.62, 1., r) * .55);
+        vec3 white = mix(vec3(.80, .755, .70), vec3(.70, .56, .47), smoothstep(.62, 1., r) * .55);
         vec3 c = mix(iris, white, smoothstep(.645, .645 + max(.022, px), r));
         c = mix(vec3(.0025, .0018, .0022), c, smoothstep(-px, px, r - uPupil));
         // The lids lie on it and shade it
@@ -502,70 +529,41 @@ export function eyeMaterial() {
   return m;
 }
 
-/* ——— The wind cover: long soft fur, in clumps, on a dark core ——— */
-const HAIRS = 2200;
+/* ——— The wind cover: long soft fur, drawn as thin slices from the skin out, each showing the hairs that reach it ——— */
+const SLICES = 15;
 export function windscreen() {
-  // One lock of hair: three thin sides that come to a point
-  const rows = [[0, 0.8], [0.45, 1], [1, 0]];
-  const pos = [];
-  const nor = [];
-  const high = [];
-  const idx = [];
-  rows.forEach(([h, w]) => { for (let j = 0; j < 3; j += 1) { const a = (j / 3) * TAU; pos.push(Math.cos(a) * w * 0.0135, h * 0.2, Math.sin(a) * w * 0.0135); nor.push(Math.cos(a) * 0.16, 0.98, Math.sin(a) * 0.16); high.push(h); } });
-  for (let r = 0; r < 2; r += 1) for (let j = 0; j < 3; j += 1) { const a = r * 3 + j; const b = r * 3 + ((j + 1) % 3); idx.push(a, a + 3, b); if (!r) idx.push(b, a + 3, b + 3); }
-  const geo = new BufferGeometry();
-  geo.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
-  geo.setAttribute('normal', new BufferAttribute(new Float32Array(nor), 3));
-  geo.setAttribute('high', new BufferAttribute(new Float32Array(high), 1));
-  geo.setIndex(idx);
+  const geo = new CapsuleGeometry(0.2, 0.3, 6, 20);
   const sway = { value: new Vector3(0, -0.5, 0) };
-  const m = new MeshStandardMaterial({ color: '#fbeed6', roughness: 1, metalness: 0 });
+  const m = new MeshStandardMaterial({ color: '#f1e6d2', roughness: 1, metalness: 0, transparent: true });
   m.userData.sway = sway;
   m.onBeforeCompile = (s) => {
     s.uniforms.uSway = sway;
+    s.uniforms.uTiles = shared.uTiles;
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float high; uniform vec3 uSway; varying float vHigh;')
-      .replace('#include <defaultnormal_vertex>', `#include <defaultnormal_vertex>
-        // Lit as one soft shape, not as two thousand spikes
-        vec3 out1 = normalize(vec3(instanceMatrix[3].x, instanceMatrix[3].y * .45, instanceMatrix[3].z));
-        transformedNormal = normalMatrix * normalize(mix(normalize(mat3(instanceMatrix) * objectNormal), out1, .62));`)
+      .replace('#include <common>', '#include <common>\nuniform vec3 uSway; varying float vHigh; varying vec2 vLie;')
       .replace('#include <project_vertex>', `
-        // Hangs a little, and is late to every move he makes
-        vHigh = high;
-        vec4 mvPosition = instanceMatrix * vec4(transformed, 1.);
-        mvPosition.xyz += uSway * high * high * .13;
-        mvPosition = modelViewMatrix * mvPosition;
+        // Lies back from the tip, hangs a little, and is late to every move he makes
+        vHigh = float(gl_InstanceID) / ${SLICES - 1}.;
+        float base = smoothstep(-.36, -.12, position.y);
+        vec3 out1 = normalize(vec3(normal.x, normal.y * .75 - .12, normal.z));
+        transformed += out1 * vHigh * .205 * (.62 + .38 * base) + uSway * vHigh * vHigh * .085;
+        vLie = vec2(uv.x * 4., uv.y * 2.4) + vec2(.035, -.06) * vHigh * vHigh;
+        vec4 mvPosition = modelViewMatrix * vec4(transformed, 1.);
         gl_Position = projectionMatrix * mvPosition;`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying float vHigh;')
-      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(vec3(.46, .38, .28), vec3(1.), smoothstep(0., .62, vHigh));')
-      .replace('#include <aomap_fragment>', 'reflectedLight.indirectSpecular *= .15; reflectedLight.directSpecular *= .1;');
+      .replace('#include <common>', '#include <common>\nprecision mediump sampler2DArray;\nuniform sampler2DArray uTiles; varying float vHigh; varying vec2 vLie;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float tall = texture(uTiles, vec3(vLie, ${TILE.fur}.)).b;
+        float lock = texture(uTiles, vec3(vLie * .31 + .4, ${TILE.fur}.), 1.5).b;
+        diffuseColor.a = vHigh < .01 ? 1. : smoothstep(vHigh - .05, vHigh + .2, tall * 1.06 + .1);
+        diffuseColor.rgb *= mix(vec3(.50, .42, .32), vec3(1.03), smoothstep(0., .8, vHigh)) * (.88 + .3 * lock);`)
+      .replace('#include <aomap_fragment>', 'reflectedLight.indirectSpecular *= .15; reflectedLight.directSpecular *= .1; reflectedLight.indirectDiffuse *= 1. + .5 * vHigh;');
   };
   m.customProgramCacheKey = () => 'flare-fur';
-  const mesh = new InstancedMesh(geo, m, HAIRS);
-  const r = dice(7);
+  const mesh = new InstancedMesh(geo, m, SLICES);
   const one = new Matrix4();
-  const turn = new Quaternion();
-  const up = new Vector3(0, 1, 0);
-  const c = new Color();
-  // Locks lean together, the way fur does once it has been handled
-  const clumps = Array.from({ length: 90 }, () => [r() - 0.5, r() - 0.5, r() - 0.5, 0.8 + r() * 0.3, 0.8 + r() * 0.25]);
-  for (let i = 0; i < HAIRS; i += 1) {
-    const f = (i + 0.5) / HAIRS;
-    const a = i * 2.39996;
-    const y = -0.345 + f * 0.69;
-    const w = Math.abs(y) > 0.15 ? Math.sqrt(Math.max(0, 0.04 - (Math.abs(y) - 0.15) ** 2)) : 0.2;
-    const k = clumps[Math.floor(f * 15) * 6 + Math.floor((((a % TAU) / TAU) * 6 + (Math.floor(f * 15) % 2) * 0.5) % 6)];
-    pa.set(Math.cos(a) * w, y, Math.sin(a) * w);
-    pb.set(Math.cos(a) * (0.12 + w * 2.1), y > 0.15 ? (y - 0.15) * 7 - 0.85 : -0.9, Math.sin(a) * (0.12 + w * 2.1)).normalize();
-    pb.x += k[0] * 0.9 + (r() - 0.5) * 0.24; pb.y += k[1] * 0.7 + (r() - 0.5) * 0.24; pb.z += k[2] * 0.9 + (r() - 0.5) * 0.24;
-    turn.setFromUnitVectors(up, pb.normalize());
-    const l = k[3] * (0.86 + r() * 0.22) * (y > 0.2 ? 1 - (y - 0.2) * 2.2 : 1);
-    mesh.setMatrixAt(i, one.compose(pa, turn, pc.set(1, l, 1)));
-    mesh.setColorAt(i, c.setScalar(k[4] * (0.86 + r() * 0.14) * (0.9 + 0.1 * f)));
-  }
+  for (let i = 0; i < SLICES; i += 1) mesh.setMatrixAt(i, one);
   mesh.frustumCulled = false;
-  // Strands this thin only sparkle in a shadow map. The dark at their roots does that job.
   mesh.castShadow = false;
   mesh.receiveShadow = false;
   return mesh;
@@ -638,10 +636,13 @@ export function studio(renderer) {
     [18, 18, 0, -7, 0, '#8d857a', 1],
   ], 0.03);
 }
+/** A window off to his other side: two panes across and three down, sky above and leaves below. */
+const PANES = [0, 1, 2, 3, 4, 5].map((i) => { const a = 0.60 + (i % 2) * 0.215; const y = 1.7 + Math.floor(i / 2) * 2.5; return [1.95, 2.2, Math.sin(a) * 11, y, Math.cos(a) * 11, ['#c3cf9f', '#e6eef4', '#f7fbff'][Math.floor(i / 2)], [2.4, 3.8, 4.6][Math.floor(i / 2)]]; });
 /** What his eyes see: a dim room, one big window of light up high and a small one low down. */
 export function eyeRoom(renderer) {
   return room(renderer, '#1b1917', [
     [5, 0, 0.5, 4.9, 9, '#fffaf2', 46], [2.2, 0, 6.2, -3.4, 6.4, '#fff3e4', 18],
+    ...PANES,
     [4, 7, 10, 1.2, -1.6, '#e8efff', 3], [9, 3, 0, 9, 1, '#fff4e6', 4], [18, 18, 0, -8, 0, '#6d5c48', 1],
   ], 0.004);
 }

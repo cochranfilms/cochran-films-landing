@@ -70,7 +70,8 @@ function gait(s, t, { beats, S, high, sway, swing }) {
   s.T[0] += sin(c - 0.8) * 0.16; s.T[1] += cos((f * 2 - 0.5) * TAU) * 0.08; s.T[3] += sin(c - 1.3) * 0.3;
 }
 
-const SLATE_R = { p: [1.36, 0.6, 0.95], f: [0.05, 1, -0.2], q: [-0.2, 0, -1], e: [0.35, -0.5, 0], c: 0.7, i: 0.7, t: 0.7 };
+/** The board stands on his open palm, and his fingers close over the front of it (rig.js). */
+const SLATE_R = { p: [1.4, 0.62, 0.72], f: [-0.1, -0.05, 1], q: [0, 1, 0.05], e: [0.4, -0.55, 0], c: 0.82, i: 0.82, t: 0.95 };
 const UP = (side) => ({ p: [side * 1.72, 1.72, 0.3], f: [side * 0.28, 1, 0.1], q: [side * -0.15, 0, 1], e: [side * 0.62, -0.45, 0], c: 0.02, i: 0, t: 0.8 });
 
 export const POSES = {
@@ -78,7 +79,7 @@ export const POSES = {
   /** Thumbs up and a wink that comes and goes. */
   thumbs: {
     hz: -0.07, flare: 1.08, mo: 0.5, ms: 1, mk: 0.4, bs: 0.6,
-    R: { p: [1.42, 0.62, 0.9], f: [-1, 0.12, 0.1], q: [0.05, 0, 1], e: [0.3, -0.5, 0], c: 1, i: 1, t: 1 },
+    R: { p: [1.42, 0.62, 0.72], f: [-0.62, 0.04, 0.78], q: [-0.78, 0, -0.62], e: [0.3, -0.5, 0], c: 1, i: 1, t: 1 },
     anim: (s, t, p) => { idle(s, t); s.R.p[1] += bump(p, 0.18, 0.6) * 0.16 - bump(p, 0, 0.22) * 0.12; s.wink += Math.max(bump(p, 0.5, 1.15), bump((p + 1) % 6.4, 4.6, 5.3)); },
   },
   /** Dips, throws the arm up, waves from the elbow, rests, waves again. */
@@ -133,7 +134,7 @@ export const POSES = {
   },
   think: {
     ry: 0.2, hz: 0.13, hx: -0.04, gx: 0.5, gy: 0.75, mo: 0, ms: 0.12, mw: 0.62, mk: 0.7, bs: 0.9, ba: 0.1, lid: 0.22, flare: 0.94,
-    R: { p: [0.78, 0.74, 1.12], f: [-0.45, 0.85, 0.1], q: [0.1, 0, -1], e: [0.8, -0.7, 0.2], c: 1, i: 0.15, t: 0.6 },
+    R: { p: [0.78, 0.74, 1.12], f: [-0.45, 0.85, 0.1], q: [0.1, 0, -1], e: [0.8, -0.7, 0.2], c: 1, i: 0.12, t: 0.12 },
     L: { p: [-0.12, 0.34, 0.98], f: [1, 0.1, 0.1], q: [0, 0, -1], e: [-0.85, -0.45, 0.35], c: 0.8, i: 0.8, t: 0.2 },
     anim: (s, t, p) => { idle(s, t); s.spin += ease(ramp(p % 4.2, 0.4, 1.6)) * (TAU / 9) * 2; const tap = bump(p % 1.9, 0.9, 1.15) + bump(p % 1.9, 1.15, 1.4); s.R.f[1] -= tap * 0.25; s.R.p[2] -= tap * 0.05; s.gx -= ease(ramp(p % 5, 2.4, 2.8)) * 1.0; },
   },
@@ -204,7 +205,7 @@ export const POSES = {
   /** On the phone. */
   call: {
     ry: 0.24, hz: -0.1, mo: 0.4, ms: 0.9, bh: 0.3,
-    R: { p: [1.3, 0.92, 0.95], f: [0.2, 0.95, 0.05], q: [0.15, 0, -1], e: [0.55, -0.6, 0], c: 1, i: 1, t: 1 },
+    R: { p: [1.5, 1.0, 0.86], f: [-0.95, -0.12, 0.28], q: [-0.28, 0, -0.95], e: [0.55, -0.6, 0], c: 1, i: 1, t: 1 },
     anim: (s, t) => { idle(s, t); s.mo += (sin(t * 9) * 0.5 + sin(t * 5.3) * 0.5) * 0.24; s.hx += sin(t * 2.6) * 0.03; },
   },
   /** The mane folds shut like a sleeping bag. */
@@ -267,11 +268,11 @@ export function snap(s, k) {
   s.wink += aim * (1 - ramp(k, 0.9, 0.95)); s.lid += aim * 0.18; s.ba -= aim * 0.6; s.bh -= aim * 0.35;
   s.mo += (0.02 - s.mo) * aim + out * 0.7; s.ms += (0.6 - s.ms) * aim; s.mk += aim * 0.6;
   s.flare += wind * 0.24 + pop * 0.3; s.spin += ease(ramp(k, SNAP.opens, 1.4)) * (TAU / 9) * 2;
-  // Two paws hold an invisible camera, the oldest sign for "picture"
+  // Two paws make a frame, finger up and thumb in, the way a director looks at a shot. One finger clicks.
   const hold = (h, side) => {
-    const to = { p: [side * 0.98, 1.36, 1.12], f: [side * -0.25, 1, 0.05], q: [0, 0, -1], e: [side * 0.7, -0.5, 0.1] };
+    const to = { p: [side * 1.12, 1.3, 1.2], f: [side * -0.04, 1, 0.06], q: [side * -0.12, 0, 1], e: [side * 0.7, -0.5, 0.1] };
     for (const key of ['p', 'f', 'q', 'e']) for (let i = 0; i < 3; i += 1) h[key][i] += (to[key][i] - h[key][i]) * aim;
-    h.c += (0.9 - h.c) * aim; h.i += ((side > 0 ? 0.25 + 0.6 * bump(k, 0.5, 0.78) : 0.4) - h.i) * aim; h.t += (0.8 - h.t) * aim;
+    h.c += (1 - h.c) * aim; h.i += ((side > 0 ? 0.04 + 0.75 * bump(k, 0.5, 0.78) : 0.04) - h.i) * aim; h.t += (0 - h.t) * aim;
     h.p[1] += out * 0.2; h.p[0] += side * out * 0.35;
   };
   if (s.sl < 0.02) { hold(s.L, -1); hold(s.R, 1); }

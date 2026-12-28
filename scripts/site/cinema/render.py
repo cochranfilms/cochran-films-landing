@@ -7,6 +7,7 @@ and how he is lit are worked out in full here.
   python render.py stand.json out.png --w 1520 --h 1640 --samples 160
   python render.py stand.json face.png --shot face
   python render.py slate.json set.png --set studio
+  python render.py desk.json desk.png --set desk --w 1600 --h 2000
 
 poses/ holds the ones the share pictures and the emails are made with. poses.sh makes them all again.
 
@@ -33,6 +34,7 @@ A.add_argument('--samples', type=int, default=160)
 A.add_argument('--shot', default='full')
 A.add_argument('--set', default='none')
 A.add_argument('--hair', type=float, default=1.0)
+A.add_argument('--zoom', default='', help='close-ups to check him by: across,up,how-many-times;... from the middle of the picture, -1 to 1')
 A.add_argument('--threads', type=int, default=0)
 a = A.parse_args(sys.argv[1:])
 
@@ -155,147 +157,71 @@ M = {}
 
 
 def make():
-    # The skin under the velvet. It is what shows between the hairs.
-    m = Mat('skin', Roughness=0.75, Subsurface_Weight=0.15, Subsurface_Radius=(0.1, 0.05, 0.015), Subsurface_Scale=0.4)
-    m.set(Base_Color=aged(m, '#ffb51a', 0.05), Normal=m.bump(m.noise(m.rest(), 90, 2), 0.3, 0.01))
-    M['fur'] = m
-    # Velvet: hundreds of thousands of very short hairs
-    for name, c in (('velvet', '#ffc936'), ('browhair', '#1a1718')):
-        m = Mat(name, Base_Color=c, Roughness=0.62, Specular_IOR_Level=0.25)
-        f = m.attr('shade', 'Fac')
-        k = np.array(lin(c)[:3])
-        col = m.mix(f, tuple(k * 0.86) + (1,), tuple(np.minimum(1, k * 1.08 + (0.03 if name == 'velvet' else 0.012))) + (1,))
-        m.set(Base_Color=col)
-        if name == 'velvet':
-            # Light that would keep bouncing from hair to hair for longer than is worth working out
-            m.set(Emission_Color=col, Emission_Strength=0.09)
-        tr = m.add('ShaderNodeBsdfTranslucent', Color=col)
-        mix = m.add('ShaderNodeMixShader', i0=0.42 if name == 'velvet' else 0.1, i1=m.b.outputs[0], i2=tr)
-        m.t.links.new(mix, m.out.inputs[0])
+    def grain(m, size=1.0, deep=1.0, under=None):
+        """The skin of a soft-touch mold: short ridges that wander into each other, the way they do on a good camera grip."""
+        at = m.rest()
+        soft = m.noise(at, 6.5, 2, 0.5)
+        bend = m.add('ShaderNodeVectorMath', _set={'operation': 'ADD'}, i0=at, i1=m.add('ShaderNodeVectorMath', _set={'operation': 'SCALE'}, i0=m.add('ShaderNodeTexNoise', 1, Vector=at, Scale=9.0, Detail=1.0), Scale=0.05))
+        ridge = lambda sc: m.math('SUBTRACT', 1, m.math('MULTIPLY', m.math('ABSOLUTE', m.math('SUBTRACT', m.noise(bend, sc / size, 1.2, 0.5), 0.5)), 5.5), clamp=True)
+        h = m.math('ADD', m.math('MULTIPLY', ridge(30), 0.6), m.math('MULTIPLY', ridge(66), 0.4))
+        h = m.math('ADD', h, m.math('MULTIPLY', soft, 0.22))
+        return h, m.bump(h, 0.40 * deep, 0.0085 * size, under)
+
+    def soft(name, color, rough=0.62, glow=0.0, size=1.0, deep=1.0, tone=0.045, sheen=0.12, spec=0.38):
+        """Soft-touch silicone and rubber: matte, warm to the hand, a little worn where people pick him up."""
+        m = Mat(name, Specular_IOR_Level=spec, Sheen_Weight=sheen, Sheen_Roughness=0.5, Sheen_Tint='#ffffff', Subsurface_Weight=glow, Subsurface_Radius=(0.10, 0.055, 0.03), Subsurface_Scale=0.35)
+        h, n = grain(m, size, deep)
+        rub = m.noise(m.rest(), 2.7, 6, 0.65)
+        c = np.array(lin(color)[:3])
+        base = aged(m, color, tone)
+        # Color sits a little deeper down in the grain
+        m.set(Base_Color=m.mix(m.span(h, 0.25, 0.95, 0.24, 0), base, tuple(c * 0.55) + (1,)), Roughness=m.span(rub, 0.3, 0.72, rough - 0.06, rough + 0.09), Normal=n)
         M[name] = m
-    # The windscreen on the boom mic: long, soft, a little matted
-    m = Mat('longhair', Roughness=0.55, Specular_IOR_Level=0.3)
+        return m
+
+    soft('fur', '#f0a00c', 0.60, 0.16)
+    soft('petal', '#d97400', 0.62, 0.06)
+    soft('pad', '#e07f08', 0.6, 0.14, 0.8)
+    soft('brow', '#1c1a1b', 0.64, sheen=0.08)
+    soft('blade', '#1f1d1e', 0.60, tone=0.07, sheen=0.08, spec=0.34)
+    soft('barrel', '#1b191a', 0.58, sheen=0.08)
+    soft('dark', '#1d1b1c', 0.6)
+    soft('line', '#1e1512', 0.5, deep=0.35)
+    soft('nose', '#141213', 0.40, size=0.7, deep=0.6)
+    soft('gold', '#f2a200', 0.5, 0.05, size=0.7, deep=0.5, sheen=0.05, spec=0.45)
+    soft('mark', '#f5a806', 0.5, 0.05, size=0.7, deep=0.4, sheen=0.05)
+    soft('zip', '#f0a306', 0.46, 0.05, size=0.6, deep=0.3, sheen=0.05, spec=0.5)
+    soft('jacket', C['jacket'], 0.66, 0.12)
+    soft('trim', C['trim'], 0.64, size=0.75, deep=0.8)
+    soft('pants', '#242224', 0.66)
+    soft('sock', '#e9e1d5', 0.66, 0.1, size=0.75, deep=0.8)
+    soft('cable', '#ee9f0c', 0.6, 0.12)
+    soft('board_cloth', '#1d1b1c', 0.6)
+    soft('lace', '#1c1a1b', 0.7, size=0.6, deep=0.9)
+    soft('thread', '#b86200', 0.75, deep=0.2)
+    soft('threadPale', '#cfc3ae', 0.75, deep=0.2)
+
+    # The shoes are the same stuff, with the marks of a floor low down on them
+    def shoe(name, color, rough, wear, **k):
+        m = soft(name, color, rough, **k)
+        low = m.span(m.split(m.attr('world'))[2], 0.02, 0.30, 1, 0)
+        mark = m.math('MULTIPLY', m.span(m.noise(m.rest((1, 1, 3)), 9, 6, 0.75), 0.54, 0.74), m.math('MULTIPLY', low, wear), clamp=True)
+        now = m.b.inputs['Base Color'].links[0].from_socket
+        m.set(Base_Color=m.mix(mark, now, '#85776a'))
+    shoe('white', '#e9e1d5', 0.62, 0.22, glow=0.1)
+    shoe('rubber', '#e5dccd', 0.62, 0.42, glow=0.06)
+    shoe('sole', '#1d1b1c', 0.66, 0.3)
+    shoe('suede', '#dd7c02', 0.64, 0.15, glow=0.06)
+
+    # The wind cover on the boom mic is the one thing on him that is cloth: a real fur one
+    m = Mat('longhair', Roughness=0.5, Specular_IOR_Level=0.3)
     f = m.attr('shade', 'Fac')
-    col = m.mix(f, '#ecdfc6', '#fffaf0')
-    m.set(Base_Color=col, Emission_Color=col, Emission_Strength=0.08)
+    col = m.mix(f, '#f6ecd9', '#fffdf6')
+    m.set(Base_Color=col, Emission_Color=col, Emission_Strength=0.09)
     tr = m.add('ShaderNodeBsdfTranslucent', Color=col)
     m.t.links.new(m.add('ShaderNodeMixShader', i0=0.4, i1=m.b.outputs[0], i2=tr), m.out.inputs[0])
     M['longhair'] = m
-    M['mic'] = Mat('mic', Base_Color='#d8c9ac', Roughness=0.9)
-
-    def woven(name, color, size, folds):
-        """Cotton twill: threads over two, under one, on a slant."""
-        m = Mat(name, Roughness=0.86, Specular_IOR_Level=0.25, Sheen_Weight=0.25, Sheen_Roughness=0.45, Sheen_Tint='#ffffff')
-        x, y, _ = m.split(m.uv())
-        s = 2 * math.pi / size
-        slant = m.math('SINE', m.math('MULTIPLY', m.math('ADD', x, m.math('MULTIPLY', y, 0.9)), s))
-        thread = m.math('SINE', m.math('MULTIPLY', m.math('SUBTRACT', m.math('MULTIPLY', x, 0.35), y), s * 2.1))
-        weave = m.math('ADD', m.math('MULTIPLY', slant, 0.6), m.math('MULTIPLY', thread, 0.28))
-        weave = m.math('ADD', weave, m.math('MULTIPLY', m.noise(m.rest(), 160, 2), 0.7))
-        soft = m.noise(m.rest(folds), 2.6, 3, 0.45)
-        low = m.bump(soft, 0.55, 0.16)
-        col = aged(m, color, 0.035, 3)
-        m.set(Base_Color=m.mix(m.span(weave, -0.9, 0.2, 0.30, 0), col, tuple(np.array(lin(color)[:3]) * 0.55) + (1,)), Normal=m.bump(weave, 0.5, 0.006, low))
-        return m
-
-    M['jacket'] = woven('jacket', C['jacket'], 0.026, (1, 1, 1))
-    M['pants'] = woven('pants', '#262328', 0.02, (1.2, 1.2, 1.2))
-    M['board_cloth'] = woven('cloth', '#1d1a1c', 0.022, (1, 1, 1))
-
-    # Ribbed knit: collar, cuffs and hem
-    def knit(name, color):
-        m = Mat(name, Roughness=0.92, Specular_IOR_Level=0.2, Sheen_Weight=0.3, Sheen_Roughness=0.4, Sheen_Tint='#ffffff')
-        x, y, _ = m.split(m.uv())
-        rib = m.math('ABSOLUTE', m.math('SINE', m.math('MULTIPLY', x, math.pi / 0.042)))
-        loop = m.math('SINE', m.math('ADD', m.math('MULTIPLY', y, 2 * math.pi / 0.021), m.math('MULTIPLY', rib, 2.4)))
-        h = m.math('ADD', m.math('MULTIPLY', rib, 1.0), m.math('ADD', m.math('MULTIPLY', loop, 0.16), m.math('MULTIPLY', m.noise(m.rest(), 140, 2), 0.35)))
-        c = np.array(lin(color)[:3])
-        m.set(Base_Color=m.mix(m.span(h, 0.1, 1.1), tuple(c * 0.35) + (1,), tuple(np.minimum(1, c * 1.15)) + (1,)), Normal=m.bump(h, 0.85, 0.018))
-        return m
-    M['trim'] = knit('trim', C['trim'])
-    M['sock'] = knit('sock', '#fbf5ea')
-
-    # Soft-touch: the matte rubbery coat on a good camera grip
-    def soft(name, color, rough=0.5, sss=0.0, grain=0.12, tone=0.05):
-        m = Mat(name, Specular_IOR_Level=0.42, Subsurface_Weight=sss, Subsurface_Radius=(0.12, 0.05, 0.02), Subsurface_Scale=0.35)
-        fine = m.noise(m.rest(), 210, 2)
-        rub = m.noise(m.rest(), 3.4, 6, 0.65)
-        m.set(Base_Color=aged(m, color, tone), Roughness=m.span(rub, 0.3, 0.72, rough - 0.09, rough + 0.1), Normal=m.bump(fine, grain, 0.004))
-        return m
-    M['petal'] = soft('petal', '#cf6a00', 0.6, 0.04, 0.25, 0.08)
-    # Any shine on them stays orange, the way it does on dyed rubber
-    M['petal'].set(Specular_IOR_Level=0.22, Specular_Tint='#ff8a1e')
-    M['pad'] = soft('pad', '#e87200', 0.55, 0.2, 0.25)
-    M['muzzle'] = soft('muzzle', '#ffeccb', 0.55, 0.3)
-    M['line'] = soft('line', '#2a1409', 0.5)
-    M['dark'] = soft('dark', '#1d1a1c', 0.5, 0, 0.22)
-    M['nose'] = soft('nose', '#0f0c0d', 0.42, 0, 0)
-    m = M['nose']
-    m.set(Normal=m.bump(m.cells(m.rest(), 60, 'SMOOTH_F1'), 0.25, 0.006), Coat_Weight=0.0)
-
-    # Leather and rubber on the shoes, with scuffs low down where feet hit things
-    def shoe(name, color, scale, rough, wear):
-        m = Mat(name, Specular_IOR_Level=0.4, Subsurface_Weight=0.05, Subsurface_Radius=(0.05, 0.04, 0.03), Subsurface_Scale=0.3)
-        g = m.cells(m.rest(), scale, 'SMOOTH_F1')
-        rub = m.noise(m.rest(), 4.2, 6, 0.65)
-        low = m.span(m.split(m.attr('world'))[2], 0.02, 0.34, 1, 0)
-        mark = m.math('MULTIPLY', m.span(m.noise(m.rest((1, 1, 3)), 9, 6, 0.75), 0.52, 0.7), m.math('MULTIPLY', low, wear), clamp=True)
-        crease = m.noise(m.rest((1, 5, 1.6)), 3.4, 3, 0.4)
-        m.set(Base_Color=m.mix(mark, aged(m, color, 0.04), '#6f6251'), Roughness=m.span(rub, 0.3, 0.7, rough - 0.08, rough + 0.12), Normal=m.bump(g, 0.22, 0.006, m.bump(crease, 0.2, 0.05)))
-        return m
-    M['white'] = shoe('white', '#fbf5ea', 62, 0.5, 0.5)
-    M['rubber'] = shoe('rubber', '#f3ead9', 120, 0.6, 0.85)
-    M['sole'] = shoe('sole', '#1d1a1c', 80, 0.65, 0.6)
-    # Suede
-    m = Mat('suede', Roughness=0.93, Specular_IOR_Level=0.15, Sheen_Weight=0.55, Sheen_Roughness=0.35, Sheen_Tint='#ffc27a')
-    nap = m.noise(m.rest(), 26, 6, 0.75)
-    c = np.array(lin('#dd7b00')[:3])
-    m.set(Base_Color=m.mix(m.span(nap, 0.35, 0.68), tuple(c * 0.78) + (1,), tuple(np.minimum(1, c * 1.16)) + (1,)), Normal=m.bump(m.noise(m.rest(), 150, 3), 0.5, 0.008))
-    M['suede'] = m
-    # Cotton cord
-    m = Mat('cord', Roughness=0.9, Specular_IOR_Level=0.2, Sheen_Weight=0.25)
-    x, y, _ = m.split(m.uv())
-    p = 2 * math.pi / 0.05
-    w = m.math('MULTIPLY', m.math('SINE', m.math('MULTIPLY', m.math('ADD', x, y), p)), m.math('SINE', m.math('MULTIPLY', m.math('SUBTRACT', x, y), p)))
-    m.set(Base_Color=m.mix(m.span(w, -0.5, 0.6), '#0d0b0c', '#2c282b'), Normal=m.bump(w, 0.7, 0.012))
-    M['lace'] = m
-    # The tail: a boom cable in a woven gold sleeve
-    m = Mat('sleeve', Roughness=0.55, Specular_IOR_Level=0.4)
-    x, y, _ = m.split(m.uv())
-    p = 2 * math.pi / 0.062
-    w = m.math('MULTIPLY', m.math('SINE', m.math('MULTIPLY', m.math('ADD', x, y), p)), m.math('SINE', m.math('MULTIPLY', m.math('SUBTRACT', x, y), p)))
-    m.set(Base_Color=m.mix(m.span(w, -0.6, 0.4), '#8a5200', '#ffb71a'), Normal=m.bump(w, 0.8, 0.014))
-    M['cable'] = m
-
-    # Aperture blades: blackened steel, brushed along their length, bright only where the edge has rubbed
-    m = Mat('blade', Metallic=0.9, Specular_IOR_Level=0.5)
-    brush = m.noise(m.rest((70, 3.2, 70)), 2.6, 4, 0.7)
-    rub = m.noise(m.rest(), 2.3, 6, 0.62)
-    bev = m.add('ShaderNodeBevel', Radius=0.03)
-    geo = m.n.new('ShaderNodeNewGeometry')
-    edge = m.add('ShaderNodeVectorMath', 'Value', _set={'operation': 'DOT_PRODUCT'}, i0=bev, i1=geo.outputs['Normal'])
-    worn = m.math('MULTIPLY', m.span(edge, 0.985, 0.90), m.span(m.noise(m.rest(), 14, 5, 0.7), 0.42, 0.62), clamp=True)
-    m.set(Base_Color=m.mix(worn, m.mix(m.span(rub, 0.3, 0.7), '#443f3f', '#4c4746'), '#a89a88'), Roughness=m.math('ADD', m.span(brush, 0.25, 0.75, 0.30, 0.46), m.span(rub, 0.3, 0.7, -0.05, 0.08)), Normal=m.bump(brush, 0.22, 0.006))
-    M['blade'] = m
-    # Turned metal: the lens barrel
-    m = Mat('barrel', Metallic=0.7, Specular_IOR_Level=0.5)
-    turned = m.noise(m.rest((2, 90, 2)), 3, 3, 0.7)
-    m.set(Base_Color=aged(m, '#2e2b2b', 0.12), Roughness=m.span(turned, 0.3, 0.7, 0.32, 0.46), Normal=m.bump(turned, 0.12, 0.005))
-    M['barrel'] = m
-    # Brass in Cochran gold
-    m = Mat('gold', Metallic=1.0)
-    rub = m.noise(m.rest(), 11, 6, 0.7)
-    m.set(Base_Color=m.mix(m.span(rub, 0.32, 0.72), '#e79a0a', '#ffbd2e'), Roughness=m.span(rub, 0.3, 0.7, 0.24, 0.42), Normal=m.bump(m.noise(m.rest(), 70, 3), 0.05, 0.004))
-    M['gold'] = m
-    # The mark on his chest: satin gold, light enough to read from any side
-    m = Mat('mark', Metallic=0.6, Roughness=0.4)
-    m.set(Base_Color=aged(m, '#ffb41c', 0.04, 9))
-    M['mark'] = m
-    m = Mat('zip', Metallic=1.0, Roughness=0.32)
-    x, y, _ = m.split(m.uv())
-    tooth = m.math('SINE', m.math('MULTIPLY', x, 2 * math.pi / 0.036))
-    m.set(Base_Color=m.mix(m.span(tooth, -0.55, -0.1), '#2b1d05', '#f2a912'), Normal=m.bump(m.span(tooth, -0.6, 0.3), 0.9, 0.02))
-    M['zip'] = m
+    M['mic'] = Mat('mic', Base_Color='#eadfca', Roughness=0.9)
 
     # Mouth
     m = Mat('mouth', Base_Color='#3d0f0b', Roughness=0.4, Subsurface_Weight=0.4, Subsurface_Radius=(0.2, 0.05, 0.03), Subsurface_Scale=0.3)
@@ -434,21 +360,6 @@ def hairs(name, pts, rad, mat, shade):
     return ob
 
 
-def velvet(name, P, N, long, mat, keep=None, thick=0.0021):
-    if keep is not None:
-        P, N = P[keep], N[keep]
-    n = len(P)
-    # Hairs lie a little toward the ground, and in soft patches where a hand has passed over them.
-    q = P * 5.3
-    sweep = np.stack([np.sin(q[:, 0] * 1.3 + q[:, 2] * 2.1), np.sin(q[:, 1] * 1.7 + 1), np.sin(q[:, 2] * 1.1 + q[:, 0] * 1.9 + 2) - 0.9], 1) * 0.22
-    way = N + sweep + RNG.normal(0, 0.26, (n, 3))
-    way /= np.linalg.norm(way, axis=1, keepdims=True)
-    l = (long * RNG.uniform(0.65, 1.12, n))[:, None]
-    bend = np.array([0, 0, -1]) * 0.3 + sweep
-    pts = np.stack([P - N * 0.004, P + way * l * 0.55, P + way * l + bend * l * 0.28], 1)
-    return hairs(name, pts, np.array([1, 0.85, 0.25]) * thick, mat, RNG.random(n))
-
-
 # ——— His mouth, opened for real: the live Flare's is a picture on his face, here it goes in ———
 FX, FY = 0.948, 0.936
 
@@ -515,21 +426,6 @@ def head():
     ring = np.concatenate([np.stack([np.cos(q) * r, np.sin(q) * r * (FY / FX if r < 0.96 else 1), np.full(181, z)], 1) for r, z in ((0.93, 0.05), (0.985, 0.03))])
     j = np.arange(180)
     mesh('seat', to(ring), np.concatenate([np.stack([j, j + 181, j + 1], 1), np.stack([j + 1, j + 181, j + 182], 1)]), 'dark', rest=ring)
-    # Its velvet stops short of the eyes, nose, lips and freckles
-    spot = lambda p: p['at'] == 'face' and p['mat'] == 'line' and np.ptp(np.array(p['pos'][::3])) < 0.08
-    hard = []
-    for p in D['parts']:
-        if p['at'] == 'lip' or (p['at'] == 'face' and p['mat'] in ('line', 'nose') and not spot(p)):
-            # Its corners, and plenty of points between them, or hairs slip through the gaps
-            v, f = np.array(p['pos'], dtype=np.float32).reshape(-1, 3), np.array(p['idx'], dtype=np.int32).reshape(-1, 3)
-            w = RNG.dirichlet((1, 1, 1), (len(f), 6))
-            hard += [read(p)[0], zup(np.einsum('ijk,ikl->ijl', w, v[f]).reshape(-1, 3))]
-    dots = cKDTree(np.concatenate([read(p)[0] for p in D['parts'] if spot(p)]))
-    tree = cKDTree(np.concatenate(hard))
-    p, q = sow(to(V), F, way(N), 175000 * a.hair)
-    d, _ = tree.query(p, distance_upper_bound=0.05)
-    keep = (d > 0.02 + 0.014 * RNG.random(len(p))) & (dots.query(p, distance_upper_bound=0.05)[0] > 0.007)
-    velvet('face velvet', p, q, 0.017, 'velvet', keep)
     return m, k3, k0
 
 
@@ -566,14 +462,52 @@ def eyes():
         mesh(f'cornea{i}', to(dome, 1.02), F, 'cornea', rest=d)
 
 
+def fuse(name, pieces, mat, step=0.012, soften=4):
+    """Several shapes that belong together, cast as one: where two meet there is a soft crease, not a cut."""
+    P, F, n = [], [], 0
+    for p in pieces:
+        v, f = read(p)[:2]
+        P.append(v)
+        F.append(f + n)
+        n += len(v)
+    P, F = np.concatenate(P), np.concatenate(F)
+    # Each piece shares no corners with itself across its wrap. Closed up here, or it could not be filled.
+    P, own = np.unique(np.round(P, 4), axis=0, return_inverse=True)
+    F = own.ravel()[F]
+    F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]
+    me = bpy.data.meshes.new('raw')
+    me.from_pydata(P.tolist(), [], F.tolist())
+    ob = bpy.data.objects.new('raw', me)
+    scene.collection.objects.link(ob)
+    r = ob.modifiers.new('r', 'REMESH')
+    r.mode, r.voxel_size, r.adaptivity = 'VOXEL', step, 0
+    k = ob.modifiers.new('s', 'SMOOTH')
+    k.factor, k.iterations = 0.5, soften
+    got = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    got.calc_loop_triangles()
+    V = np.empty(len(got.vertices) * 3, np.float32)
+    got.vertices.foreach_get('co', V)
+    T = np.empty(len(got.loop_triangles) * 3, np.int32)
+    got.loop_triangles.foreach_get('vertices', T)
+    V, T = V.reshape(-1, 3).copy(), T.reshape(-1, 3).copy()
+    bpy.data.objects.remove(ob)
+    # The grain is laid on in his hand's own space, so it stays put when the hand turns
+    m = np.array(mat4(pieces[0]['frame']))
+    turn = m[:3, :3] / np.linalg.norm(m[:3, :3], axis=0)
+    return mesh(name, V, T, mat, rest=(V - m[:3, 3]) @ turn)
+
+
 def everything():
     m, k3, k0 = head()
     eyes()
     inv = np.linalg.inv(k3)
-    lids, soft_, pads, core, stripe = [], [], [], None, 0
+    core, stripe = None, 0
+    paws = [p for p in D['parts'] if p['at'] == 'hand' and p['mat'] == 'fur']
+    for i in range(2):
+        fuse(f'hand{i}', paws[i * len(paws) // 2:(i + 1) * len(paws) // 2], 'fur')
     for i, p in enumerate(D['parts']):
         mat, at, kind = p['mat'], p['at'], p['kind']
-        if mat in ('eye', 'iris', 'pupil'):
+        if mat in ('eye', 'iris', 'pupil') or (at == 'hand' and mat == 'fur'):
             continue
         P, F, N, uv, rest = read(p)
         name = f'{at} {mat} {i}'
@@ -581,25 +515,6 @@ def everything():
             # His face was made again above. Only the back of the head is kept, so no light comes through.
             back = (((P - k0) @ inv.T)[F][:, :, 2] < 0.02).all(1)
             mesh(name, P, F[back], 'fur', N, uv, rest)
-            continue
-        if at == 'face' and mat == 'fur':
-            # His eyelids
-            mesh(name, P, F, 'fur', N, uv, rest)
-            if kind == 'SphereGeometry':
-                q, w = sow(P, F, N, 150000 * a.hair)
-                front = ((q - k0) @ inv.T)[:, 2] > 0.5
-                velvet(name + ' velvet', q, w, 0.016, 'velvet', front)
-            continue
-        if mat == 'pad':
-            pads.append((P, N))
-        if at == 'hand' and mat == 'fur':
-            mesh(name, P, F, 'fur', N, uv, rest)
-            soft_.append((P, F, N))
-            continue
-        if mat == 'brow':
-            mesh(name, P, F, 'line', N, uv, rest)
-            q, w = sow(P, F, N, 260000 * a.hair)
-            velvet(name + ' hair', q, w, 0.03, 'browhair', thick=0.0024)
             continue
         if at == 'mic' and mat in ('mic', 'muzzle'):
             if kind == 'CapsuleGeometry':
@@ -611,17 +526,6 @@ def everything():
             to = f'stripes{stripe}'
             stripe += 1
         mesh(name, P, F, to, N, uv, rest)
-    # Hands: the fingers grow out of one soft skin, so no hair sits where two of them meet
-    if soft_:
-        bare = [(cKDTree(P), P, N) for P, N in pads]
-        for i, (P, F, N) in enumerate(soft_):
-            q, w = sow(P, F, N, 150000 * a.hair)
-            keep = np.ones(len(q), bool)
-            for tree, pp, pn in bare:
-                # The paw pads are bare: no hair starts under one
-                near = tree.query(q)[1]
-                keep &= ((q - pp[near]) * pn[near]).sum(1) > 0.005
-            velvet(f'hand velvet {i}', q, w, 0.016, 'velvet', keep)
     if core:
         fluff(*core)
 
@@ -682,14 +586,32 @@ def studio():
     bg.inputs[0].default_value = lin('#e9e4dc')
     bg.inputs[1].default_value = 0.46
     mid = [0, 2.6, 0]
-    lamp('key', [-6.2, 8.2, 8.6], mid, 4.6, 4.6, 1080, '#fff3e2')
-    lamp('fill', [11.5, 5.6, 4.6], mid, 6, 6, 420, '#eef3ff')
-    lamp('rim gold', [7, 5.4, -7], mid, 2.2, 6, 900, '#ffc35c')
-    lamp('rim cool', [-8, 5.4, -6], mid, 2.2, 6, 700, '#e6edff')
-    lamp('top', [0, 10.5, -1], mid, 6, 4, 420, '#ffffff')
-    # Two small cards by the lens. They light nothing; they are there to be seen in his eyes.
-    card('catch', [0.3, 8.0, 9.8], [0, 3.1, 0.8], 5.0, 38)
-    card('catch low', [6.2, -0.3, 7.2], [0, 3.1, 0.8], 2.3, 20)
+    lamp('key', [-6.4, 9.2, 8.2], mid, 6.0, 6.0, 1180, '#fff4e6')
+    lamp('fill', [11.5, 5.6, 6.6], mid, 7, 7, 260, '#f2f4ff')
+    lamp('rim gold', [7, 6.4, -7], mid, 3, 6, 330, '#ffe3b8')
+    lamp('rim cool', [-8, 6.4, -6], mid, 3, 6, 360, '#eef1ff')
+    lamp('top', [0, 10.5, -1], mid, 7, 5, 460, '#ffffff')
+    window([-1.2, 8.2, 9.8], [0, 3.1, 0.8], 7.2, 8.4, 24)
+    card('catch', [6.4, 0.4, 7.4], [0, 3.1, 0.8], 2.1, 26)
+
+
+def window(at, to, w, h, bright):
+    """A real window, for the glass of his eyes to look at: panes, bars, sky above and leaves below. It lights nothing."""
+    p, t = Vector(zup(at)[0]), Vector(zup(to)[0])
+    q = (t - p).to_track_quat('Z', 'Y')
+    for i in range(2):
+        for j in range(3):
+            x, y = (i - 0.5) * w / 2, (j - 1) * h / 3
+            bpy.ops.mesh.primitive_plane_add(size=1)
+            o = bpy.context.object
+            o.name = f'catch pane {i}{j}'
+            o.scale = (w / 2 * 0.90, h / 3 * 0.92, 1)
+            o.rotation_mode = 'QUATERNION'
+            o.rotation_quaternion = q
+            o.location = p + q @ Vector((x, y, 0))
+            m = Mat(o.name, Emission_Color=('#b9c49a', '#e9f0f6', '#fbfdff')[j], Emission_Strength=bright * (0.45, 0.8, 1.0)[j], Base_Color='#000000')
+            o.data.materials.append(m.m)
+            o.visible_camera = o.visible_diffuse = o.visible_shadow = o.visible_transmission = False
 
 
 def solid(name, size, at, mat, bevel=0.05, turn=0.0):
@@ -750,8 +672,10 @@ def on_set():
     # His company's mark, stencilled on the front of it
     mk = next(p for p in D['parts'] if p['mat'] == 'mark')
     R = np.array(mk['rest'], dtype=np.float32).reshape(-1, 3)
+    # On him it is molded to his chest. Laid flat again here.
+    R[:, :2] -= (R[:, :2].max(0) + R[:, :2].min(0)) / 2
     R[:, :2] *= 0.72 / np.ptp(R[:, 1])
-    R[:, 2] = Z + 0.004 + 0.004 * (R[:, 2] > R[:, 2].mean())
+    R[:, 2] = Z + 0.006
     R += np.array([4.1, -0.92, 0], dtype=np.float32)
     mesh('stencil', zup(R), np.array(mk['idx'], dtype=np.int32).reshape(-1, 3), 'ink')
     # A lens, standing on its cap, and a roll of gold tape
@@ -788,7 +712,14 @@ make()
 everything()
 studio()
 
-if a.set != 'none':
+VIEW = None
+if a.set == 'desk':
+    import os
+    from types import SimpleNamespace
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from desk import desk
+    VIEW = desk(SimpleNamespace(**globals()))
+elif a.set != 'none':
     on_set()
     next(n for n in scene.world.node_tree.nodes if n.type == 'BACKGROUND').inputs[1].default_value = 0.10
     for name, k in (('key', 1.15), ('fill', 0.5), ('top', 0.5), ('rim gold', 1.5), ('rim cool', 1.0)):
@@ -830,7 +761,13 @@ co.location = at
 co.rotation_euler = (to - at).to_track_quat('-Z', 'Y').to_euler()
 cam.sensor_fit = 'VERTICAL'
 cam.angle = math.radians(19)
-if a.shot != 'full':
+if VIEW:
+    at, to = Vector(zup(VIEW['at'])[0]), Vector(zup(VIEW['to'])[0])
+    co.location, co.rotation_euler = at, (to - at).to_track_quat('-Z', 'Y').to_euler()
+    cam.angle = math.radians(VIEW['fov'])
+    cam.dof.use_dof = True
+    cam.dof.focus_distance, cam.dof.aperture_fstop = VIEW['focus'], VIEW['stop']
+elif a.shot != 'full':
     cam.dof.use_dof = True
     cam.dof.focus_distance = d - (0.75 if a.shot != 'set' else 0.6)
     cam.dof.aperture_fstop = {'face': 0.55, 'set': 0.16}.get(a.shot, 0.8)
@@ -860,6 +797,15 @@ s.view_settings.exposure = 0.22
 s.render.image_settings.file_format = 'PNG'
 s.render.image_settings.color_mode = 'RGBA'
 s.render.filepath = a.out
+wide = cam.angle
+for i, z in enumerate(filter(None, a.zoom.split(';'))):
+    zx, zy, zk = (float(v) for v in z.split(','))
+    cam.angle = 2 * math.atan(math.tan(wide / 2) / zk)
+    cam.shift_x, cam.shift_y = zx * zk / 2, zy * zk / 2
+    s.render.filepath = f'{a.out[:-4]}-{i}.png'
+    bpy.ops.render.render(write_still=True)
+if a.zoom:
+    sys.exit()
 bpy.ops.render.render(write_still=True)
 
 if a.set == 'none' and a.shot in ('full', 'shoes'):
