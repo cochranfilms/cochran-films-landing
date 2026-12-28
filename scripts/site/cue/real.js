@@ -534,7 +534,7 @@ const SLICES = 15;
 export function windscreen() {
   const geo = new CapsuleGeometry(0.2, 0.3, 6, 20);
   const sway = { value: new Vector3(0, -0.5, 0) };
-  const m = new MeshStandardMaterial({ color: '#f1e6d2', roughness: 1, metalness: 0, transparent: true });
+  const m = new MeshStandardMaterial({ color: '#f1e6d2', roughness: 1, metalness: 0, transparent: true, depthWrite: false });
   m.userData.sway = sway;
   m.onBeforeCompile = (s) => {
     s.uniforms.uSway = sway;
@@ -555,7 +555,11 @@ export function windscreen() {
       .replace('#include <color_fragment>', `#include <color_fragment>
         float tall = texture(uTiles, vec3(vLie, ${TILE.fur}.)).b;
         float lock = texture(uTiles, vec3(vLie * .31 + .4, ${TILE.fur}.), 1.5).b;
-        diffuseColor.a = vHigh < .01 ? 1. : smoothstep(vHigh - .05, vHigh + .2, tall * 1.06 + .1);
+        // Seen from the side the slices would come apart into dots. There the hairs are fuller and their ends fade out.
+        float side = 1. - abs(dot(normalize(vNormal), normalize(vViewPosition)));
+        float full = smoothstep(.45, 1., side);
+        diffuseColor.a = vHigh < .01 ? 1. : smoothstep(vHigh - .05, vHigh + .2 + full * .5, tall * (1.06 - full * .3) + .1 + full * .42);
+        diffuseColor.a *= 1. - smoothstep(.12, .8, vHigh) * smoothstep(.45, .85, side);
         diffuseColor.rgb *= mix(vec3(.50, .42, .32), vec3(1.03), smoothstep(0., .8, vHigh)) * (.88 + .3 * lock);`)
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectSpecular *= .15; reflectedLight.directSpecular *= .1; reflectedLight.indirectDiffuse *= 1. + .5 * vHigh;');
   };

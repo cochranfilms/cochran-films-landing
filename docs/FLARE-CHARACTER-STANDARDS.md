@@ -4,7 +4,7 @@ How Flare looks, moves and is lit, everywhere he shows up. This covers Flare onl
 
 **The goal:** Flare looks like a real, physical collectible that came to life on a film set. You should feel like you could pick him up.
 
-**Status:** approved by Cochran Films on December 26, 2026. This is the only Flare. The older clay look is gone from the code.
+**Status:** the real toy look below is waiting for approval from Cochran Films. The look before it, velvet, steel and knit, was approved on December 26, 2026 and stays live until then.
 
 ## 1. What never changes
 
@@ -28,25 +28,25 @@ These make him Flare. No version may change them.
 
 ## 2. What he is made of
 
-He is about 30 cm (12 inches) tall. Every weave, hair and scratch is sized for that. If a texture makes him look tiny or giant, it is wrong.
+He is a real toy, molded and put together by hand, about 30 cm (12 inches) tall. Every grain, seam and scratch is sized for that. If a texture makes him look tiny or giant, it is wrong.
 
 | Part | Real material | What to look for |
 | --- | --- | --- |
-| Face and hands | Short velvet | Soft, matte, a faint glow along the edge, small patches where the nap lies another way |
-| Brows | Black felt | No shine at all |
-| Petals | Soft-touch rubber | Matte, a wide soft highlight, never a sharp one |
-| Mane blades | Blackened steel, brushed | A soft slow gradient, worn brighter at the edges |
-| Lens ring | Machined black metal | Fine turning lines, one long highlight |
-| Gold trim and zipper | Brass | Warm, a little worn, not mirror bright |
-| Jacket | Cotton twill | Fine diagonal weave, soft folds |
-| Collar, cuffs, socks | Ribbed knit | Real ribs with shade between them |
-| Shoes | Suede and rubber | Light scuffs on the toe and the sole |
-| Tail tip | Mic windscreen fur | Loose hair that hangs and lags behind him |
-| Eyes | Clear glass over an amber iris | The iris sits behind the glass, with one round highlight and one small one |
-| Nose | Smooth leather | A soft highlight, not a wet one |
+| Face and hands | Soft-touch silicone | Matte, a fine molded grain, a little light passing through at the thin parts. Each hand is one cast piece, with no lines between the fingers |
+| Brows, lids, nose, mouth line | Black rubber | Raised, with a soft round edge |
+| Petals | Orange soft-touch rubber | Thick, matte, a wide soft highlight |
+| Mane blades | Matte black rubber | Thick pads with a rounded edge and a molded grain. They never shine like metal |
+| Lens ring | Matte black rubber | One round bumper all the way round, with a gold ring inside it |
+| Gold trim, zipper, tape ring | Molded gold rubber | Chunky teeth you could count |
+| Jacket | Cream soft-touch rubber | A fine grain and real seams, not cloth |
+| Collar, cuffs, waistband | Black rubber, molded in ribs | Fat round ribs with shade between them |
+| Shoes | Cream toe, orange heel, black laces and sole | Four real parts that meet at a step |
+| Tail tip | Mic windscreen fur | The only soft hair on him. It hangs and lags behind him |
+| Eyes | Clear glass over an amber iris | The iris sits behind the glass. A window and one small light show in it |
+| The mark | Gold, set into the chest | It follows the curve of his chest and never floats over it |
 | Sunglasses | Dark glass, bowed outward | They reflect the room, and the reflection slides as he turns |
 
-**Small flaws are part of it.** Scuffs, a rubbed edge, uneven nap. You notice them on the second look, not the first. He is well kept, not dirty.
+**Small flaws are part of it.** A scuffed toe, a rubbed edge, a speck of dust. You notice them on the second look, not the first. He is well kept, not dirty.
 
 ## 3. Light
 
@@ -70,7 +70,8 @@ He weighs something. Movement starts in the eyes and ends in the tail.
 - His pupils open a little when someone comes close. The gold in his eyes always shows.
 - Squash and stretch is small. He is a solid thing, not a balloon.
 - When he points, he points at the right thing, and his eyes go there before his hand does.
-- When he holds something, his fingers wrap it. When he sits, the edge carries him.
+- When he holds something, his fingers wrap it or it rests on his palm. When he touches something, the fingertip meets it: no gap, and nothing passes through. When he sits, the edge carries him.
+- His thumbs are on the inside when his palms face down, like yours.
 - When someone has reduced motion turned on, he is a still picture.
 
 ## 5. Two quality levels, one Flare
@@ -79,7 +80,7 @@ He weighs something. Movement starts in the eyes and ends in the tail.
 | --- | --- | --- |
 | **Use it for** | Ads, campaigns, social posts, product demos, share images, print | The live Flare on the website, on phones and computers |
 | **How it is made** | A film renderer that follows real light | Drawn live in the visitor's browser |
-| **Hair and fur** | Real strands | A velvet surface, plus real strands on the mic only |
+| **Fur, on the mic only** | Real strands | Thin layers that read as strands |
 | **Speed** | Minutes per picture | 60 frames a second on a laptop, 30 or more on a phone |
 | **Downloads** | Not on the site, only its pictures | No picture files. His textures are made in the browser. |
 | **Where it lives** | `scripts/site/cinema/` | `scripts/site/cue/`, materials in `real.js` |
@@ -92,14 +93,14 @@ Both start from the same model, the same poses and the same list of materials, s
 
 **Do**
 
-- Keep him matte. Only the glass, brass and steel may shine.
-- Show him with real things: an apple box, a lens, a roll of tape, a slate.
+- Keep him matte. Only the glass in his eyes may shine.
+- Show him with real things in real rooms: an apple box, a lens, a roll of tape, a slate, a desk.
 - Leave room around him. Never crop him unless it is a planned close-up.
 - Look at him at phone size before you call it done.
 
 **Don't**
 
-- Don't make him look plastic, glossy, flat, or like a cheap video game character.
+- Don't make him look like shiny plastic, flat, or like a cheap video game character.
 - Don't add outlines, painted highlights or cartoon shading.
 - Don't put a box, patch or outline behind the mark.
 - Don't borrow another character's shape, face or pose. References are for finish and light only.
@@ -124,6 +125,7 @@ python scripts/site/cinema/render.py out/stand.json out/stand.png --w 1520 --h 1
 
 - `--shot` picks the framing: `full`, `face`, `bust`, `hand`, `shoes`, `chest`, `mic`, `set`.
 - `--set studio` puts him on an apple box on a film set. Use it with the `sit` pose and `--shot set`.
+- `--set desk` puts him at a wooden desk by a window, with his hand on a storyboard. `touch.js` puts a fingertip on an exact spot.
 - Without a set, the background is see-through and his shadow comes with him.
 
 **After any change to him,** make every picture of him again, so the site, the emails and the app all show the same Flare. From `scripts/site`:
