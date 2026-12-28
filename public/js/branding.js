@@ -27,7 +27,7 @@ if (film) {
   let heard = false;    // has the sound been on yet
   let light = 0;
   const FIRST = 1.2;    // where branding-*-start.webp was taken, in seconds (see scripts/site/film/finish.mjs)
-  const EDIT = /* cf:film */'8077aba02559777e'/* /cf:film */; // changes when the film does, so nobody is shown an old copy
+  const EDIT = /* cf:film */'2958019a5eb7feee'/* /cf:film */; // changes when the film does, so nobody is shown an old copy
   const cut = () => (upright.matches ? 'tall' : 'wide');
   // The two smaller files are only for devices with a chip that plays them. Without one the film would stutter, so everybody else gets the plain one.
   let kind = '';
